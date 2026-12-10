@@ -4,6 +4,7 @@ import { SLOW } from '../game/useReveal'
 import { between, seeded } from '../game/seeded'
 import { inCubic, inOutCubic, outCubic, stepped } from './motionTiming'
 import { Num } from './Num'
+import { useFormat } from '../game/useFormat'
 
 export interface ReelHandoff {
   n: number
@@ -23,6 +24,9 @@ const DURATION = 0.72
  */
 export function ReelGhost({ handoff, onDone }: { handoff: ReelHandoff; onDone: () => void }) {
   const [to, setTo] = useState<DOMRect | null>(null)
+  const letter = useFormat().letter(handoff.n)
+  // A column letter takes room: shrink the number so it still fits the frame.
+  const size = (cqw: number) => `${letter ? cqw * 0.7 : cqw}cqw`
 
   useLayoutEffect(() => {
     const target = document.querySelector(`[data-reel="${handoff.n}"]`)
@@ -75,11 +79,11 @@ export function ReelGhost({ handoff, onDone }: { handoff: ReelHandoff; onDone: (
       >
         <motion.span
           className="font-display leading-none text-paper"
-          initial={{ fontSize: '74cqw' }}
-          animate={{ fontSize: ['74cqw', '74cqw', '58cqw', '58cqw'] }}
+          initial={{ fontSize: size(74) }}
+          animate={{ fontSize: [size(74), size(74), size(58), size(58)] }}
           transition={{ duration: d, times, ease }}
         >
-          <Num n={handoff.n} />
+          <Num n={handoff.n} letter={letter} letterClass="text-gold" />
         </motion.span>
       </motion.div>
     </motion.div>

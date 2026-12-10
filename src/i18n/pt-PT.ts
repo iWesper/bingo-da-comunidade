@@ -36,7 +36,7 @@ export const ptPT = {
   },
 
   announce: {
-    drawn: (n: number) => `Saiu o número ${n}`,
+    drawn: (n: number, letter: string | null) => (letter ? `Saiu o ${letter} ${n}` : `Saiu o número ${n}`),
   },
 
   polaroid: {
@@ -74,7 +74,7 @@ export const ptPT = {
       confirm: 'Novo jogo',
     },
     undo: {
-      title: (n: number) => `Anular o ${n}?`,
+      title: (label: string) => `Anular o ${label}?`,
       /** theme */
       body: 'Volta para o assador e pode sair outra vez.',
       confirm: 'Anular',
@@ -100,8 +100,8 @@ export const ptPT = {
     count: (drawn: number, max: number) => `${drawn} de ${max}`,
     or: 'ou',
     toClose: 'para fechar',
-    cell: (n: number, drawn: boolean, onCard: boolean | null) =>
-      `${n}${drawn ? ', saiu' : ''}${onCard === null ? '' : onCard ? ', no cartão: confirmado' : ', no cartão: ainda não saiu'}`,
+    cell: (label: string, drawn: boolean, onCard: boolean | null) =>
+      `${label}${drawn ? ', saiu' : ''}${onCard === null ? '' : onCard ? ', no cartão: confirmado' : ', no cartão: ainda não saiu'}`,
   },
 
   check: {
@@ -116,7 +116,7 @@ export const ptPT = {
     cardList: 'Números do cartão',
     empty: 'Lê os números do cartão em voz alta e escreve-os aqui (opcional).',
     allDrawn: (count: number) => (count === 1 ? 'O número já saiu.' : `Todos os ${count} números já saíram.`),
-    missing: (missing: number[]) =>
+    missing: (missing: string[]) =>
       `${plural(missing.length, 'Ainda não saiu o', 'Ainda não saíram os')} ${missing.join(', ')}.`,
     deleteLast: 'apaga o último',
     clear: 'limpar',
@@ -127,9 +127,11 @@ export const ptPT = {
   prizes: {
     dialog: 'Prémios',
     nav: 'Prémios',
-    eyebrow: (game: number) => `Prémio · Jogo ${game}`,
-    previous: (game: number) => `‹ Jogo ${game}`,
-    next: (game: number) => `Jogo ${game} ›`,
+    eyebrow: (game: number, stage?: 'line' | 'bingo') =>
+      stage === 'line' ? `Prémio da linha · Jogo ${game}` : stage === 'bingo' ? `Prémio do bingo · Jogo ${game}` : `Prémio · Jogo ${game}`,
+    /** Short name of a prize for the arrows: "Jogo 2" or "Jogo 2 · Linha". */
+    short: (game: number, stage?: 'line' | 'bingo') =>
+      stage === 'line' ? `Jogo ${game} · Linha` : stage === 'bingo' ? `Jogo ${game} · Bingo` : `Jogo ${game}`,
     close: 'Fechar',
   },
 

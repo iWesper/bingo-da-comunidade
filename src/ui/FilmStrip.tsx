@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useText } from '../i18n/context'
+import { useFormat } from '../game/useFormat'
 import { Num } from './Num'
 
 export const HISTORY = 5
@@ -12,6 +13,7 @@ export const HISTORY = 5
 /** `incoming`: a number still flying in from the Polaroid; its frame stays empty until it lands. */
 export function FilmStrip({ numbers, incoming }: { numbers: readonly number[]; incoming?: number }) {
   const t = useText()
+  const format = useFormat()
   const slots = HISTORY - numbers.length
   return (
     <section
@@ -32,8 +34,8 @@ export function FilmStrip({ numbers, incoming }: { numbers: readonly number[]; i
               className="grid aspect-[5/4] place-items-center rounded-[0.6vh] bg-[linear-gradient(170deg,#6b4a37,#3b261c)]"
               style={{ opacity: 0.55 + ((i + slots) / (HISTORY - 1)) * 0.45 }}
             >
-              <span className="font-display text-[11.5cqw] leading-none text-paper">
-                <Num n={n} />
+              <span className={`font-display leading-none text-paper ${format.letter(n) ? 'text-[8.5cqw]' : 'text-[11.5cqw]'}`}>
+                <Num n={n} letter={format.letter(n)} letterClass="text-gold" />
               </span>
             </motion.li>
           ))}

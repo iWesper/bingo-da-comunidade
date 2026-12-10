@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- **Bingo formats**: 90 balls (as before), 75 balls with every number called by its column letter (B, I, N, G, O), or a custom range from 1 to anything between 10 and 99. The board, the card check and every message follow the format.
+- Prizes can be marked for the **line** or the **full card**, so a game can have both.
+
 ### Fixed
 
 - The card check says "O número já saiu." and "1 número saiu" instead of "Todos os 1 números já saíram." and "1 números saíram".
