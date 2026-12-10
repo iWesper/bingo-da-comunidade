@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { MAX_NUMBER } from '../game/game'
+import { useText } from '../i18n/context'
 import { Num } from './Num'
 
 interface GridProps {
@@ -12,6 +13,7 @@ interface GridProps {
 
 /** The 1–90 grid. Drawn numbers are filled; the latest one is highlighted. */
 export function BoardGrid({ drawn, checked, cell = 7.4 }: GridProps) {
+  const t = useText()
   const taken = new Set(drawn)
   const last = drawn.at(-1)
   return (
@@ -31,7 +33,7 @@ export function BoardGrid({ drawn, checked, cell = 7.4 }: GridProps) {
         return (
           <li
             key={n}
-            aria-label={`${n}${on ? ', saiu' : ''}${isChecked ? (on ? ', no cartão: confirmado' : ', no cartão: ainda não saiu') : ''}`}
+            aria-label={t.board.cell(n, on, isChecked ? on : null)}
             style={{ '--cell': `${cell}vh` } as CSSProperties}
             className={`relative grid aspect-square h-(--cell) place-items-center justify-self-center rounded-full font-display text-[calc(var(--cell)*0.6)] leading-none portrait:h-[min(var(--cell),7.6vw)] portrait:text-[calc(min(var(--cell),7.6vw)*0.6)] ${tone}`}
           >
@@ -53,12 +55,13 @@ export function BoardGrid({ drawn, checked, cell = 7.4 }: GridProps) {
 
 /** Full 1–90 panel (V), big enough to read from the hall. */
 export function Board({ drawn }: { drawn: readonly number[] }) {
+  const t = useText()
   return (
     <div className="paper w-[min(94vw,150vh)] rotate-[0.4deg] px-[4vh] pt-[3vh] pb-[4vh] portrait:px-[3vw]">
       <div className="mb-[2vh] flex items-baseline justify-between">
-        <h2 className="font-display text-[5.5vh] leading-none portrait:text-[8vw]">Painel</h2>
+        <h2 className="font-display text-[5.5vh] leading-none portrait:text-[8vw]">{t.board.title}</h2>
         <p className="font-type text-[2.4vh] text-ink-soft">
-          {drawn.length} de {MAX_NUMBER} · <kbd>V</kbd> ou <kbd>Esc</kbd> para fechar
+          {t.board.count(drawn.length, MAX_NUMBER)} · <kbd>V</kbd> {t.board.or} <kbd>Esc</kbd> {t.board.toClose}
         </p>
       </div>
       <BoardGrid drawn={drawn} />

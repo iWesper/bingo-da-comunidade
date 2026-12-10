@@ -1,10 +1,12 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react'
 import { motion, useAnimate } from 'motion/react'
+import { MAX_NUMBER } from '../game/game'
 import { SLOW, TAG, type RevealStage } from '../game/useReveal'
 import type { HeroPoint } from './heroPoint'
 import { photoVariation } from './photoVariation'
 import { inCubic, outCubic, stepped } from './motionTiming'
 import { Num } from './Num'
+import { useText } from '../i18n/context'
 
 interface Props {
   n: number | null
@@ -32,6 +34,7 @@ const r0 = (el: HTMLElement) => el.offsetHeight
 
 export function Polaroid({ n, stage, order, exhausted, reduced = false, heroPoint }: Props) {
   const [scope, animate] = useAnimate<HTMLElement>()
+  const t = useText()
   const v = photoVariation(order)
   const REST_ROTATE = v.rest
   const flying = useRef(false)
@@ -158,7 +161,7 @@ export function Polaroid({ n, stage, order, exhausted, reduced = false, heroPoin
         )}
         {n === null && (
           <span className="relative px-[4vh] text-center font-hand text-[3.4vh] leading-relaxed text-paper/70">
-            à espera do primeiro número…
+            {t.polaroid.waiting}
           </span>
         )}
         {/* Undeveloped film sheen */}
@@ -179,7 +182,7 @@ export function Polaroid({ n, stage, order, exhausted, reduced = false, heroPoin
             animate={{ opacity: visible ? 1 : 0 }}
             transition={{ duration: visible ? 0.4 : 0, delay: visible && stage !== 'done' ? wait + 0.25 : 0 }}
           >
-            {exhausted ? 'saíram todos os 90!' : `o ${order}.º a sair`}
+            {exhausted ? t.polaroid.allOut(MAX_NUMBER) : t.polaroid.order(order)}
           </motion.span>
         )}
       </figcaption>

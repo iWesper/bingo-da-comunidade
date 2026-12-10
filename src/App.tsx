@@ -14,8 +14,10 @@ import type { HeroPoint } from './ui/heroPoint'
 import { ReelGhost, type ReelHandoff } from './ui/ReelGhost'
 import { Modal } from './ui/Modal'
 import { Polaroid } from './ui/Polaroid'
-import { HAS_PRIZES, Prizes } from './ui/Prizes'
-import { CONFIG, CREDIT } from './config'
+import { Prizes } from './ui/Prizes'
+import { CREDIT } from './config'
+import { useText } from './i18n/context'
+import { useSettings } from './settings/context'
 import { OfflineStatus } from './ui/OfflineStatus'
 import { ShortcutLegend } from './ui/ShortcutLegend'
 import { Stage } from './ui/Stage'
@@ -41,6 +43,9 @@ const CARD = {
 
 export default function App() {
   const [state, dispatch] = useGame()
+  const t = useText()
+  const { settings } = useSettings()
+  const HAS_PRIZES = settings.prizes.length > 0
   const reduced = useReducedMotion() ?? false
   const { stage, revealing, skip } = useReveal(state.drawn.length, reduced)
   const [panel, setPanel] = useState<Panel>(null)
@@ -62,9 +67,9 @@ export default function App() {
 
   const askNewGame = () =>
     setConfirm({
-      title: 'Começar novo jogo?',
-      body: `Os números do jogo ${game} são apagados.`,
-      confirmLabel: 'Novo jogo',
+      title: t.confirm.newGame.title,
+      body: t.confirm.newGame.body(game),
+      confirmLabel: t.confirm.newGame.confirm,
       onConfirm: () => dispatch({ type: 'newGame' }),
     })
   /** Space on desktop, the "Tirar número" button on touch screens. */
@@ -99,9 +104,9 @@ export default function App() {
     if (!current) return
     skip()
     setConfirm({
-      title: `Anular o ${current}?`,
-      body: 'Volta para o assador e pode sair outra vez.',
-      confirmLabel: 'Anular',
+      title: t.confirm.undo.title(current),
+      body: t.confirm.undo.body,
+      confirmLabel: t.confirm.undo.confirm,
       onConfirm: () => dispatch({ type: 'undo' }),
     })
   }
@@ -112,9 +117,9 @@ export default function App() {
   }
   const askReset = () =>
     setConfirm({
-      title: 'Voltar ao início?',
-      body: 'Apaga o jogo atual e a contagem de jogos da noite.',
-      confirmLabel: 'Voltar ao início',
+      title: t.confirm.reset.title,
+      body: t.confirm.reset.body,
+      confirmLabel: t.confirm.reset.confirm,
       onConfirm: () => dispatch({ type: 'reset' }),
     })
 
@@ -162,28 +167,28 @@ export default function App() {
     }
   }, [phase, confirm, panel])
 
-  const announce = current !== null && !revealing ? `Saiu o número ${current}` : ''
+  const announce = current !== null && !revealing ? t.announce.drawn(current) : ''
 
   return (
     <MotionConfig reducedMotion="user">
       <div className="backdrop relative flex h-full flex-col overflow-hidden px-[4vh] pt-[3vh] pb-[3.5vh] portrait:h-dvh portrait:px-[4vw] portrait:pt-[max(3vw,env(safe-area-inset-top))] portrait:pb-[max(3vw,env(safe-area-inset-bottom))]">
         <header className="flex items-start justify-between">
           <div>
-            {CONFIG.place && (
+            {settings.place && (
               <p className="font-serif text-[2.2vh] font-semibold tracking-[0.25em] text-paper/60 portrait:hidden">
-                {CONFIG.place}
+                {settings.place}
               </p>
             )}
             <h1 className="font-display text-[7vh] leading-[0.95] text-paper portrait:text-[7.5vw]">
-              {CONFIG.title}{' '}
-              {CONFIG.subtitle && <span className="font-hand text-[3.4vh] text-gold portrait:text-[3.8vw]">{CONFIG.subtitle}</span>}
+              {settings.title}{' '}
+              {settings.subtitle && <span className="font-hand text-[3.4vh] text-gold portrait:text-[3.8vw]">{settings.subtitle}</span>}
             </h1>
           </div>
           {phase !== 'intro' && (
             <div className="flex items-center gap-[2vh]">
               <p className="text-right font-type text-[2.4vh] leading-tight text-paper/80 portrait:text-[3.4vw]">
-                <span className="block font-display text-[4.2vh] text-paper portrait:text-[6vw]">Jogo {game}</span>
-                {drawn.length} / {MAX_NUMBER}
+                <span className="block font-display text-[4.2vh] text-paper portrait:text-[6vw]">{t.header.game(game)}</span>
+                {t.header.progress(drawn.length, MAX_NUMBER)}
               </p>
               {phase === 'playing' && (
                 <div className="flex flex-col items-end gap-[1vh] portrait:hidden">
@@ -191,13 +196,13 @@ export default function App() {
                     {/* wrapper, not a class on the button: TicketButton's own inline-flex would beat `hidden` */}
                     <span className="hidden touch:contents">
                       <TicketButton tone="ink" onClick={drawOrSkip} disabled={exhausted && !revealing}>
-                        {revealing ? 'Saltar' : 'Tirar'}
+                        {revealing ? t.header.skip : t.header.draw}
                       </TicketButton>
                     </span>
                     <TicketButton tone="gold" onClick={openBingoCheck} disabled={drawn.length === 0} className="disabled:opacity-40">
-                      Bingo?
+                      {t.header.bingo}
                     </TicketButton>
-                    <TicketButton onClick={() => dispatch({ type: 'pause' })}>Pausa</TicketButton>
+                    <TicketButton onClick={() => dispatch({ type: 'pause' })}>{t.header.pause}</TicketButton>
                   </div>
                   <div className="flex gap-[0.8vh]">
                     {HAS_PRIZES && (
@@ -209,7 +214,7 @@ export default function App() {
                       }}
                       className="cursor-pointer rounded-full border border-gold/50 px-[1.4vh] py-[0.4vh] font-type text-[1.7vh] text-gold/80 hover:text-gold"
                     >
-                      ★ Prémios
+                      {t.header.prizes}
                     </button>
                     )}
                     <button
@@ -218,14 +223,14 @@ export default function App() {
                       onClick={() => setSoundOn(!soundOn)}
                       className="cursor-pointer rounded-full border border-paper/20 px-[1.4vh] py-[0.4vh] font-type text-[1.7vh] text-paper/45 hover:text-paper/80"
                     >
-                      {soundOn ? '♪ Som' : <s className="decoration-paper/40">♪ Som</s>}
+                      {soundOn ? t.header.sound : <s className="decoration-paper/40">{t.header.sound}</s>}
                     </button>
                     <button
                       type="button"
                       onClick={() => setPanel('legend')}
                       className="cursor-pointer rounded-full border border-paper/20 px-[1.4vh] py-[0.4vh] font-type text-[1.7vh] text-paper/45 hover:text-paper/80 touch:hidden"
                     >
-                      ? Atalhos
+                      {t.header.shortcuts}
                     </button>
                   </div>
                 </div>
@@ -260,9 +265,9 @@ export default function App() {
         {handoff && <ReelGhost key={handoff.n} handoff={handoff} onDone={clearHandoff} />}
 
         {phase === 'playing' && (
-          <nav aria-label="Controlos do jogo" className="hidden h-[16vw] shrink-0 items-stretch gap-[2.5vw] pt-[3vw] portrait:flex">
+          <nav aria-label={t.header.controls} className="hidden h-[16vw] shrink-0 items-stretch gap-[2.5vw] pt-[3vw] portrait:flex">
             <TicketButton tone="gold" onClick={openBingoCheck} disabled={drawn.length === 0} className="text-[3.6vw] disabled:opacity-40">
-              Bingo?
+              {t.header.bingo}
             </TicketButton>
             <TicketButton
               tone="ink"
@@ -270,10 +275,10 @@ export default function App() {
               disabled={exhausted && !revealing}
               className="flex-1 justify-center text-[4.4vw] disabled:opacity-40"
             >
-              {revealing ? 'Saltar' : 'Tirar número'}
+              {revealing ? t.header.skip : t.header.drawLong}
             </TicketButton>
             <TicketButton onClick={() => dispatch({ type: 'pause' })} className="text-[3.6vw]">
-              Pausa
+              {t.header.pause}
             </TicketButton>
           </nav>
         )}
@@ -292,38 +297,38 @@ export default function App() {
           <motion.div {...CARD} className="paper relative w-[min(92vw,128vh)] -rotate-[1.2deg] px-[6vh] pt-[5vh] pb-[4vh] text-center portrait:px-[6vw] portrait:py-[8vw]">
             <span aria-hidden className="tape absolute -top-[2vh] left-[10%] h-[4.5vh] w-[16vh] -rotate-6" />
             <p className="font-serif text-[2.6vh] font-semibold tracking-[0.3em] text-ink-soft portrait:text-[3vw]">
-              {CONFIG.place ? `Bingo · ${CONFIG.place}` : 'Bingo da Comunidade'}
+              {settings.place ? t.start.eyebrowWithPlace(settings.place) : t.start.eyebrow}
             </p>
-            <h2 className="font-display text-[13vh] leading-[0.9] portrait:text-[17vw]">{CONFIG.title}</h2>
-            {CONFIG.subtitle && (
-              <p className="-mt-[0.5vh] font-hand text-[4.4vh] text-ink-soft portrait:text-[6.5vw]">{CONFIG.subtitle}</p>
+            <h2 className="font-display text-[13vh] leading-[0.9] portrait:text-[17vw]">{settings.title}</h2>
+            {settings.subtitle && (
+              <p className="-mt-[0.5vh] font-hand text-[4.4vh] text-ink-soft portrait:text-[6.5vw]">{settings.subtitle}</p>
             )}
             <ShortcutLegend columns={2} className="mx-auto mt-[4vh] w-fit touch:hidden" />
             <p className="mt-[3vh] font-type text-[1.9vh] text-ink-soft touch:hidden">
-              Os atalhos só funcionam durante o jogo. Carrega em <kbd>?</kbd> para os voltares a ver.
+              {t.start.shortcutsHint} <kbd>?</kbd> {t.start.shortcutsHintAfter}
             </p>
             <div className="mt-[4vh] flex flex-wrap items-center justify-center gap-[2vh] portrait:mt-[8vw]">
               <TicketButton tone="ink" size="lg" autoFocus onClick={() => dispatch({ type: 'start' })}>
-                Começar jogo
+                {t.start.play}
               </TicketButton>
               {HAS_PRIZES && (
                 <TicketButton tone="gold" onClick={() => setPanel('prizes')}>
-                  Ver prémios
+                  {t.start.seePrizes}
                 </TicketButton>
               )}
               {canFullscreen && (
                 <TicketButton className="!bg-paper-2" onClick={toggleFullscreen}>
-                  Ecrã inteiro
+                  {t.start.fullscreen}
                 </TicketButton>
               )}
             </div>
             <OfflineStatus />
-            {CONFIG.showCredit && (
+            {settings.showCredit && (
               <p className="mt-[2.5vh] font-type text-[1.7vh] text-ink-soft/80 portrait:mt-[5vw] portrait:text-[2.8vw]">
                 {CREDIT}
               </p>
             )}
-            <p className="mt-[1vh] font-type text-[1.4vh] tracking-wider text-ink-soft/60 portrait:text-[2.4vw]">v{__APP_VERSION__}</p>
+            <p className="mt-[1vh] font-type text-[1.4vh] tracking-wider text-ink-soft/60 portrait:text-[2.4vw]">{t.start.version(__APP_VERSION__)}</p>
           </motion.div>
         </motion.div>
       )}
@@ -331,15 +336,15 @@ export default function App() {
       {phase === 'paused' && (
         <motion.div key="paused" {...VEIL} className="fixed inset-0 z-10 grid place-items-center bg-night/70 backdrop-blur-[3px]">
           <motion.div {...CARD} className="paper w-[min(80vw,90vh)] rotate-1 px-[7vh] py-[6vh] text-center portrait:w-[92vw] portrait:px-[5vw] portrait:py-[8vw]">
-            <h2 className="font-display text-[14vh] leading-none portrait:text-[16vw]">Intervalo</h2>
-            <p className="mt-[1vh] font-hand text-[4.2vh] text-ink-soft portrait:text-[6vw]">já voltamos…</p>
+            <h2 className="font-display text-[14vh] leading-none portrait:text-[16vw]">{t.pause.title}</h2>
+            <p className="mt-[1vh] font-hand text-[4.2vh] text-ink-soft portrait:text-[6vw]">{t.pause.subtitle}</p>
             <div className="mt-[6vh] flex flex-wrap justify-center gap-[2.5vh]">
               <TicketButton tone="ink" size="lg" autoFocus onClick={() => dispatch({ type: 'resume' })}>
-                Retomar jogo {game}
+                {t.pause.resume(game)}
               </TicketButton>
               {HAS_PRIZES && (
                 <TicketButton tone="gold" onClick={() => setPanel('prizes')}>
-                  Prémios
+                  {t.pause.prizes}
                 </TicketButton>
               )}
             </div>
@@ -347,18 +352,18 @@ export default function App() {
               {/* no Ctrl+Z on a phone */}
               <span className="hidden touch:contents">
                 <TicketButton className="!bg-paper-2" onClick={askUndo} disabled={!current}>
-                  Anular último
+                  {t.pause.undoLast}
                 </TicketButton>
               </span>
               <TicketButton className="!bg-paper-2" onClick={askNewGame}>
-                Novo jogo
+                {t.pause.newGame}
               </TicketButton>
               <TicketButton className="!bg-paper-2" onClick={askReset}>
-                Voltar ao início
+                {t.pause.reset}
               </TicketButton>
               {canFullscreen && (
                 <TicketButton className="!bg-paper-2" onClick={toggleFullscreen}>
-                  Ecrã inteiro
+                  {t.pause.fullscreen}
                 </TicketButton>
               )}
             </div>
@@ -370,7 +375,7 @@ export default function App() {
                 checked={soundOn}
                 onChange={(e) => setSoundOn(e.target.checked)}
               />
-              Som (chocalhar, estalar, fanfarra no Bingo)
+              {t.pause.sound}
             </label>
             <label className="flex cursor-pointer items-center gap-[1.2vh] font-type text-[2vh] text-ink-soft">
               <input
@@ -379,12 +384,12 @@ export default function App() {
                 checked={lite}
                 onChange={(e) => setLite(e.target.checked)}
               />
-              Modo leve (assador em 2D, para computadores lentos)
+              {t.pause.lite}
             </label>
             </div>
             {auto && (
               <p className="mt-[1vh] font-type text-[1.8vh] text-ink-soft">
-                Ligado automaticamente: o computador não estava a aguentar o 3D.
+                {t.pause.liteAuto}
               </p>
             )}
             <OfflineStatus />
@@ -405,7 +410,7 @@ export default function App() {
       <Modal
         open={panel === 'board'}
         onClose={() => setPanel(null)}
-        label="Painel de números"
+        label={t.board.dialog}
         onKeyDown={(e) => {
           if (e.key.toLowerCase() === 'v') setPanel(null)
         }}
@@ -413,7 +418,7 @@ export default function App() {
         <Board drawn={drawn} />
       </Modal>
 
-      <Modal open={panel === 'bingo'} onClose={() => setPanel(null)} label="Verificar Bingo">
+      <Modal open={panel === 'bingo'} onClose={() => setPanel(null)} label={t.check.dialog}>
         <BingoCheck
           drawn={drawn}
           onCancel={() => setPanel(null)}
@@ -427,17 +432,17 @@ export default function App() {
       <Modal
         open={panel === 'legend'}
         onClose={() => setPanel(null)}
-        label="Atalhos de teclado"
+        label={t.shortcuts.dialog}
         onKeyDown={(e) => {
           if (e.key === '?' || e.key.toLowerCase() === 'h') setPanel(null)
         }}
       >
         <div className="paper -rotate-1 px-[6vh] py-[5vh]">
-          <h2 className="mb-[3vh] text-center font-display text-[6vh] leading-none">Atalhos</h2>
+          <h2 className="mb-[3vh] text-center font-display text-[6vh] leading-none">{t.shortcuts.title}</h2>
           <ShortcutLegend />
           <div className="mt-[4vh] text-center">
             <TicketButton tone="ink" autoFocus onClick={() => setPanel(null)}>
-              Fechar <kbd className="opacity-60">Esc</kbd>
+              {t.shortcuts.close} <kbd className="opacity-60">Esc</kbd>
             </TicketButton>
           </div>
         </div>
@@ -446,7 +451,7 @@ export default function App() {
       <Modal
         open={panel === 'prizes'}
         onClose={() => setPanel(null)}
-        label="Prémios"
+        label={t.prizes.dialog}
         onKeyDown={(e) => {
           if (e.key.toLowerCase() === 'p') setPanel(null)
         }}

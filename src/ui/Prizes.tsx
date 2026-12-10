@@ -1,19 +1,17 @@
 import { useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { CONFIG } from '../config'
+import { useText } from '../i18n/context'
+import { useSettings } from '../settings/context'
 import { TicketButton } from './TicketButton'
-
-/** One prize per game, in order (src/config.ts). */
-const PRIZES = CONFIG.prizes.map((p, i) => ({ ...p, game: i + 1 }))
-
-/** True when there is at least one prize to show. */
-export const HAS_PRIZES = PRIZES.length > 0
 
 /**
  * One prize at a time, as big as the screen allows, so the back of the hall can see it.
  * Opens on the current game's prize; ← → (or the buttons) flip to the others.
  */
 export function Prizes({ game, onClose }: { game: number; onClose: () => void }) {
+  const t = useText()
+  // One prize per game, in order.
+  const PRIZES = useSettings().settings.prizes.map((p, i) => ({ ...p, game: i + 1 }))
   const start = Math.max(0, PRIZES.findIndex((p) => p.game === game))
   const [[index, dir], setView] = useState<[number, number]>([start, 0])
   const close = useRef<HTMLButtonElement>(null)
@@ -71,7 +69,7 @@ export function Prizes({ game, onClose }: { game: number; onClose: () => void })
             className={`pr-[2vh] portrait:w-auto portrait:pr-0 portrait:text-center ${showImage ? 'w-[min(40vw,62vh)]' : 'w-[min(70vw,110vh)]'}`}
           >
             <p className="font-type text-[3.2vh] tracking-[0.25em] text-ink-soft uppercase portrait:text-[3.6vw]">
-              Prémio · Jogo {p.game}
+              {t.prizes.eyebrow(p.game)}
             </p>
             <p className="mt-[1vh] font-display text-[11vh] leading-[0.95] portrait:text-[10vw]">{p.title}</p>
             {p.detail && <p className="mt-[1.5vh] font-hand text-[5.5vh] text-ink-soft portrait:text-[6vw]">{p.detail}</p>}
@@ -89,15 +87,15 @@ export function Prizes({ game, onClose }: { game: number; onClose: () => void })
         </motion.figure>
       </AnimatePresence>
 
-      <nav className="flex items-center gap-[2vh] portrait:gap-[3vw]" aria-label="Prémios">
+      <nav className="flex items-center gap-[2vh] portrait:gap-[3vw]" aria-label={t.prizes.nav}>
         <TicketButton tone="ghost" onClick={() => go(-1)} disabled={index === 0} className="whitespace-nowrap disabled:invisible">
-          ‹ Jogo {PRIZES[index - 1]?.game ?? ''}
+          {t.prizes.previous(PRIZES[index - 1]?.game ?? 0)}
         </TicketButton>
         <TicketButton ref={close} data-autofocus tone="paper" onClick={onClose}>
-          Fechar <kbd className="opacity-60 touch:hidden">Esc</kbd>
+          {t.prizes.close} <kbd className="opacity-60 touch:hidden">Esc</kbd>
         </TicketButton>
         <TicketButton tone="ghost" onClick={() => go(1)} disabled={index === PRIZES.length - 1} className="whitespace-nowrap disabled:invisible">
-          Jogo {PRIZES[index + 1]?.game ?? ''} ›
+          {t.prizes.next(PRIZES[index + 1]?.game ?? 0)}
         </TicketButton>
       </nav>
     </div>
