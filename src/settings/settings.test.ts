@@ -6,12 +6,12 @@ const DEFAULTS: BingoConfig = { place: 'Paróquia', title: 'Bingo', subtitle: 'd
 
 describe('resolveSettings', () => {
   it('uses the defaults when nothing is saved', () => {
-    expect(resolveSettings(null, DEFAULTS)).toEqual(DEFAULTS)
+    expect(resolveSettings(null, DEFAULTS)).toEqual({ ...DEFAULTS, format: '90', customMax: 30 })
   })
 
   it('lets a saved setup override field by field', () => {
     const s = resolveSettings({ title: 'Natal', prizes: [{ title: 'Cabaz' }] }, DEFAULTS)
-    expect(s).toEqual({ ...DEFAULTS, title: 'Natal', prizes: [{ title: 'Cabaz' }] })
+    expect(s).toEqual({ ...DEFAULTS, format: '90', customMax: 30, title: 'Natal', prizes: [{ title: 'Cabaz' }] })
   })
 
   it('keeps the default title when the saved one is blank', () => {
@@ -37,6 +37,16 @@ describe('parseSetup', () => {
       ok: false,
       error: 'newer-version',
     })
+  })
+
+  it('reads the format, keeps a custom range in bounds and ignores unknown formats', () => {
+    const file = (settings: object) => ({ app: 'bingo-da-comunidade', version: 1, settings })
+    expect(parseSetup(file({ format: '75', prizes: [{ title: 'Cabaz', stage: 'line' }] }))).toEqual({
+      ok: true,
+      settings: { format: '75', prizes: [{ title: 'Cabaz', stage: 'line' }] },
+    })
+    expect(parseSetup(file({ format: 'custom', customMax: 500 }))).toEqual({ ok: true, settings: { format: 'custom', customMax: 99 } })
+    expect(parseSetup(file({ format: '100' }))).toEqual({ ok: true, settings: {} })
   })
 
   it('drops wrong fields and keeps the good ones', () => {

@@ -1,8 +1,15 @@
 /** The credit line on the start screen (hidden with `showCredit: false`). */
 export const CREDIT = 'Criado por Luís Costa · RH+ Rumo ao Horizonte Positivo · Capela de São José'
 
+import type { FormatKind } from './game/format'
+
 export interface Prize {
   title: string
+  /**
+   * Optional: which stage of the game this prize is for. A 'line' prize and the
+   * 'bingo' prize after it belong to the same game.
+   */
+  stage?: 'line' | 'bingo'
   /** A smaller handwritten line under the title. */
   detail?: string
   /** What's inside, one line each. */
@@ -25,6 +32,14 @@ export interface BingoConfig {
   subtitle: string
   /** Show the credit line ("Criado por Luís Costa · RH+ …") on the start screen. */
   showCredit: boolean
+  /**
+   * Which cards you play with: '90' (common in Portugal, Spain and the UK),
+   * '75' (common in Brazil and the US, called by column: B, I, N, G, O) or
+   * 'custom' (1 to `customMax`). Leave out for '90'.
+   */
+  format?: FormatKind
+  /** The top number for the 'custom' format, from 10 to 99. */
+  customMax?: number
   /** One prize per game, in order: the first is game 1. Leave empty to hide the prizes button. */
   prizes: Prize[]
 }
@@ -38,6 +53,7 @@ export const CONFIG: BingoConfig = {
   title: 'Magusto',
   subtitle: 'e castanhas quentes…',
   showCredit: true,
+  format: '90',
   prizes: [
     {
       title: 'Cabaz surpresa',

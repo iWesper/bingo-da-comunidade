@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, MotionConfig, useReducedMotion } from 'motion/react'
-import { MAX_NUMBER, pickNext } from './game/game'
+import { pickNext } from './game/game'
+import { useFormat } from './game/useFormat'
 import { useGame } from './game/useGame'
 import { FORCE_3D, useLite } from './game/useLite'
 import { useReveal } from './game/useReveal'
@@ -42,7 +43,8 @@ const CARD = {
 }
 
 export default function App() {
-  const [state, dispatch] = useGame()
+  const format = useFormat()
+  const [state, dispatch] = useGame(format.max)
   const t = useText()
   const { settings } = useSettings()
   const HAS_PRIZES = settings.prizes.length > 0
@@ -63,7 +65,7 @@ export default function App() {
   useGameSounds(soundOn, phase === 'playing' ? stage : 'done', phase)
   const current = drawn.at(-1) ?? null
   const history = drawn.slice(-HISTORY - 1, -1)
-  const exhausted = drawn.length === MAX_NUMBER
+  const exhausted = drawn.length === format.max
 
   const askNewGame = () =>
     setConfirm({
@@ -75,7 +77,7 @@ export default function App() {
   /** Space on desktop, the "Tirar número" button on touch screens. */
   const drawOrSkip = () => {
     if (revealing) return skip()
-    const n = pickNext(drawn)
+    const n = pickNext(drawn, format.max)
     if (n === null) return
     // Capture the current Polaroid before it changes: it will travel into the reel.
     const card = document.querySelector<HTMLElement>('[data-polaroid]')
@@ -104,7 +106,7 @@ export default function App() {
     if (!current) return
     skip()
     setConfirm({
-      title: t.confirm.undo.title(current),
+      title: t.confirm.undo.title(format.label(current)),
       body: t.confirm.undo.body,
       confirmLabel: t.confirm.undo.confirm,
       onConfirm: () => dispatch({ type: 'undo' }),
@@ -167,7 +169,7 @@ export default function App() {
     }
   }, [phase, confirm, panel])
 
-  const announce = current !== null && !revealing ? t.announce.drawn(current) : ''
+  const announce = current !== null && !revealing ? t.announce.drawn(current, format.letter(current)) : ''
 
   return (
     <MotionConfig reducedMotion="user">
@@ -188,7 +190,7 @@ export default function App() {
             <div className="flex items-center gap-[2vh]">
               <p className="text-right font-type text-[2.4vh] leading-tight text-paper/80 portrait:text-[3.4vw]">
                 <span className="block font-display text-[4.2vh] text-paper portrait:text-[6vw]">{t.header.game(game)}</span>
-                {t.header.progress(drawn.length, MAX_NUMBER)}
+                {t.header.progress(drawn.length, format.max)}
               </p>
               {phase === 'playing' && (
                 <div className="flex flex-col items-end gap-[1vh] portrait:hidden">

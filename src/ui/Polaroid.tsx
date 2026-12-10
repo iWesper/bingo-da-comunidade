@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react'
 import { motion, useAnimate } from 'motion/react'
-import { MAX_NUMBER } from '../game/game'
+import { useFormat } from '../game/useFormat'
 import { SLOW, TAG, type RevealStage } from '../game/useReveal'
 import type { HeroPoint } from './heroPoint'
 import { photoVariation } from './photoVariation'
@@ -35,6 +35,8 @@ const r0 = (el: HTMLElement) => el.offsetHeight
 export function Polaroid({ n, stage, order, exhausted, reduced = false, heroPoint }: Props) {
   const [scope, animate] = useAnimate<HTMLElement>()
   const t = useText()
+  const format = useFormat()
+  const letter = n === null ? null : format.letter(n)
   const v = photoVariation(order)
   const REST_ROTATE = v.rest
   const flying = useRef(false)
@@ -147,7 +149,7 @@ export function Polaroid({ n, stage, order, exhausted, reduced = false, heroPoin
         {n !== null && (
           <motion.span
             key={n}
-            className="relative font-display text-[74cqw] leading-none text-paper drop-shadow-[0_0.8vh_1.5vh_rgb(0_0_0/0.5)]"
+            className={`relative font-display leading-none text-paper drop-shadow-[0_0.8vh_1.5vh_rgb(0_0_0/0.5)] ${letter ? 'text-[52cqw]' : 'text-[74cqw]'}`}
             initial={{ opacity: 0, filter: 'blur(2.5vh) sepia(1) brightness(1.8)', scale: 0.92 }}
             animate={
               visible
@@ -156,7 +158,7 @@ export function Polaroid({ n, stage, order, exhausted, reduced = false, heroPoin
             }
             transition={{ duration: stage === 'done' ? 0.2 : 0.55, delay: visible ? wait : 0, ease: [0.2, 0.7, 0.2, 1] }}
           >
-            <Num n={n} />
+            <Num n={n} letter={letter} letterClass="text-gold" />
           </motion.span>
         )}
         {n === null && (
@@ -182,7 +184,7 @@ export function Polaroid({ n, stage, order, exhausted, reduced = false, heroPoin
             animate={{ opacity: visible ? 1 : 0 }}
             transition={{ duration: visible ? 0.4 : 0, delay: visible && stage !== 'done' ? wait + 0.25 : 0 }}
           >
-            {exhausted ? t.polaroid.allOut(MAX_NUMBER) : t.polaroid.order(order)}
+            {exhausted ? t.polaroid.allOut(format.max) : t.polaroid.order(order)}
           </motion.span>
         )}
       </figcaption>

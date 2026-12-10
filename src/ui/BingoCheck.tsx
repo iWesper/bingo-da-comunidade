@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { checkCard, MAX_NUMBER, parseCardNumber } from '../game/game'
+import { checkCard, parseCardNumber } from '../game/game'
+import { useFormat } from '../game/useFormat'
 import { useText } from '../i18n/context'
 import { BoardGrid } from './Board'
 import { Num } from './Num'
@@ -18,6 +19,7 @@ interface Props {
  */
 export function BingoCheck({ drawn, onConfirm, onCancel }: Props) {
   const t = useText()
+  const format = useFormat()
   const [card, setCard] = useState<number[]>([])
   const [text, setText] = useState('')
   const [hint, setHint] = useState('')
@@ -25,9 +27,9 @@ export function BingoCheck({ drawn, onConfirm, onCancel }: Props) {
   const checked = useMemo(() => new Set(card), [card])
 
   const add = () => {
-    const n = parseCardNumber(text)
+    const n = parseCardNumber(text, format.max)
     if (n === null) {
-      setHint(text.trim() ? t.check.outOfRange(MAX_NUMBER) : '')
+      setHint(text.trim() ? t.check.outOfRange(format.max) : '')
       return
     }
     setText('')
@@ -40,7 +42,7 @@ export function BingoCheck({ drawn, onConfirm, onCancel }: Props) {
       ? { tone: 'text-ink-soft', text: t.check.empty }
       : result.allDrawn
         ? { tone: 'text-[#4f6a1f]', text: t.check.allDrawn(card.length) }
-        : { tone: 'text-[#b3301a]', text: t.check.missing(result.missing) }
+        : { tone: 'text-[#b3301a]', text: t.check.missing(result.missing.map(format.label)) }
 
   return (
     <div className="paper flex w-[min(96vw,168vh)] -rotate-[0.4deg] gap-[4vh] px-[4vh] py-[3.5vh] portrait:max-h-[94dvh] portrait:flex-col portrait:gap-[4vw] portrait:overflow-y-auto portrait:px-[3vw] portrait:py-[4vw]">
@@ -92,7 +94,7 @@ export function BingoCheck({ drawn, onConfirm, onCancel }: Props) {
               key={n}
               className={`rounded-full px-[1.3vh] py-[0.3vh] font-display text-[3vh] leading-tight ${ok ? 'bg-ink text-paper' : 'bg-[#b3301a] text-paper'}`}
             >
-              <Num n={n} /> <span className="font-type text-[2vh]">{ok ? '✓' : '✕'}</span>
+              <Num n={n} letter={format.letter(n)} /> <span className="font-type text-[2vh]">{ok ? '✓' : '✕'}</span>
             </li>
           ))}
         </ul>
