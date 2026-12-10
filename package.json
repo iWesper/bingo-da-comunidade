@@ -1,0 +1,64 @@
+{
+  "name": "bingo-da-comunidade",
+  "private": true,
+  "version": "1.0.0",
+  "description": "A 90-ball bingo for the stage, projected for the whole hall, with themes.",
+  "license": "MIT",
+  "author": "Luís Costa <hello@luiscosta.dev> (https://luiscosta.dev)",
+  "homepage": "https://bingo-comunitario.vercel.app/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/iWesper/bingo-da-comunidade"
+  },
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "typecheck": "tsc -b",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "check:assets": "node scripts/check-assets.mjs",
+    "release:prepare": "node scripts/prepare-release.mjs",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm check:assets && pnpm build"
+  },
+  "dependencies": {
+    "@fontsource/cormorant-sc": "^5.3.0",
+    "@fontsource/homemade-apple": "^5.3.0",
+    "@fontsource/lilita-one": "^5.3.0",
+    "@fontsource/special-elite": "^5.3.0",
+    "@react-three/fiber": "^9.8.2",
+    "@react-three/postprocessing": "^3.2.2",
+    "motion": "^14.10.1",
+    "postprocessing": "^6.39.6",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.25.0",
+    "@playwright/test": "1.63.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^4.4.1",
+    "eslint": "^9.25.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.19",
+    "globals": "^16.0.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~5.8.3",
+    "typescript-eslint": "^8.30.1",
+    "vite": "^6.3.5",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.0",
+    "workbox-window": "^7.4.1"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,47 @@
+import { AnimatePresence, motion } from 'motion/react'
+import { Num } from './Num'
+
+export const HISTORY = 5
+
+/**
+ * The last five numbers on a film reel under the roaster. Fills from the left,
+ * oldest first, so the newest frame sits next to the Polaroid.
+ * Sized from its own width (container units) so it fits 16:9 and 4:3.
+ */
+/** `incoming`: a number still flying in from the Polaroid; its frame stays empty until it lands. */
+export function FilmStrip({ numbers, incoming }: { numbers: readonly number[]; incoming?: number }) {
+  const slots = HISTORY - numbers.length
+  return (
+    <section
+      aria-label="Números anteriores"
+      className="film @container relative shrink-0 -rotate-[0.5deg] px-[2.4vh] py-[2.4vh] shadow-[0_2vh_4vh_rgb(0_0_0/0.5)] portrait:px-[3vw] portrait:py-[2.6vw]"
+    >
+      <ol className="grid grid-cols-5 gap-[2.2cqw]">
+        <AnimatePresence initial={false} mode="popLayout">
+          {numbers.map((n, i) => (
+            <motion.li
+              key={n}
+              data-reel={n}
+              layout
+              initial={false}
+              animate={{ opacity: n === incoming ? 0 : 1, x: 0 }}
+              transition={{ opacity: { duration: 0 }, layout: { type: 'spring', stiffness: 260, damping: 30 } }}
+              exit={{ opacity: 0, x: '-4cqw', transition: { type: 'spring', stiffness: 260, damping: 30 } }}
+              className="grid aspect-[5/4] place-items-center rounded-[0.6vh] bg-[linear-gradient(170deg,#6b4a37,#3b261c)]"
+              style={{ opacity: 0.55 + ((i + slots) / (HISTORY - 1)) * 0.45 }}
+            >
+              <span className="font-display text-[11.5cqw] leading-none text-paper">
+                <Num n={n} />
+              </span>
+            </motion.li>
+          ))}
+        </AnimatePresence>
+        {Array.from({ length: slots }, (_, i) => (
+          <li key={`empty-${i}`} className="grid aspect-[5/4] place-items-center rounded-[0.6vh] bg-[#2a1b14]">
+            <span className="font-hand text-[2vh] text-paper/20">…</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}

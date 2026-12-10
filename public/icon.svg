@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="75%" r="75%">
+      <stop offset="0" stop-color="#7a3414"/>
+      <stop offset=".55" stop-color="#34201a"/>
+      <stop offset="1" stop-color="#1b100a"/>
+    </radialGradient>
+    <linearGradient id="shell" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9a4d24"/>
+      <stop offset=".6" stop-color="#5e2814"/>
+      <stop offset="1" stop-color="#3d180b"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <!-- chestnut: rounded body, little tip, pale flat base -->
+  <path d="M256 118c16 0 22 14 26 28 70 14 118 72 118 150 0 34-10 58-26 74H138c-16-16-26-40-26-74 0-78 48-136 118-150 4-14 10-28 26-28z" fill="url(#shell)"/>
+  <path d="M138 370c34 16 74 24 118 24s84-8 118-24c-8 22-56 38-118 38s-110-16-118-38z" fill="#d6b07c"/>
+  <path d="M138 370h236c-30 14-72 22-118 22s-88-8-118-22z" fill="#c69c66"/>
+  <path d="M196 196c14-26 36-40 58-44" fill="none" stroke="#f0c98f" stroke-opacity=".45" stroke-width="14" stroke-linecap="round"/>
+  <!-- gold star -->
+  <path d="M392 92l12 27 30 3-23 20 7 29-26-15-26 15 7-29-23-20 30-3z" fill="#d1a74c"/>
+</svg>

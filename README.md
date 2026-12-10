@@ -1,0 +1,324 @@
+<div align="center">
+
+<img src="docs/hero.jpg" alt="Bingo da Comunidade in the Castanhas theme: a clay chestnut roaster over a fire, a cracked chestnut, a Polaroid showing the number 9 and a film strip of earlier numbers" width="100%">
+
+# Bingo da Comunidade 🎱
+
+**A 90-ball bingo for your community's stage.**<br>
+Press Space and every number gets its own little show. Then check the cards together, on the big screen.
+
+<sub>*Um bingo para o palco da tua comunidade, com temas.*</sub>
+
+<br>
+
+[![Play now](https://img.shields.io/badge/%E2%96%B6%20%20Play%20now-bingo--comunitario.vercel.app-e8c27a?style=for-the-badge&labelColor=3b2014)](https://bingo-comunitario.vercel.app/)
+
+[![CI](https://github.com/iWesper/bingo-da-comunidade/actions/workflows/ci.yml/badge.svg)](https://github.com/iWesper/bingo-da-comunidade/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/iWesper/bingo-da-comunidade?label=release&color=8a4b2a)](https://github.com/iWesper/bingo-da-comunidade/releases)
+[![MIT License](https://img.shields.io/badge/license-MIT-8a4b2a)](LICENSE)
+
+[Run it at your event](#run-it-at-your-event) · [Operating it](#operating-it) · [Make it yours](#make-it-yours) · [Themes](#themes) · [FAQ](#faq) · [🇵🇹 Como usar](#como-usar)
+
+</div>
+
+---
+
+<div align="center">
+
+<img src="docs/gameplay.gif" alt="Two draws: the roaster shakes, a chestnut jumps out and cracks, and the number develops on a Polaroid, 35 then 58" width="720">
+
+<sub>Two draws in the Castanhas theme: the roaster shakes, a chestnut jumps, the number develops like a photo.</sub>
+
+</div>
+
+## Why it exists
+
+Bingo da Comunidade was made for the Magusto of **RH+ · Rumo ao Horizonte Positivo**, the youth group of Capela de São José, in 2026. A bingo is the one game every generation in the hall can play together, so this one is shared for any parish, youth group, school or community that wants theirs to feel like an event.
+
+It comes with one theme, **Castanhas** 🌰, made for an autumn Magusto: a clay roaster, film-photo numbers and a vintage scrapbook look. More themes are on the way ([see Themes](#themes)).
+
+<table>
+<tr>
+<td width="33%" valign="top">
+
+### 🌰 Every number is a moment
+The roaster shakes, a chestnut jumps and cracks, and the number develops on a Polaroid. A film strip keeps the last few.
+
+</td>
+<td width="33%" valign="top">
+
+### ✅ Check cards on the big screen
+Type the numbers as they're read out and each one turns ✓ or ✕, with the whole 1–90 board up for the hall.
+
+</td>
+<td width="33%" valign="top">
+
+### 📶 No wifi? No problem
+Open it once with internet and it works fully offline afterwards, 3D and fonts included. It installs like an app.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 💻 Runs on the old laptop
+On a slow computer the 3D lowers its resolution, then switches to a flat 2D roaster by itself. Nobody notices mid-game.
+
+</td>
+<td valign="top">
+
+### 📱 Call it from a phone
+Held upright, it becomes a phone layout with big **Bingo? · Tirar número · Pausa** buttons.
+
+</td>
+<td valign="top">
+
+### 🔒 Collects nothing
+No accounts, no analytics, no requests to anyone. The game lives in that browser, and a reload is safe.
+
+</td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screens/check.jpg" alt="Bingo check: the 1–90 board with drawn numbers circled; the card's numbers 89, 46, 1 and 22 are ticked and 77 is crossed out"></td>
+<td width="50%"><img src="docs/screens/board.jpg" alt="The full 1–90 board, with the nine numbers drawn so far circled and the latest one highlighted"></td>
+</tr>
+<tr>
+<td><b>Bingo?</b> The board goes up and each number read from the card is marked as drawn or not yet.</td>
+<td><b>The board</b>, any time, with <kbd>V</kbd>.</td>
+</tr>
+<tr>
+<td><img src="docs/screens/intro.jpg" alt="The start card: the event title, the keyboard shortcuts, and the Começar jogo, Ver prémios and Ecrã inteiro buttons"></td>
+<td><img src="docs/screens/prizes.jpg" alt="The prize card for game 1, Cabaz surpresa, listing what is in the basket, over the dimmed game"></td>
+</tr>
+<tr>
+<td><b>The start card</b> teaches the shortcuts and says when it's ready to run offline.</td>
+<td><b>Prizes</b>, from your config, shown before each game with <kbd>P</kbd>.</td>
+</tr>
+</table>
+
+## Run it at your event
+
+Pick whichever fits. None of them costs anything.
+
+<details open>
+<summary><b>A. Just play it</b> — nothing to install</summary>
+
+<br>
+
+Open **[bingo-comunitario.vercel.app](https://bingo-comunitario.vercel.app/)** on the laptop connected to the projector **while you still have internet**, and wait for *"Pronto para funcionar sem internet"* on the start card. From then on it runs offline on that laptop, even after a restart.
+
+It comes set up for a Magusto with two example prizes. For your own title and prizes, use B or C.
+
+</details>
+
+<details>
+<summary><b>B. Your own copy online</b> — no install, about 10 minutes</summary>
+
+<br>
+
+1. Make a free [GitHub](https://github.com) account and press **Fork** at the top of this page.
+2. In your fork, open [`src/config.ts`](src/config.ts), press the ✏️ pencil, and change the title, place and prizes. **Commit changes**.
+3. Make a free [Vercel](https://vercel.com) account, choose **Add New → Project**, and import your fork. Leave every setting as it is and press **Deploy**.
+
+You get your own link. Every time you edit `config.ts` on GitHub, the site updates by itself. Open it once before the event so it's ready offline.
+
+</details>
+
+<details>
+<summary><b>C. On your laptop</b> — for prize photos you'd rather not put online</summary>
+
+<br>
+
+Install [Node.js 22](https://nodejs.org) and [pnpm](https://pnpm.io/installation), then:
+
+```bash
+git clone https://github.com/iWesper/bingo-da-comunidade.git
+cd bingo-da-comunidade
+pnpm install
+pnpm build && pnpm preview   # the version you put on stage
+```
+
+Open the address it prints. `pnpm dev` is the same with live reload, for while you set things up. Want a fixed version for your event? Download it from [Releases](https://github.com/iWesper/bingo-da-comunidade/releases).
+
+</details>
+
+## Operating it
+
+Start with **Começar jogo** (and **Ecrã inteiro** for the projector). During a game:
+
+| Key | What it does |
+| --- | --- |
+| <kbd>Space</kbd> | Draw a number. Press again to skip the animation. |
+| <kbd>B</kbd> | Bingo? Opens the card check (same as the gold **Bingo?** button) |
+| <kbd>V</kbd> | The 1–90 board |
+| <kbd>P</kbd> | The prizes |
+| <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Z</kbd> | Undo the last number (asks first) |
+| <kbd>M</kbd> | Sound on or off |
+| <kbd>F</kbd> | Full screen |
+| <kbd>?</kbd> / <kbd>H</kbd> | Show the shortcuts |
+| <kbd>Esc</kbd> | Close or cancel |
+
+**The card check.** Type the card's numbers as they're read out (number, then <kbd>Enter</kbd>; <kbd>⌫</kbd> removes the last). **É Bingo!** starts the celebration. **Não é · continuar** (or <kbd>Esc</kbd>) goes back to the game.
+
+**Pausa** (top right) opens the break screen: resume, new game, back to the start, full screen, sound and Modo leve.
+
+<details>
+<summary><b>Phones and tablets</b></summary>
+
+<br>
+
+<img src="docs/screens/phone.jpg" alt="The phone layout: the number 23 on a Polaroid at the top, the roaster in the middle, the film strip and three big buttons at the bottom" width="260" align="right">
+
+Holding a phone or tablet upright gives it its own layout: the number on top, the roaster, the film strip, and a bottom bar with **Bingo? · Tirar número · Pausa**. No keyboard needed.
+
+Touch screens in landscape keep the projector layout, with a **Tirar** button in the header. Undo lives on the *Pausa* screen on touch devices.
+
+<br clear="right">
+
+</details>
+
+<details>
+<summary><b>Sound</b></summary>
+
+<br>
+
+Off by default. Turn it on with <kbd>M</kbd>, the *♪ Som* chip (top right) or the checkbox on the *Pausa* screen. The choice is remembered.
+
+Every sound is synthesised in code, with no audio files: a rattle while the roaster shakes, a pop when the chestnut jumps, a crack and a bell as the number appears (four flavours, never the same twice running), and an accordion fanfare for Bingo. Previews are in [`docs/sounds/`](docs/sounds).
+
+</details>
+
+<details>
+<summary><b>3D, the 2D fallback, and rehearsal flags</b></summary>
+
+<br>
+
+The roaster is a procedural three.js scene, loaded on demand. On a slow laptop it first lowers its render resolution, and only if that isn't enough does it switch to the flat 2D roaster. It also switches when WebGL is missing or the scene crashes. The switch is remembered: untick **Modo leve** on the *Pausa* screen to try 3D again. Reduced motion gets a still scene.
+
+Add these to the address when rehearsing:
+
+| Flag | What it does |
+| --- | --- |
+| `?fps` | Frame-rate meter, with the worst frame time and the current 3D resolution. Try it on the laptop you'll use. |
+| `?lite` | Force the 2D roaster |
+| `?force3d` | Never switch to 2D |
+| `?stopmotion` | The hand-made look: the scene at 12 fps, the Polaroid and film in 24 fps steps |
+| `?slow=10` | Run the reveal 10× slower |
+
+</details>
+
+## Make it yours
+
+| What | Where |
+| --- | --- |
+| Title, place, handwritten subtitle, prizes | [`src/config.ts`](src/config.ts) |
+| Prize photos, kept out of git | [`public/local/prizes/`](public/local/README.md) |
+| The credit line on the start card | `showCredit` in [`src/config.ts`](src/config.ts). It'd be lovely if you kept it, but it's your stage. |
+
+[`src/presets/magusto-2026.ts`](src/presets/magusto-2026.ts) is the setup from the game's first night, as a real-world example.
+
+## Themes
+
+Right now the game and the Castanhas theme share the codebase:
+
+- **The game**, whatever the theme: `src/game/` (draws, undo, saved state, the reveal timeline), the board, the card check, dialogs, offline and sound settings.
+- **The Castanhas theme**: `src/stage/` (the 3D roaster and chestnut), the Polaroid, film strip and celebration, the scrapbook styles, the fonts and the sounds.
+
+Splitting them so a theme can be picked from config is the next big step. Got a theme in mind (Christmas, a summer *arraial*, a parish feast…)? Open a [theme proposal](https://github.com/iWesper/bingo-da-comunidade/issues/new?template=theme.yml), so we can shape that split around a real one.
+
+## FAQ
+
+<details>
+<summary><b>Does it really work without internet?</b></summary>
+
+<br>
+
+Yes, once it has been opened with internet on that same laptop and browser, and the start card says *"Pronto para funcionar sem internet"*. Every release is tested for this: CI loads the game, cuts the network, reloads and draws a number.
+
+</details>
+
+<details>
+<summary><b>Will an update change the game in the middle of the night?</b></summary>
+
+<br>
+
+No. When a new version is available, the start and pause screens show *Atualizar agora*, and nothing changes until someone clicks it.
+
+</details>
+
+<details>
+<summary><b>Can I use product photos for the prizes?</b></summary>
+
+<br>
+
+Only on your own laptop, and only ones you have the right to use. Put them in [`public/local/prizes/`](public/local/README.md) (option C): git never commits that folder. A prize without a photo shows as text.
+
+</details>
+
+<details>
+<summary><b>Which version am I running?</b></summary>
+
+<br>
+
+It's under the credit on the start card. [CHANGELOG.md](CHANGELOG.md) says what changed in each one.
+
+</details>
+
+## Roadmap
+
+- [x] **v1**: the Castanhas theme, card check, offline, 2D fallback, phone layout
+- [ ] Themes you can pick from config
+- [ ] A setup screen in the browser, so prizes can be changed without touching code
+- [ ] Illustrated prize cards, drawn in the theme's style
+- [ ] A redrawn 2D roaster for slower laptops
+
+Ideas are welcome in [issues](https://github.com/iWesper/bingo-da-comunidade/issues/new/choose).
+
+## Contributing
+
+Bug reports, ideas, themes and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md): it has a map of the code, how the checks work, and how versions and releases are made. Design notes behind the Castanhas theme are in [docs/DESIGN.md](docs/DESIGN.md). Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+This is a volunteer project, so replies may take a few days.
+
+## Credits
+
+Created by **[Luís Costa](https://luiscosta.dev)** ([@iWesper](https://github.com/iWesper)), for **RH+ · Rumo ao Horizonte Positivo** and every community that wants to use it.
+
+### Uma nota do Luís
+
+Olá, sou o Luís e faço parte do grupo de jovens RH+, da Capela de S. José, em Gondomar. Criei esta e outras atividades para uso nas nossas pequenas festas da comunidade, e como tiveram bastante sucesso, decidi partilhá-las como projetos open source, de modo a permitir que sejam reutilizadas ou até completamente alteradas para servir os objetivos de cada comunidade.
+
+> _"Let all that you do be done in love."_<br>
+> — 1 Corinthians 16:14
+
+🌿
+
+Fonts: Lilita One, Special Elite, Cormorant SC and Homemade Apple (via [Fontsource](https://fontsource.org), open licences), bundled. 3D by [three.js](https://threejs.org) and [React Three Fiber](https://r3f.docs.pmnd.rs). Every image and sound in the repository is listed in [ASSETS.md](ASSETS.md).
+
+Released under the [MIT License](LICENSE).
+
+---
+
+## Como usar
+
+O **Bingo da Comunidade** é um bingo de 90 números para projetar no palco. Foi criado pelo **[Luís Costa](https://luiscosta.dev)** para o grupo de jovens **RH+ · Rumo ao Horizonte Positivo** (Capela de São José) e estreou no nosso Magusto. Está aqui para qualquer paróquia, grupo ou comunidade usar nas suas festas.
+
+### Três formas de o usar
+
+1. **Jogar já:** abre **[bingo-comunitario.vercel.app](https://bingo-comunitario.vercel.app/)** no computador que vai ligar ao projetor, **com internet**, e espera por *"Pronto para funcionar sem internet"*. A partir daí funciona sem rede nesse computador.
+2. **A tua cópia online, sem instalar nada:** faz *Fork* deste repositório no GitHub, edita o título e os prémios em [`src/config.ts`](src/config.ts) diretamente no site (o lápis ✏️) e importa o teu *fork* no [Vercel](https://vercel.com). Ficas com o teu próprio link.
+3. **No teu computador:** instala o [Node.js 22](https://nodejs.org) e o [pnpm](https://pnpm.io), e na pasta do projeto corre `pnpm install` e `pnpm build && pnpm preview`. É a opção para usar fotografias dos prémios que não queres pôr online.
+
+### Preparar a tua festa
+
+- **Título, local e prémios:** em [`src/config.ts`](src/config.ts). O primeiro prémio é o do jogo 1, e assim por diante.
+- **Fotografias dos prémios:** em [`public/local/prizes/`](public/local/README.md). Ficam só no teu computador.
+
+### Durante o jogo
+
+<kbd>Espaço</kbd> tira um número, <kbd>B</kbd> abre a verificação do cartão, <kbd>V</kbd> mostra o painel, <kbd>P</kbd> os prémios, <kbd>Ctrl</kbd>+<kbd>Z</kbd> anula o último número. Num telemóvel ou tablet há botões no fundo do ecrã. Se a página recarregar, o jogo continua de onde estava. A versão aparece no cartão inicial.
+
+Dúvidas ou ideias? Abre um [*issue*](https://github.com/iWesper/bingo-da-comunidade/issues/new/choose): respondemos quando pudermos. Queres ajudar? Lê o [CONTRIBUTING.md](CONTRIBUTING.md#em-português).

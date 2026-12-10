@@ -1,0 +1,180 @@
+@import 'tailwindcss';
+
+/*
+ * Mobile: everything phone-specific hangs off these two variants, so the projector
+ * (landscape, mouse/keyboard) never matches them and keeps its exact layout.
+ *   portrait: phones/tablets held upright  ·  touch: no mouse, so no keyboard shortcuts either
+ */
+@custom-variant touch (@media (pointer: coarse));
+
+@theme {
+  --color-paper: #efe3c8;
+  --color-paper-2: #e2cfa8;
+  --color-kraft: #b98d5e;
+  --color-ink: #5c2315;
+  --color-ink-soft: #7c4a32;
+  --color-night: #1b100a;
+  --color-night-2: #34201a;
+  --color-ember: #e07a32;
+  --color-gold: #d1a74c;
+
+  --font-display: 'Lilita One', system-ui, sans-serif;
+  --font-type: 'Special Elite', ui-monospace, monospace;
+  --font-serif: 'Cormorant SC', Georgia, serif;
+  --font-hand: 'Homemade Apple', cursive;
+}
+
+:root {
+  /* Fractal noise, reused for film grain and paper fibre. */
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Same noise, much lighter, so paper stays cream instead of going grey. */
+  --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .2 0 0 0 0 .1 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--color-night);
+  color: var(--color-paper);
+  font-family: var(--font-type);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Warm "table by the fire" backdrop: a cream-to-chocolate fade. */
+.backdrop {
+  background:
+    radial-gradient(120vh 90vh at 18% 105%, rgb(224 122 50 / 0.32), transparent 60%),
+    radial-gradient(90vh 70vh at 95% -10%, rgb(209 167 76 / 0.16), transparent 60%),
+    linear-gradient(170deg, #4a2e1f 0%, #2a1910 45%, var(--color-night) 100%);
+}
+
+.grain {
+  pointer-events: none;
+  position: fixed;
+  /* Screen-sized and no blend mode: with mix-blend-mode over a 200%-sized layer the browser
+     re-blended 4x the screen every time the 3D canvas changed (~15% of frame time). */
+  inset: 0;
+  background-image: var(--noise);
+  opacity: 0.11;
+}
+
+.vignette {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.55) 100%);
+}
+
+.paper {
+  background-color: var(--color-paper);
+  background-image: var(--fibre), linear-gradient(160deg, #f4ead3, #e6d4b0);
+  color: var(--color-ink);
+  box-shadow:
+    0 0.4vh 0.8vh rgb(0 0 0 / 0.25),
+    0 2vh 4vh rgb(0 0 0 / 0.35);
+}
+
+/* Ticket stub: notches cut out of both ends. */
+.ticket {
+  --notch: 0.9vh;
+  mask:
+    radial-gradient(circle var(--notch) at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
+}
+
+/* Masking tape strip. */
+.tape {
+  background: rgb(236 222 186 / 0.75);
+  box-shadow: 0 0.2vh 0.4vh rgb(0 0 0 / 0.2);
+  clip-path: polygon(2% 0, 98% 4%, 100% 100%, 0 94%);
+}
+
+/* Sprocket holes along a film strip. */
+.film {
+  background-color: #120a07;
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 1.2vh, #e9dcc0 1.2vh 2.6vh, transparent 2.6vh 4vh),
+    repeating-linear-gradient(90deg, transparent 0 1.2vh, #e9dcc0 1.2vh 2.6vh, transparent 2.6vh 4vh);
+  background-size: 100% 1.3vh, 100% 1.3vh;
+  background-position: 0 1vh, 0 calc(100% - 1vh);
+  background-repeat: no-repeat;
+}
+
+/* Turn-it-upside-down guard, like on real bingo balls. */
+.flip-mark {
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.08em;
+}
+
+dialog {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  max-width: none;
+  max-height: none;
+  color: inherit;
+}
+dialog:focus-visible {
+  outline: none;
+}
+dialog::backdrop {
+  background: rgb(15 8 5 / 0.72);
+  backdrop-filter: blur(3px);
+}
+
+/* Dialogs arrive like a card put down on the table and leave quicker than they came. */
+dialog[open] {
+  animation: dialog-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+dialog[open]::backdrop {
+  animation: fade-in 0.2s ease-out;
+}
+dialog[data-closing] {
+  animation: dialog-out 0.15s ease-in forwards;
+  pointer-events: none;
+}
+dialog[data-closing]::backdrop {
+  animation: fade-out 0.15s ease-in forwards;
+}
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(2.5vh) scale(0.96); }
+}
+@keyframes dialog-out {
+  to { opacity: 0; transform: translateY(1.5vh) scale(0.98); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+@keyframes fade-out {
+  to { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  @keyframes dialog-in {
+    from { opacity: 0; }
+  }
+  @keyframes dialog-out {
+    to { opacity: 0; }
+  }
+}
+
+:focus-visible {
+  outline: 0.35vh solid var(--color-gold);
+  outline-offset: 0.4vh;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

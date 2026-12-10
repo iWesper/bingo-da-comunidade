@@ -1,0 +1,27 @@
+# Changelog
+
+Everything that changes in Bingo da Comunidade, written for the people who run it.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html): see [what each number means](CONTRIBUTING.md#what-the-version-number-means).
+
+## [Unreleased]
+
+## [1.0.0] - 2026-12-10
+
+### Added
+
+- A 90-ball bingo for the stage. Press Space and every number gets its own little reveal, then check cards together on the big screen.
+- **Castanhas** 🌰, the first theme: a 3D clay chestnut roaster, a chestnut that jumps and cracks open, Polaroid numbers, a film strip of the previous draws and a scrapbook look.
+- **Bingo check**: the 1–90 board goes up for the hall, and each number read from the card is marked as drawn or not yet.
+- Prizes from `src/config.ts`, as text, with optional photos from `public/local/prizes/` that git never commits.
+- **Works offline** after one visit with internet, and can be installed as an app. Updates wait for a click and never load mid-game. A browser that won't keep it offline is told so.
+- The roaster rests while the start card, the pause screen or a dialog is up, so a laptop left waiting before the event isn't kept busy.
+- Switches to a flat 2D roaster by itself on laptops that can't keep up, and **Modo leve** forces it.
+- Sounds synthesised in code: rattle, pop, crack and bell, and an accordion fanfare for Bingo.
+- Keyboard shortcuts for everything, and a touch layout for phones and tablets.
+- The game is saved in the browser, so a reload mid-game is safe.
+- Respects reduced motion.
+- A credit line on the start screen, which `showCredit` turns off.
+- The version number on the start screen.
+
+[Unreleased]: https://github.com/iWesper/bingo-da-comunidade/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/iWesper/bingo-da-comunidade/releases/tag/v1.0.0

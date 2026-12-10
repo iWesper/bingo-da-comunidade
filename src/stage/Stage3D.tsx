@@ -1,0 +1,212 @@
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { Bloom, BrightnessContrast, EffectComposer, Sepia, ToneMapping, Vignette } from '@react-three/postprocessing'
+import { ToneMappingMode, type BrightnessContrastEffect } from 'postprocessing'
+import * as THREE from 'three'
+import type { RevealStage } from '../game/useReveal'
+import { Fire } from './Fire'
+import { Hero, HERO_CENTER } from './Hero'
+import type { HeroPoint } from '../ui/heroPoint'
+import { wobble } from './noise'
+import { Roaster } from './Roaster'
+import { FPS, STOP_MOTION, type Timeline } from './timeline'
+
+interface Props {
+  stage: RevealStage
+  hasNumber: boolean
+  still: boolean
+  /** something covers the stage (start card, pause, a dialog): stop redrawing until it's gone */
+  covered: boolean
+  seed: number
+  onTooSlow: () => void
+  heroPoint: RefObject<HeroPoint | null>
+}
+
+/** Projects the opened chestnut to page pixels for the number tag. */
+function HeroAnchor({ heroPoint }: { heroPoint: RefObject<HeroPoint | null> }) {
+  const { camera, gl } = useThree()
+  useEffect(() => {
+    const v = new THREE.Vector3()
+    heroPoint.current = () => {
+      v.copy(HERO_CENTER).project(camera)
+      const r = gl.domElement.getBoundingClientRect()
+      return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height }
+    }
+    return () => {
+      heroPoint.current = null
+    }
+  }, [camera, gl, heroPoint])
+  return null
+}
+
+/**
+ * Compile every shader before the show instead of on first use: otherwise the chestnut's
+ * and the sparks' materials compile at the exact moment it pops out (a visible hitch).
+ */
+function Precompile() {
+  const { gl, scene, camera } = useThree()
+  useEffect(() => {
+    if (import.meta.env.PROD) gl.debug.checkShaderErrors = false // the check forces a GPU sync per shader
+    const id = requestAnimationFrame(() => gl.compile(scene, camera))
+    return () => cancelAnimationFrame(id)
+  }, [gl, scene, camera])
+  return null
+}
+
+/** Renders only FPS times a second: it's the stop-motion look *and* it keeps weak GPUs cool. */
+function Ticker({ still, stage }: { still: boolean; stage: RevealStage }) {
+  const invalidate = useThree((s) => s.invalidate)
+  useEffect(() => {
+    invalidate()
+    if (still) return
+    const id = window.setInterval(() => invalidate(), 1000 / FPS)
+    return () => clearInterval(id)
+  }, [invalidate, still, stage])
+  return null
+}
+
+/**
+ * The canvas is taller than the stage (HEADROOM above it, transparent) so the jumping chestnut
+ * never gets cut off. The camera frames the pot for the stage box only and a view offset
+ * extends the frustum up into the headroom, so the pot sits exactly where the layout puts it.
+ */
+export const HEADROOM = 0.45
+
+/** Frames the pot whatever the stage's aspect ratio (16:9 vs 4:3 projectors). */
+function Rig() {
+  const { camera, size } = useThree()
+  useLayoutEffect(() => {
+    const cam = camera as THREE.PerspectiveCamera & { manual?: boolean }
+    cam.manual = true // we own the aspect/projection (R3F would reset it on resize)
+    const innerH = size.height / (1 + HEADROOM)
+    const aspect = size.width / Math.max(innerH, 1)
+    const dist = THREE.MathUtils.clamp(7.4 / Math.min(aspect, 1.8), 4.4, 7.2)
+    cam.position.set(0.55, dist * 0.74, dist)
+    cam.lookAt(0.55, 0.62, 0.2)
+    cam.setViewOffset(size.width, innerH, 0, -(size.height - innerH), size.width, size.height)
+    cam.updateProjectionMatrix()
+  }, [camera, size])
+  return null
+}
+
+/** Old-film flicker on brightness (stepped with ?stopmotion, a soft breathing otherwise). */
+function Flicker({ still, effect }: { still: boolean; effect: React.RefObject<BrightnessContrastEffect | null> }) {
+  useFrame(({ clock }) => {
+    const e = effect.current
+    if (!e) return
+    e.brightness = still ? 0 : (wobble(7, clock.elapsedTime, 9) - 0.5) * (STOP_MOTION ? 0.05 : 0.035)
+  })
+  return null
+}
+
+/** Render resolution steps tried before giving up on 3D. Capped: a projector is ~1x anyway. */
+const DPR_STEPS = [Math.min(window.devicePixelRatio || 1, 1.25), 1, 0.75].filter((v, i, a) => a.indexOf(v) === i && v <= a[0])
+
+/**
+ * Watches the real frame rate and degrades gracefully: first lower the render resolution
+ * (one step at a time), and only if it's still struggling hand over to the 2D roaster.
+ * Thresholds sit well under 60 so a 50Hz projector doesn't trip it.
+ */
+function PerfGuard({ onTooSlow }: { onTooSlow: () => void }) {
+  const setDpr = useThree((s) => s.setDpr)
+  useEffect(() => {
+    let raf = 0
+    let step = 0
+    let last = performance.now()
+    let frames = 0
+    let bad = 0
+    // warm-up: shader compilation on first load stalls a frame or two, don't count it
+    let windowStart = last + 3000
+    const target = STOP_MOTION ? 20 : 42
+    const giveUp = 20
+    const loop = (now: number) => {
+      const dt = now - last
+      last = now
+      if (now >= windowStart) {
+        if (dt < 1000) frames++ // ignore hidden-tab gaps
+        if (now - windowStart > 2000) {
+          const fps = (frames * 1000) / (now - windowStart)
+          frames = 0
+          windowStart = now
+          bad = fps < target ? bad + 1 : 0
+          if (bad >= 2) {
+            bad = 0
+            if (step < DPR_STEPS.length - 1) {
+              step++
+              setDpr(DPR_STEPS[step])
+              ;(window as unknown as { __dpr?: number }).__dpr = DPR_STEPS[step]
+              windowStart = now + 1500 // let it settle at the new resolution
+            } else if (fps < giveUp) {
+              return onTooSlow()
+            }
+          }
+        }
+      }
+      raf = requestAnimationFrame(loop)
+    }
+    raf = requestAnimationFrame(loop)
+    return () => cancelAnimationFrame(raf)
+  }, [onTooSlow, setDpr])
+  return null
+}
+
+export default function Stage3D({ stage, hasNumber, still, covered, seed, onTooSlow, heroPoint }: Props) {
+  // Covered: draw the current frame and stop. The overlays blur what's behind them, and
+  // re-blurring a scene that changes every frame is what made weak laptops struggle.
+  const idle = still || covered
+  const tl = useRef<Timeline>({ stage, since: performance.now(), hasNumber, still, seed })
+  if (tl.current.stage !== stage) {
+    tl.current.stage = stage
+    tl.current.since = performance.now()
+  }
+  tl.current.hasNumber = hasNumber
+  tl.current.still = still
+  tl.current.seed = seed
+
+  const bc = useRef<BrightnessContrastEffect>(null)
+  const [ready, setReady] = useState(false) // fade the scene in once it has something to show
+
+  return (
+    <div
+      className={`pointer-events-none absolute inset-x-0 bottom-0 transition-opacity duration-700 ease-out motion-reduce:duration-200 ${ready ? 'opacity-100' : 'opacity-0'}`}
+      style={{ height: `${(1 + HEADROOM) * 100}%` }}
+    >
+    <Canvas
+      frameloop={STOP_MOTION || idle ? 'demand' : 'always'}
+      dpr={DPR_STEPS[0]}
+      gl={{ antialias: false, alpha: true, stencil: false, powerPreference: 'high-performance' }}
+      camera={{ fov: 30, near: 0.1, far: 40 }}
+      onCreated={({ gl }) => {
+        gl.setClearColor('#000000', 0) // transparent: the scene sits on the page
+        // two frames: one to compile the shaders (Precompile), one to draw
+        requestAnimationFrame(() => requestAnimationFrame(() => setReady(true)))
+      }}
+      aria-hidden
+    >
+      {(STOP_MOTION || idle) && <Ticker still={idle} stage={stage} />}
+      {/* only judge the frame rate while the scene is actually playing (remounting restarts its warm-up) */}
+      {!covered && <PerfGuard onTooSlow={onTooSlow} />}
+      <Precompile />
+      <HeroAnchor heroPoint={heroPoint} />
+      <Rig />
+      <ambientLight intensity={0.6} color="#ffd9b0" />
+      <directionalLight position={[-3, 5, 3]} intensity={2.4} color="#ffe2b8" />
+      <directionalLight position={[3, 2, -4]} intensity={0.9} color="#ff9a50" />
+      <Fire tl={tl} />
+      <Roaster tl={tl} />
+      <Hero tl={tl} />
+      <Flicker still={still} effect={bc} />
+      <EffectComposer multisampling={0}>
+        {/* half-resolution, fewer mip levels: the glow is soft anyway, this is most of the post cost */}
+        <Bloom mipmapBlur levels={5} resolutionScale={0.5} intensity={1.1} luminanceThreshold={0.9} luminanceSmoothing={0.25} />
+        {/* Tone-map HDR fire *before* the film effects, or soft-light grain blows it out. */}
+        <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+        <Sepia intensity={0.12} />
+        <BrightnessContrast ref={bc} contrast={0.06} />
+        {/* no Noise pass: it writes alpha and would show the canvas as a dark box; the page's grain covers the scene */}
+        <Vignette offset={0.3} darkness={0.65} />
+      </EffectComposer>
+    </Canvas>
+    </div>
+  )
+}

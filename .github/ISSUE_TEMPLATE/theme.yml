@@ -1,0 +1,39 @@
+name: Theme proposal · Proposta de tema
+description: A new look for the bingo (Christmas, a summer arraial, …). · Um novo visual para o bingo.
+labels: [theme]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Themes aren't swappable from config yet. A real proposal is the best way to shape how they will be.
+        Ainda não se trocam temas pela configuração. Uma proposta concreta ajuda a desenhar como vão funcionar.
+  - type: input
+    id: name
+    attributes:
+      label: Theme and occasion · Tema e ocasião
+      placeholder: Natal · Christmas party
+    validations:
+      required: true
+  - type: textarea
+    id: look
+    attributes:
+      label: The look · O visual
+      description: What draws the numbers (the roaster's job in Castanhas)? Colours, type, the mood. · O que tira os números? Cores, letras, ambiente.
+    validations:
+      required: true
+  - type: textarea
+    id: sound
+    attributes:
+      label: The sound · O som
+      description: Sounds are synthesised in code. What should a draw and a Bingo sound like? · Os sons são sintetizados em código.
+  - type: textarea
+    id: references
+    attributes:
+      label: References · Referências
+      description: Sketches or links for inspiration. Anything that ends up in the repo must be your own or openly licensed. · Tudo o que entrar no repositório tem de ser teu ou de licença aberta.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Would you build it? · Fazias tu?
+      options:
+        - label: I'd like to build this theme. · Gostava de fazer este tema.
