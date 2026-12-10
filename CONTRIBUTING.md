@@ -46,7 +46,9 @@ pnpm dev          # http://localhost:5173
 | `src/stage/` | **Castanhas theme:** the procedural 3D roaster, the chestnut, the fire, and the 2D fallback. |
 | `src/ui/` | Board, card check, prizes, dialogs, buttons. `Polaroid`, `FilmStrip`, `ReelGhost` and `Celebration` belong to the Castanhas theme. |
 | `src/sound/` | Synthesised sounds (no audio files). |
-| `src/config.ts`, `src/presets/` | Event setup: title, place, prizes. |
+| `src/config.ts`, `src/presets/` | The default event setup: title, place, prizes. |
+| `src/settings/` | The settings the game reads: the defaults from `config.ts` with a setup saved in the browser on top, and the setup file format. |
+| `src/i18n/` | Every on-screen word, one file per language (`pt-PT.ts`). Components never hold text of their own. |
 | `public/local/` | Your own prize photos. Ignored by git. |
 | `e2e/` | Browser tests (Playwright), including the offline check. |
 | `scripts/` | Asset guard and release helpers. |
@@ -61,7 +63,7 @@ pnpm dev          # http://localhost:5173
    - Anything that moves respects **`prefers-reduced-motion`**. Test it (Chrome DevTools → Rendering → Emulate CSS media feature).
    - Use semantic HTML: real `<button>`s, headings, labels, `aria-live` for things the screen announces.
    - No new network requests at runtime. No analytics, no CDNs, no external fonts: it must work offline and collect nothing.
-3. **Text.** On-screen text is in Portuguese (pt-PT). Keep it short, warm and readable from the back of a hall.
+3. **Text.** On-screen text lives in [`src/i18n/pt-PT.ts`](src/i18n/pt-PT.ts), never inside a component. Keep it short, warm and readable from the back of a hall.
 4. **Assets.** Every image, sound, font or 3D model you commit must be **yours or openly licensed**, and listed in [ASSETS.md](ASSETS.md) with its source and licence. CI fails otherwise.
    **Never commit** TV logos, show music, brand names, product photos or anything you found on the web. Those belong in `public/local/`, which git ignores.
 5. **Tests.** Game rules get unit tests next to the code (`*.test.ts`). A change to what happens on screen gets an end-to-end test in `e2e/` when it's practical.

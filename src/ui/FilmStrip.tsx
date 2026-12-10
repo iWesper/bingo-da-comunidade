@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
+import { useText } from '../i18n/context'
 import { Num } from './Num'
 
 export const HISTORY = 5
@@ -10,10 +11,11 @@ export const HISTORY = 5
  */
 /** `incoming`: a number still flying in from the Polaroid; its frame stays empty until it lands. */
 export function FilmStrip({ numbers, incoming }: { numbers: readonly number[]; incoming?: number }) {
+  const t = useText()
   const slots = HISTORY - numbers.length
   return (
     <section
-      aria-label="Números anteriores"
+      aria-label={t.reel.label}
       className="film @container relative shrink-0 -rotate-[0.5deg] px-[2.4vh] py-[2.4vh] shadow-[0_2vh_4vh_rgb(0_0_0/0.5)] portrait:px-[3vw] portrait:py-[2.6vw]"
     >
       <ol className="grid grid-cols-5 gap-[2.2cqw]">

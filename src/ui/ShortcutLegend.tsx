@@ -1,23 +1,25 @@
-import { HAS_PRIZES } from './Prizes'
-
-const KEYS: [string[], string][] = [
-  [['Espaço'], 'Tirar número (outra vez: saltar)'],
-  [['B'], 'Bingo? Abre a verificação do cartão'],
-  [['V'], 'Ver o painel de números'],
-  ...(HAS_PRIZES ? [[['P'], 'Mostrar os prémios'] as [string[], string]] : []),
-  [['Ctrl/⌘', 'Z'], 'Anular o último número'],
-  [['M'], 'Som ligado / desligado'],
-  [['F'], 'Ecrã inteiro'],
-  [['?'], 'Mostrar / esconder atalhos (ou H)'],
-  [['Esc'], 'Fechar painel / cancelar'],
-]
+import { useText } from '../i18n/context'
+import { useSettings } from '../settings/context'
 
 /** `columns={2}` packs it onto the start card without overflowing short screens. */
 export function ShortcutLegend({ className = '', columns = 1 }: { className?: string; columns?: 1 | 2 }) {
+  const t = useText().shortcuts
+  const hasPrizes = useSettings().settings.prizes.length > 0
+  const keys: [string[], string][] = [
+    [[t.space], t.draw],
+    [['B'], t.bingo],
+    [['V'], t.board],
+    ...(hasPrizes ? [[['P'], t.prizes] as [string[], string]] : []),
+    [['Ctrl/⌘', 'Z'], t.undo],
+    [['M'], t.sound],
+    [['F'], t.fullscreen],
+    [['?'], t.help],
+    [['Esc'], t.escape],
+  ]
   const grid = columns === 2 ? 'grid-cols-[auto_1fr_auto_1fr] gap-x-[2vh]' : 'grid-cols-[auto_1fr] gap-x-[2.5vh]'
   return (
     <dl className={`grid items-center gap-y-[1.4vh] text-left ${grid} ${className}`}>
-      {KEYS.map(([keys, label]) => (
+      {keys.map(([keys, label]) => (
         <div key={label} className="contents">
           <dt className="flex justify-end gap-[0.6vh]">
             {keys.map((k) => (

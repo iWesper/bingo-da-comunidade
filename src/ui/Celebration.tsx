@@ -1,4 +1,5 @@
 import { motion, useReducedMotion } from 'motion/react'
+import { useText } from '../i18n/context'
 import { TicketButton } from './TicketButton'
 
 function Star({ angle, dist, delay, size }: { angle: number; dist: number; delay: number; size: number }) {
@@ -20,6 +21,7 @@ function Star({ angle, dist, delay, size }: { angle: number; dist: number; delay
 
 export function Celebration({ game, onNewGame, onContinue }: { game: number; onNewGame: () => void; onContinue: () => void }) {
   const reduced = useReducedMotion()
+  const t = useText()
   return (
     <motion.div
       className="fixed inset-0 z-20 grid place-items-center bg-night/75 backdrop-blur-[3px]"
@@ -39,7 +41,7 @@ export function Celebration({ game, onNewGame, onContinue }: { game: number; onN
           animate={reduced ? { opacity: 1 } : { scale: 1, rotate: -6, opacity: 1 }}
           transition={reduced ? { duration: 0.3 } : { type: 'spring', stiffness: 420, damping: 18 }}
         >
-          BINGO!
+          {t.celebration.title}
         </motion.h2>
         <motion.p
           className="mt-[2vh] font-hand text-[4vh] text-paper portrait:text-[5.5vw]"
@@ -47,7 +49,7 @@ export function Celebration({ game, onNewGame, onContinue }: { game: number; onN
           animate={{ opacity: 1 }}
           transition={{ delay: reduced ? 0 : 0.6 }}
         >
-          temos vencedor! <span className="ml-[1vh] font-display text-gold">Jogo {game}</span>
+          {t.celebration.winner} <span className="ml-[1vh] font-display text-gold">{t.celebration.game(game)}</span>
         </motion.p>
         <motion.div
           className="mt-[6vh] flex flex-wrap justify-center gap-[3vh] portrait:flex-col-reverse portrait:items-center"
@@ -56,10 +58,10 @@ export function Celebration({ game, onNewGame, onContinue }: { game: number; onN
           transition={{ delay: reduced ? 0 : 1.2 }}
         >
           <TicketButton tone="ghost" onClick={onContinue}>
-            Continuar este jogo
+            {t.celebration.keepPlaying}
           </TicketButton>
           <TicketButton size="lg" onClick={onNewGame} autoFocus>
-            Novo jogo
+            {t.celebration.newGame}
           </TicketButton>
         </motion.div>
       </div>

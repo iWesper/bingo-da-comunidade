@@ -29,7 +29,8 @@ export interface BingoConfig {
   prizes: Prize[]
 }
 
-// Edit this for your event. To replay the original RH+ Magusto, swap it for
+// The defaults for your event. A setup saved in the browser overrides them
+// (see src/settings/). Edit this for your event. To replay the original RH+ Magusto, swap it for
 // the preset: `import { MAGUSTO_2026 } from './presets/magusto-2026'` and
 // `export const CONFIG = MAGUSTO_2026`.
 export const CONFIG: BingoConfig = {

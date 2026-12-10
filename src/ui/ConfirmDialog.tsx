@@ -1,3 +1,4 @@
+import { useText } from '../i18n/context'
 import { Modal } from './Modal'
 import { TicketButton } from './TicketButton'
 
@@ -13,6 +14,7 @@ export interface ConfirmSpec {
  * Enter confirms on purpose, Esc cancels.
  */
 export function ConfirmDialog({ spec, onClose }: { spec: ConfirmSpec | null; onClose: () => void }) {
+  const t = useText()
   const confirm = () => {
     spec?.onConfirm()
     onClose()
@@ -21,7 +23,7 @@ export function ConfirmDialog({ spec, onClose }: { spec: ConfirmSpec | null; onC
     <Modal
       open={spec !== null}
       onClose={onClose}
-      label={spec?.title ?? 'Confirmar'}
+      label={spec?.title ?? t.confirm.fallbackTitle}
       onKeyDown={(e) => {
         if (e.key === 'Enter') {
           e.preventDefault()
@@ -35,7 +37,7 @@ export function ConfirmDialog({ spec, onClose }: { spec: ConfirmSpec | null; onC
           {spec.body && <p className="mt-[2vh] font-type text-[2.4vh] text-ink-soft">{spec.body}</p>}
           <div className="mt-[4vh] flex flex-wrap justify-center gap-[2.5vh]">
             <TicketButton autoFocus onClick={onClose} className="!bg-paper-2">
-              Cancelar <kbd className="opacity-60 touch:hidden">Esc</kbd>
+              {t.confirm.cancel} <kbd className="opacity-60 touch:hidden">Esc</kbd>
             </TicketButton>
             <TicketButton tone="ink" onClick={confirm}>
               {spec.confirmLabel} <kbd className="opacity-60 touch:hidden">Enter</kbd>
