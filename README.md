@@ -110,7 +110,11 @@ Pick whichever fits. None of them costs anything.
 
 Open **[bingo-comunitario.vercel.app](https://bingo-comunitario.vercel.app/)** on the laptop connected to the projector **while you still have internet**, and wait for *"Pronto para funcionar sem internet"* on the start card. From then on it runs offline on that laptop, even after a restart.
 
-It comes set up for a Magusto with two example prizes. For your own title and prizes, use B or C.
+The first time, a short setup asks for your event's title, your cards (90 balls, 75 balls or your own range), the language and your prizes, with photos straight from your computer or phone. Or press **Jogar já** and play with the example Magusto setup. You can change everything later from **Preparar** on the start card.
+
+The setup stays in that browser. **Guardar num ficheiro** saves it, photos included, so you can prepare at home and open it on the event's laptop, or send it to another community.
+
+B and C are for a permanent link of your own, or for changing the game itself.
 
 </details>
 
@@ -212,6 +216,8 @@ Add these to the address when rehearsing:
 
 ## Make it yours
 
+Everything in this table can be set from **Preparar** on the start card, with no code. `src/config.ts` sets the defaults for everyone who opens your copy.
+
 | What | Where |
 | --- | --- |
 | Title, place, handwritten subtitle, prizes | [`src/config.ts`](src/config.ts) |
@@ -253,11 +259,13 @@ No. When a new version is available, the start and pause screens show *Atualizar
 </details>
 
 <details>
-<summary><b>Can I use product photos for the prizes?</b></summary>
+<summary><b>Where do my prize photos go?</b></summary>
 
 <br>
 
-Only on your own laptop, and only ones you have the right to use. Put them in [`public/local/prizes/`](public/local/README.md) (option C): git never commits that folder. A prize without a photo shows as text.
+Nowhere but the browser you set up in: the game is a static site and has no server to send them to. They're shrunk to a projector-friendly size and kept with the setup. A file saved with **Guardar num ficheiro** carries them inside, so only share it with people you'd show the photos to.
+
+Use photos you have the right to use. On your own copy (option C) you can also put them in [`public/local/prizes/`](public/local/README.md), a folder git never commits.
 
 </details>
 
@@ -274,7 +282,7 @@ It's under the credit on the start card. [CHANGELOG.md](CHANGELOG.md) says what 
 
 - [x] **v1**: the Castanhas theme, card check, offline, 2D fallback, phone layout
 - [ ] Themes you can pick from config
-- [ ] A setup screen in the browser, so prizes can be changed without touching code
+- [x] A setup screen in the browser: title, cards, language and prizes with photos, saved to a file to share
 - [ ] Illustrated prize cards, drawn in the theme's style
 - [ ] A redrawn 2D roaster for slower laptops
 
@@ -284,7 +292,7 @@ Ideas are welcome in [issues](https://github.com/iWesper/bingo-da-comunidade/iss
 
 Bug reports, ideas, themes and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md): it has a map of the code, how the checks work, and how versions and releases are made. Design notes behind the Castanhas theme are in [docs/DESIGN.md](docs/DESIGN.md). Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-This is a volunteer project, so replies may take a few days.
+This is a volunteer project, so replies may take a few days. For anything that isn't a public issue, write to [hello@luiscosta.dev](mailto:hello@luiscosta.dev).
 
 ## Credits
 
@@ -311,20 +319,21 @@ O **Bingo da Comunidade** é um bingo de 90 números para projetar no palco. Foi
 
 ### Três formas de o usar
 
-1. **Jogar já:** abre **[bingo-comunitario.vercel.app](https://bingo-comunitario.vercel.app/)** no computador que vai ligar ao projetor, **com internet**, e espera por *"Pronto para funcionar sem internet"*. A partir daí funciona sem rede nesse computador.
+1. **Abrir e jogar:** abre **[bingo-comunitario.vercel.app](https://bingo-comunitario.vercel.app/)** no computador que vai ligar ao projetor, **com internet**, e espera por *"Pronto para funcionar sem internet"*. A partir daí funciona sem rede nesse computador. Na primeira vez, o jogo pergunta o título, os cartões, a língua e os prémios (com fotos do computador ou do telemóvel). Também podes carregar em **Jogar já** e jogar com o exemplo do Magusto.
 2. **A tua cópia online, sem instalar nada:** faz *Fork* deste repositório no GitHub, edita o título e os prémios em [`src/config.ts`](src/config.ts) diretamente no site (o lápis ✏️) e importa o teu *fork* no [Vercel](https://vercel.com). Ficas com o teu próprio link.
 3. **No teu computador:** instala o [Node.js 22](https://nodejs.org) e o [pnpm](https://pnpm.io), e na pasta do projeto corre `pnpm install` e `pnpm build && pnpm preview`. É a opção para usar fotografias dos prémios que não queres pôr online.
 
 ### Preparar a tua festa
 
-- **Título, local e prémios:** em [`src/config.ts`](src/config.ts). O primeiro prémio é o do jogo 1, e assim por diante.
+- **Sem mexer em código:** no ecrã inicial, carrega em **Preparar**. Tudo o que está abaixo muda-se aí, e fica guardado nesse navegador. **Guardar num ficheiro** leva a preparação (com as fotos) para outro computador ou para outra comunidade.
+- **Título, local e prémios:** em [`src/config.ts`](src/config.ts), se tiveres a tua cópia. O primeiro prémio é o do jogo 1, e assim por diante.
 - **Os teus cartões:** 90 bolas, 75 bolas (chamadas por coluna: B, I, N, G, O) ou de 1 até um número à tua escolha, entre 10 e 99. É o `format` (e o `customMax`) em [`src/config.ts`](src/config.ts).
 - **Linha e bingo no mesmo jogo:** põe `stage: 'line'` no prémio da linha e `stage: 'bingo'` no prémio seguinte.
 - **Língua:** o jogo segue a língua do navegador. Para fixar uma, usa `language` em [`src/config.ts`](src/config.ts): `'pt-PT'`, `'pt-BR'`, `'es'` ou `'en'`.
-- **Fotografias dos prémios:** em [`public/local/prizes/`](public/local/README.md). Ficam só no teu computador.
+- **Fotografias dos prémios:** escolhe-as em **Preparar**, a partir do computador ou do telemóvel. Na tua cópia, também podem ir para [`public/local/prizes/`](public/local/README.md), uma pasta que o git nunca envia.
 
 ### Durante o jogo
 
 <kbd>Espaço</kbd> tira um número, <kbd>B</kbd> abre a verificação do cartão, <kbd>V</kbd> mostra o painel, <kbd>P</kbd> os prémios, <kbd>Ctrl</kbd>+<kbd>Z</kbd> anula o último número. Num telemóvel ou tablet há botões no fundo do ecrã. Se a página recarregar, o jogo continua de onde estava. A versão aparece no cartão inicial.
 
-Dúvidas ou ideias? Abre um [*issue*](https://github.com/iWesper/bingo-da-comunidade/issues/new/choose): respondemos quando pudermos. Queres ajudar? Lê o [CONTRIBUTING.md](CONTRIBUTING.md#em-português).
+Dúvidas ou ideias? Abre um [*issue*](https://github.com/iWesper/bingo-da-comunidade/issues/new/choose) ou escreve para [hello@luiscosta.dev](mailto:hello@luiscosta.dev): respondemos quando pudermos. Queres ajudar? Lê o [CONTRIBUTING.md](CONTRIBUTING.md#em-português).

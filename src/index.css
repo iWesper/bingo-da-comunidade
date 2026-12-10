@@ -178,3 +178,13 @@ dialog[data-closing]::backdrop {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* The setup screen is cream paper read up close: a dark outline shows there, gold doesn't. */
+.setup :focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}
+/* Headings get focus only so a new step is read out; they don't need a visible outline. */
+[tabindex='-1']:focus-visible {
+  outline: none;
+}

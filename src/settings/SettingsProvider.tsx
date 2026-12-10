@@ -19,14 +19,17 @@ function load(): Partial<Settings> | null {
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const [saved, setSaved] = useState(load)
   const save = useCallback((next: Partial<Settings> | null) => {
-    setSaved(next)
     try {
       if (next) localStorage.setItem(KEY, JSON.stringify(toSetupFile(next)))
       else localStorage.removeItem(KEY)
-    } catch {
+    } catch (e) {
+      // No room left: keep what was there and tell the caller.
+      if (e instanceof DOMException && e.name === 'QuotaExceededError') return false
       // Storage blocked (private mode etc.): the setup lasts until the page closes.
     }
+    setSaved(next)
+    return true
   }, [])
-  const value = useMemo(() => ({ settings: resolveSettings(saved), save }), [saved, save])
+  const value = useMemo(() => ({ settings: resolveSettings(saved), saved: saved !== null, save }), [saved, save])
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>
 }

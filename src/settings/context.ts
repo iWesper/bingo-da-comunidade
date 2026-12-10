@@ -3,11 +3,16 @@ import { resolveSettings, type Settings } from './settings'
 
 export interface SettingsValue {
   settings: Settings
-  /** Saves a setup in this browser; null forgets it and goes back to the defaults. */
-  save: (saved: Partial<Settings> | null) => void
+  /** Whether a setup is saved in this browser (or the defaults are in use). */
+  saved: boolean
+  /**
+   * Saves a setup in this browser; null forgets it and goes back to the defaults.
+   * Returns false when the browser has no room for it (too many or too big photos).
+   */
+  save: (saved: Partial<Settings> | null) => boolean
 }
 
-export const SettingsContext = createContext<SettingsValue>({ settings: resolveSettings(null), save: () => {} })
+export const SettingsContext = createContext<SettingsValue>({ settings: resolveSettings(null), saved: false, save: () => true })
 
 /** The game's settings: the defaults from src/config.ts with any saved setup on top. */
 export function useSettings(): SettingsValue {

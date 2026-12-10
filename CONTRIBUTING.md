@@ -48,6 +48,7 @@ pnpm dev          # http://localhost:5173
 | `src/sound/` | Synthesised sounds (no audio files). |
 | `src/config.ts`, `src/presets/` | The default event setup: title, place, prizes. |
 | `src/settings/` | The settings the game reads: the defaults from `config.ts` with a setup saved in the browser on top, and the setup file format. |
+| `src/setup/` | The setup screen: the guided first run, the settings page, prize photos, and saving or opening a setup file. |
 | `src/i18n/` | Every on-screen word, one file per language (`pt-PT.ts` is the reference). Components never hold text of their own. |
 | `public/local/` | Your own prize photos. Ignored by git. |
 | `e2e/` | Browser tests (Playwright), including the offline check. |

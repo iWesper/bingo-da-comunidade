@@ -19,6 +19,8 @@ import { Prizes } from './ui/Prizes'
 import { CREDIT } from './config'
 import { useText } from './i18n/context'
 import { useSettings } from './settings/context'
+import { isWelcomed, markWelcomed } from './settings/welcome'
+import { Setup, type SetupMode } from './setup/Setup'
 import { OfflineStatus } from './ui/OfflineStatus'
 import { ShortcutLegend } from './ui/ShortcutLegend'
 import { Stage } from './ui/Stage'
@@ -46,7 +48,7 @@ export default function App() {
   const format = useFormat()
   const [state, dispatch] = useGame(format.max)
   const t = useText()
-  const { settings } = useSettings()
+  const { settings, saved } = useSettings()
   const HAS_PRIZES = settings.prizes.length > 0
   const reduced = useReducedMotion() ?? false
   const { stage, revealing, skip } = useReveal(state.drawn.length, reduced)
@@ -62,6 +64,21 @@ export default function App() {
   }, [setLite])
 
   const { phase, drawn, game } = state
+  // The first visit opens the guided setup, unless a game is already under way here.
+  const [setup, setSetup] = useState<SetupMode | null>(() =>
+    !saved && !isWelcomed() && phase === 'intro' && drawn.length === 0 && game === 1 ? 'guided' : null,
+  )
+  const leaveSetup = () => {
+    markWelcomed()
+    setSetup(null)
+  }
+  // Back on the start card after the setup: focus goes to the button that starts the game.
+  const playButton = useRef<HTMLButtonElement>(null)
+  const hadSetup = useRef(setup !== null)
+  useEffect(() => {
+    if (setup) hadSetup.current = true
+    else if (hadSetup.current) requestAnimationFrame(() => playButton.current?.focus())
+  }, [setup])
   useGameSounds(soundOn, phase === 'playing' ? stage : 'done', phase)
   const current = drawn.at(-1) ?? null
   const history = drawn.slice(-HISTORY - 1, -1)
@@ -294,7 +311,8 @@ export default function App() {
       </p>
 
       <AnimatePresence>
-      {phase === 'intro' && (
+      {phase === 'intro' && setup && <Setup key="setup" mode={setup} onExit={leaveSetup} />}
+      {phase === 'intro' && !setup && (
         <motion.div key="intro" {...VEIL} className="fixed inset-0 z-10 grid place-items-center bg-night/60 backdrop-blur-[2px]">
           <motion.div {...CARD} className="paper relative w-[min(92vw,128vh)] -rotate-[1.2deg] px-[6vh] pt-[5vh] pb-[4vh] text-center portrait:px-[6vw] portrait:py-[8vw]">
             <span aria-hidden className="tape absolute -top-[2vh] left-[10%] h-[4.5vh] w-[16vh] -rotate-6" />
@@ -310,7 +328,7 @@ export default function App() {
               {t.start.shortcutsHint} <kbd>?</kbd> {t.start.shortcutsHintAfter}
             </p>
             <div className="mt-[4vh] flex flex-wrap items-center justify-center gap-[2vh] portrait:mt-[8vw]">
-              <TicketButton tone="ink" size="lg" autoFocus onClick={() => dispatch({ type: 'start' })}>
+              <TicketButton ref={playButton} tone="ink" size="lg" autoFocus onClick={() => dispatch({ type: 'start' })}>
                 {t.start.play}
               </TicketButton>
               {HAS_PRIZES && (
@@ -323,6 +341,9 @@ export default function App() {
                   {t.start.fullscreen}
                 </TicketButton>
               )}
+              <TicketButton className="!bg-paper-2" onClick={() => setSetup('edit')}>
+                {t.start.setup}
+              </TicketButton>
             </div>
             <OfflineStatus />
             {settings.showCredit && (
