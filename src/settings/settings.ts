@@ -1,5 +1,6 @@
 import { CONFIG, type BingoConfig, type Prize } from '../config'
 import { clampCustom, CUSTOM_DEFAULT, FORMATS, type FormatKind } from '../game/format'
+import { isLanguage } from '../i18n/languages'
 
 /**
  * Everything the game reads to set itself up. The defaults come from
@@ -52,6 +53,7 @@ function pickSettings(raw: Record<string, unknown>): Partial<Settings> {
   if (typeof raw.showCredit === 'boolean') out.showCredit = raw.showCredit
   if (FORMATS.includes(raw.format as FormatKind)) out.format = raw.format as FormatKind
   if (typeof raw.customMax === 'number') out.customMax = clampCustom(raw.customMax)
+  if (isLanguage(raw.language)) out.language = raw.language
   if (Array.isArray(raw.prizes)) {
     const prizes = raw.prizes.map(parsePrize)
     if (prizes.every((p) => p !== null)) out.prizes = prizes

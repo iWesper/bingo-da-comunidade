@@ -1,7 +1,8 @@
-/** The credit line on the start screen (hidden with `showCredit: false`). */
-export const CREDIT = 'Criado por Luís Costa · RH+ Rumo ao Horizonte Positivo · Capela de São José'
+/** Who made the game, for the credit line on the start screen (hidden with `showCredit: false`). */
+export const CREDIT = 'Luís Costa · RH+ Rumo ao Horizonte Positivo · Capela de São José'
 
 import type { FormatKind } from './game/format'
+import type { Language } from './i18n/languages'
 
 export interface Prize {
   title: string
@@ -40,6 +41,12 @@ export interface BingoConfig {
   format?: FormatKind
   /** The top number for the 'custom' format, from 10 to 99. */
   customMax?: number
+  /**
+   * The language of everything the game shows: 'pt-PT', 'pt-BR', 'es' or 'en'.
+   * Leave out to follow the browser's language. Your own texts (title, prizes)
+   * are shown as you write them.
+   */
+  language?: Language
   /** One prize per game, in order: the first is game 1. Leave empty to hide the prizes button. */
   prizes: Prize[]
 }

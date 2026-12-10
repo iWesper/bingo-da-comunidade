@@ -15,6 +15,9 @@ export default defineConfig({
   reporter: CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: `http://localhost:${PORT}`,
+    // The game follows the browser's language; tests run as a Portuguese (Portugal) browser
+    // unless they say otherwise.
+    locale: 'pt-PT',
     trace: 'retain-on-failure',
     // Tests start as a browser that refuses the offline cache (service worker), so every test
     // loads the app from the network. The offline test turns it back on.

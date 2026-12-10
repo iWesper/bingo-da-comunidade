@@ -217,6 +217,7 @@ Add these to the address when rehearsing:
 | Title, place, handwritten subtitle, prizes | [`src/config.ts`](src/config.ts) |
 | Your cards: 90 balls, 75 balls (called B, I, N, G, O) or a custom range from 1 to 10–99 | `format` and `customMax` in [`src/config.ts`](src/config.ts) |
 | A prize for the line and another for the full card in the same game | `stage: 'line'` on the first prize, `stage: 'bingo'` on the next |
+| The language: Português (Portugal), Português (Brasil), Español or English. By default it follows the browser. | `language` in [`src/config.ts`](src/config.ts). See [translations](docs/translations.md). |
 | Prize photos, kept out of git | [`public/local/prizes/`](public/local/README.md) |
 | The credit line on the start card | `showCredit` in [`src/config.ts`](src/config.ts). It'd be lovely if you kept it, but it's your stage. |
 
@@ -319,6 +320,7 @@ O **Bingo da Comunidade** é um bingo de 90 números para projetar no palco. Foi
 - **Título, local e prémios:** em [`src/config.ts`](src/config.ts). O primeiro prémio é o do jogo 1, e assim por diante.
 - **Os teus cartões:** 90 bolas, 75 bolas (chamadas por coluna: B, I, N, G, O) ou de 1 até um número à tua escolha, entre 10 e 99. É o `format` (e o `customMax`) em [`src/config.ts`](src/config.ts).
 - **Linha e bingo no mesmo jogo:** põe `stage: 'line'` no prémio da linha e `stage: 'bingo'` no prémio seguinte.
+- **Língua:** o jogo segue a língua do navegador. Para fixar uma, usa `language` em [`src/config.ts`](src/config.ts): `'pt-PT'`, `'pt-BR'`, `'es'` ou `'en'`.
 - **Fotografias dos prémios:** em [`public/local/prizes/`](public/local/README.md). Ficam só no teu computador.
 
 ### Durante o jogo
