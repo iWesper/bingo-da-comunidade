@@ -189,7 +189,7 @@ export default function App() {
           {phase !== 'intro' && (
             <div className="flex items-center gap-[2vh]">
               <p className="text-right font-type text-[2.4vh] leading-tight text-paper/80 portrait:text-[3.4vw]">
-                <span className="block font-display text-[4.2vh] text-paper portrait:text-[6vw]">{t.header.game(game)}</span>
+                <span className="block whitespace-nowrap font-display text-[4.2vh] text-paper portrait:text-[6vw]">{t.header.game(game)}</span>
                 {t.header.progress(drawn.length, format.max)}
               </p>
               {phase === 'playing' && (
@@ -327,7 +327,7 @@ export default function App() {
             <OfflineStatus />
             {settings.showCredit && (
               <p className="mt-[2.5vh] font-type text-[1.7vh] text-ink-soft/80 portrait:mt-[5vw] portrait:text-[2.8vw]">
-                {CREDIT}
+                {t.start.credit(CREDIT)}
               </p>
             )}
             <p className="mt-[1vh] font-type text-[1.4vh] tracking-wider text-ink-soft/60 portrait:text-[2.4vw]">{t.start.version(__APP_VERSION__)}</p>

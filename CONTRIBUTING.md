@@ -48,7 +48,7 @@ pnpm dev          # http://localhost:5173
 | `src/sound/` | Synthesised sounds (no audio files). |
 | `src/config.ts`, `src/presets/` | The default event setup: title, place, prizes. |
 | `src/settings/` | The settings the game reads: the defaults from `config.ts` with a setup saved in the browser on top, and the setup file format. |
-| `src/i18n/` | Every on-screen word, one file per language (`pt-PT.ts`). Components never hold text of their own. |
+| `src/i18n/` | Every on-screen word, one file per language (`pt-PT.ts` is the reference). Components never hold text of their own. |
 | `public/local/` | Your own prize photos. Ignored by git. |
 | `e2e/` | Browser tests (Playwright), including the offline check. |
 | `scripts/` | Asset guard and release helpers. |
@@ -56,14 +56,14 @@ pnpm dev          # http://localhost:5173
 
 ## Making a change
 
-1. **Branch from `main`** with a short descriptive name: `fix/wheel-tie`, `feat/english-strings`, `docs/setup-windows`.
+1. **Branch from `main`** with a short descriptive name: `fix/wheel-tie`, `feat/italian`, `docs/setup-windows`.
 2. **Keep the stage in mind.** This runs projected in a hall, operated by one volunteer, often on an old laptop.
    - Text must read from the back of the room. Test at 1280×720 and on a phone held upright.
    - Everything works **from the keyboard alone**, and every key has an on-screen button too.
    - Anything that moves respects **`prefers-reduced-motion`**. Test it (Chrome DevTools → Rendering → Emulate CSS media feature).
    - Use semantic HTML: real `<button>`s, headings, labels, `aria-live` for things the screen announces.
    - No new network requests at runtime. No analytics, no CDNs, no external fonts: it must work offline and collect nothing.
-3. **Text.** On-screen text lives in [`src/i18n/pt-PT.ts`](src/i18n/pt-PT.ts), never inside a component. Keep it short, warm and readable from the back of a hall.
+3. **Text.** On-screen text lives in [`src/i18n/`](src/i18n/), never inside a component. Add a new line to every language file (TypeScript will remind you). Keep it short, warm and readable from the back of a hall. Translations and the bingo words each language uses are in [docs/translations.md](docs/translations.md).
 4. **Assets.** Every image, sound, font or 3D model you commit must be **yours or openly licensed**, and listed in [ASSETS.md](ASSETS.md) with its source and licence. CI fails otherwise.
    **Never commit** TV logos, show music, brand names, product photos or anything you found on the web. Those belong in `public/local/`, which git ignores.
 5. **Tests.** Game rules get unit tests next to the code (`*.test.ts`). A change to what happens on screen gets an end-to-end test in `e2e/` when it's practical.

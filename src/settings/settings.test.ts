@@ -49,6 +49,12 @@ describe('parseSetup', () => {
     expect(parseSetup(file({ format: '100' }))).toEqual({ ok: true, settings: {} })
   })
 
+  it('reads a language the game speaks and ignores any other', () => {
+    const file = (settings: object) => ({ app: 'bingo-da-comunidade', version: 1, settings })
+    expect(parseSetup(file({ language: 'pt-BR' }))).toEqual({ ok: true, settings: { language: 'pt-BR' } })
+    expect(parseSetup(file({ language: 'fr' }))).toEqual({ ok: true, settings: {} })
+  })
+
   it('drops wrong fields and keeps the good ones', () => {
     const raw = { app: 'bingo-da-comunidade', version: 1, settings: { title: 42, subtitle: 'ok', showCredit: 'yes', prizes: [{ detail: 'no title' }] } }
     expect(parseSetup(raw)).toEqual({ ok: true, settings: { subtitle: 'ok' } })

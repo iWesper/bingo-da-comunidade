@@ -148,3 +148,25 @@ test.describe('offline', () => {
     await drawOne(page);
   });
 });
+
+test.describe('in an English browser', () => {
+  test.use({ locale: 'en-GB' });
+
+  test('the game speaks English', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto('/?lite');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.getByText(/^Made by Luís Costa/)).toBeVisible();
+    await page.getByRole('button', { name: 'Start game' }).click();
+    await page.keyboard.press('Space');
+    await expect(page.locator('[aria-live="polite"]')).toHaveText(/^Drawn: number \d+$/, { timeout: 15_000 });
+    expect(errors).toEqual([]);
+  });
+
+  test('a language chosen in the setup wins over the browser’s', async ({ page }) => {
+    await useSetup(page, { language: 'pt-BR' });
+    await page.goto('/?lite');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR');
+    await expect(page.getByRole('button', { name: 'Começar o jogo' })).toBeVisible();
+  });
+});

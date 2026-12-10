@@ -1,11 +1,12 @@
 /**
- * Every word the game shows, in Portuguese (Portugal). Other languages copy
- * this file's shape: TypeScript fails the build if one misses a line.
+ * Every word the game shows, in Portuguese (Portugal). This is the reference
+ * language: the others copy this file's shape, and TypeScript fails the build
+ * if one misses a line. Word choices per language are in docs/translations.md.
  *
  * Lines marked "theme" talk about the Castanhas roaster and will move into the
  * theme when themes become swappable.
  */
-const plural = (n: number, one: string, other: string) => (n === 1 ? one : other)
+import { plural } from './plural'
 
 export const ptPT = {
   lang: 'pt-PT',
@@ -19,6 +20,7 @@ export const ptPT = {
     seePrizes: 'Ver prémios',
     fullscreen: 'Ecrã inteiro',
     version: (v: string) => `v${v}`,
+    credit: (who: string) => `Criado por ${who}`,
   },
 
   header: {
