@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { BingoConfig } from '../config'
-import { parseSetup, resolveSettings, SETUP_VERSION, toSetupFile } from './settings'
+import { isSafeImage, parseSetup, resolveSettings, SETUP_VERSION, setupFileName, toSetupFile } from './settings'
 
 const DEFAULTS: BingoConfig = { place: 'Paróquia', title: 'Bingo', subtitle: 'da festa', showCredit: true, prizes: [] }
 
@@ -58,5 +58,37 @@ describe('parseSetup', () => {
   it('drops wrong fields and keeps the good ones', () => {
     const raw = { app: 'bingo-da-comunidade', version: 1, settings: { title: 42, subtitle: 'ok', showCredit: 'yes', prizes: [{ detail: 'no title' }] } }
     expect(parseSetup(raw)).toEqual({ ok: true, settings: { subtitle: 'ok' } })
+  })
+})
+
+describe('isSafeImage', () => {
+  it('accepts embedded photos and files inside the app', () => {
+    expect(isSafeImage('data:image/jpeg;base64,/9j/4AAQ+/=')).toBe(true)
+    expect(isSafeImage('data:image/png;base64,iVBORw0KGgo=')).toBe(true)
+    expect(isSafeImage('local/prizes/cabaz.webp')).toBe(true)
+  })
+
+  it('refuses anything that would reach the internet or run code', () => {
+    expect(isSafeImage('https://example.com/a.jpg')).toBe(false)
+    expect(isSafeImage('//example.com/a.jpg')).toBe(false)
+    expect(isSafeImage('/local/a.jpg')).toBe(false)
+    expect(isSafeImage('../secret.png')).toBe(false)
+    expect(isSafeImage('javascript:alert(1)')).toBe(false)
+    expect(isSafeImage('data:image/svg+xml;base64,PHN2Zz4=')).toBe(false)
+    expect(isSafeImage('data:text/html;base64,PGgxPg==')).toBe(false)
+  })
+
+  it('drops an unsafe photo from a setup file but keeps the prize', () => {
+    const file = { app: 'bingo-da-comunidade', version: 1, settings: { prizes: [{ title: 'Cabaz', image: 'https://example.com/x.jpg' }] } }
+    expect(parseSetup(file)).toEqual({ ok: true, settings: { prizes: [{ title: 'Cabaz' }] } })
+  })
+})
+
+describe('setupFileName', () => {
+  it('names the file after the event, without accents or symbols', () => {
+    expect(setupFileName('Magusto')).toBe('bingo-magusto.json')
+    expect(setupFileName('Bingo de Natal')).toBe('bingo-de-natal.json')
+    expect(setupFileName('São Martinho & Cª!')).toBe('bingo-sao-martinho-c.json')
+    expect(setupFileName('   ')).toBe('bingo.json')
   })
 })

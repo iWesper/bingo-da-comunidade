@@ -12,6 +12,11 @@ function watchErrors(page: Page): string[] {
   return errors;
 }
 
+// These tests play the game itself: skip the guided setup a first visit opens (see setup.spec.ts).
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('bingo-da-comunidade:welcomed', '1'));
+});
+
 /** Starts a game and draws one number. Returns the number that came out. */
 async function drawOne(page: Page): Promise<number> {
   await page.getByRole('button', { name: 'Começar jogo' }).click();

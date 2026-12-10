@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useText } from '../i18n/context'
 import { useSettings } from '../settings/context'
 import { numberPrizes } from '../settings/prizes'
+import { imageSrc } from '../settings/settings'
 import { TicketButton } from './TicketButton'
 
 /**
@@ -57,7 +58,7 @@ export function Prizes({ game, onClose }: { game: number; onClose: () => void })
           <span aria-hidden className="tape absolute -top-[2.2vh] left-[18%] h-[4.5vh] w-[18vh] -rotate-3" />
           {showImage && (
             <img
-              src={`${import.meta.env.BASE_URL}${p.image}`}
+              src={imageSrc(p.image!)}
               alt={p.alt ?? ''}
               width={800}
               height={1000}

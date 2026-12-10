@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - **Bingo formats**: 90 balls (as before), 75 balls with every number called by its column letter (B, I, N, G, O), or a custom range from 1 to anything between 10 and 99. The board, the card check and every message follow the format.
 - Prizes can be marked for the **line** or the **full card**, so a game can have both.
+- **Set it up without code**: the first visit walks through the event, the cards, the language and the prizes (with photos from the computer or phone), or **Jogar já** skips straight to playing. **Preparar** on the start card changes it later, and **Repor tudo** goes back to the defaults. A setup can be saved to a file, photos included, to open on another computer or share with another community.
 - **Four languages**: Português (Portugal), English, Português (Brasil) and Español, the last two in beta. The game follows the browser's language, and `language` in `src/config.ts` fixes one. Each language uses its own bingo words: *quina* and *cartela cheia* in Brazil, *línea* in Spanish, *full house* in English.
 
 ### Fixed

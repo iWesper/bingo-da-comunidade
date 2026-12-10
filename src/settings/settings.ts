@@ -32,12 +32,43 @@ export type ParsedSetup = { ok: true; settings: Partial<Settings> } | { ok: fals
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const isString = (v: unknown): v is string => typeof v === 'string'
 
+/**
+ * A prize photo is either a photo embedded in the setup (a JPEG, PNG or WebP
+ * data URL) or a file inside public/, such as 'local/prizes/cabaz.webp'.
+ * Anything else, above all a web address, is refused: a setup file shared by
+ * someone else must never make the game reach out to the internet.
+ */
+export function isSafeImage(v: unknown): v is string {
+  if (!isString(v)) return false
+  if (v.startsWith('data:')) return /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)
+  return /^[\w-]+(\/[\w.-]+)*\.(jpe?g|png|webp|avif)$/i.test(v)
+}
+
+/** Where the browser loads a prize photo from. */
+export function imageSrc(image: string): string {
+  return image.startsWith('data:') ? image : `${import.meta.env.BASE_URL}${image}`
+}
+
+/** A file name for an exported setup, from the event's title: "bingo-de-natal.json". */
+export function setupFileName(title: string): string {
+  const slug = title
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40)
+    .replace(/-+$/, '')
+  if (!slug) return 'bingo.json'
+  return `${slug.startsWith('bingo') ? slug : `bingo-${slug}`}.json`
+}
+
 function parsePrize(raw: unknown): Prize | null {
   if (!isRecord(raw) || !isString(raw.title) || !raw.title.trim()) return null
   const prize: Prize = { title: raw.title }
   if (isString(raw.detail)) prize.detail = raw.detail
   if (Array.isArray(raw.items) && raw.items.every(isString)) prize.items = raw.items
-  if (isString(raw.image)) prize.image = raw.image
+  if (isSafeImage(raw.image)) prize.image = raw.image
   if (isString(raw.alt)) prize.alt = raw.alt
   if (raw.stage === 'line' || raw.stage === 'bingo') prize.stage = raw.stage
   return prize
