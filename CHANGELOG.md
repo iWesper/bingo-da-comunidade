@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-11
+
 ### Added
 
 - **Bingo formats**: 90 balls (as before), 75 balls with every number called by its column letter (B, I, N, G, O), or a custom range from 1 to anything between 10 and 99. The board, the card check and every message follow the format.
@@ -40,5 +42,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - A credit line on the start screen, which `showCredit` turns off.
 - The version number on the start screen.
 
-[Unreleased]: https://github.com/iWesper/bingo-da-comunidade/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/iWesper/bingo-da-comunidade/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/iWesper/bingo-da-comunidade/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/iWesper/bingo-da-comunidade/releases/tag/v1.0.0

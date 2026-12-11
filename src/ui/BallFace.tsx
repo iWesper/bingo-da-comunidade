@@ -27,7 +27,7 @@ export function BallFace({
         background: `radial-gradient(circle at 34% 28%, ${shade(colour, 0.45)} 0%, ${colour} 42%, ${shade(colour, -0.45)} 100%)`,
       }}
     >
-      <span className="relative grid aspect-square w-[80%] place-items-center rounded-full bg-[#fbf7ee] shadow-[inset_0_-1.2cqw_2.4cqw_rgb(0_0_0/0.18),0_0_0_0.6cqw_rgb(0_0_0/0.08)]">
+      <span className="relative grid aspect-square w-[80%] place-items-center rounded-full bg-[#fbf7ee] shadow-[inset_0_-1.2cqw_2.4cqw_rgb(0_0_0/0.18),0_0_0_0.9cqw_rgb(0_0_0/0.16)]">
         {children ??
           (n !== undefined && (
             <span className={`font-display leading-none text-ink ${letter ? 'text-[34cqw]' : 'text-[46cqw]'}`}>
