@@ -17,30 +17,29 @@ interface SectionProps {
   change: (patch: Partial<Draft>) => void
 }
 
-export function EventSection({ t, draft, change, language }: SectionProps & { language: Language }) {
+export function EventSection({ t, draft, change }: SectionProps) {
   const s = t.setup
   return (
     <div className="flex flex-col gap-5">
-      <Field label={s.language}>
-        {({ id }) => (
-          <select
+      <Field label={s.event.place} hint={s.event.placeHint} optional={s.optional}>
+        {({ id, describedBy }) => (
+          <input
             id={id}
+            data-preview="place"
+            aria-describedby={describedBy}
             className={inputClass}
-            value={language}
-            onChange={(e) => change({ language: e.target.value as Language })}
-          >
-            {LANGUAGES.map((l) => (
-              <option key={l.code} value={l.code}>
-                {l.beta ? `${l.name} (${s.beta})` : l.name}
-              </option>
-            ))}
-          </select>
+            value={draft.place}
+            maxLength={60}
+            autoComplete="off"
+            onChange={(e) => change({ place: e.target.value })}
+          />
         )}
       </Field>
       <Field label={s.event.name} hint={s.event.nameHint}>
         {({ id, describedBy }) => (
           <input
             id={id}
+            data-preview="title"
             aria-describedby={describedBy}
             className={inputClass}
             value={draft.title}
@@ -54,6 +53,7 @@ export function EventSection({ t, draft, change, language }: SectionProps & { la
         {({ id, describedBy }) => (
           <input
             id={id}
+            data-preview="subtitle"
             aria-describedby={describedBy}
             className={inputClass}
             value={draft.subtitle}
@@ -63,32 +63,35 @@ export function EventSection({ t, draft, change, language }: SectionProps & { la
           />
         )}
       </Field>
-      <Field label={s.event.place} hint={s.event.placeHint} optional={s.optional}>
-        {({ id, describedBy }) => (
-          <input
-            id={id}
-            aria-describedby={describedBy}
-            className={inputClass}
-            value={draft.place}
-            maxLength={60}
-            autoComplete="off"
-            onChange={(e) => change({ place: e.target.value })}
-          />
-        )}
-      </Field>
-      <details className="rounded-md border-2 border-ink/20 px-4 py-3">
-        <summary className={`cursor-pointer rounded font-type text-base text-ink ${focusRing}`}>{s.event.advanced}</summary>
-        <label className="mt-3 flex cursor-pointer items-center gap-3 font-sans text-base text-ink">
-          <input
-            type="checkbox"
-            className={`size-5 accent-ink ${focusRing}`}
-            checked={draft.showCredit}
-            onChange={(e) => change({ showCredit: e.target.checked })}
-          />
-          {s.event.credit}
-        </label>
-      </details>
+      <label className="flex cursor-pointer items-center gap-3 font-sans text-base text-ink">
+        <input
+          type="checkbox"
+          data-preview="credit"
+          className={`size-5 accent-ink ${focusRing}`}
+          checked={draft.showCredit}
+          onChange={(e) => change({ showCredit: e.target.checked })}
+        />
+        {s.event.credit}
+      </label>
     </div>
+  )
+}
+
+/** The language picker, at the top of the panel: it changes the panel too. */
+export function LanguageField({ t, language, change }: { t: Messages; language: Language; change: (patch: Partial<Draft>) => void }) {
+  const s = t.setup
+  return (
+    <Field label={s.language}>
+      {({ id }) => (
+        <select id={id} className={inputClass} value={language} onChange={(e) => change({ language: e.target.value as Language })}>
+          {LANGUAGES.map((l) => (
+            <option key={l.code} value={l.code}>
+              {l.beta ? `${l.name} (${s.beta})` : l.name}
+            </option>
+          ))}
+        </select>
+      )}
+    </Field>
   )
 }
 
@@ -99,7 +102,7 @@ export function ThemeSection({ t, draft, change, language }: SectionProps & { la
     <fieldset className="flex flex-col gap-3">
       <legend className="mb-1 font-type text-base text-ink">{s.legend}</legend>
       <p className="mb-2 font-sans text-base text-ink-soft">{s.intro}</p>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4">
         {THEME_IDS.map((id) => {
           const words = themeText(id, language)
           const { Stage2D } = THEMES[id]
@@ -195,51 +198,141 @@ export function FormatSection({ t, draft, errors, change }: SectionProps) {
   )
 }
 
-export function PrizesSection({ t, draft, errors, change }: SectionProps) {
+interface PrizeListProps {
+  t: Messages
+  prizes: PrizeDraft[]
+  setPrizes: (prizes: PrizeDraft[]) => void
+  /** Opens one prize's page. */
+  open: (key: number) => void
+}
+
+/**
+ * The prizes in game order, one row each. A row opens its prize; the arrows (or
+ * dragging the row) change the order.
+ */
+export function PrizeList({ t, prizes, setPrizes, open }: PrizeListProps) {
   const s = t.setup.prizes
-  const numbered = numberPrizes(draft.prizes)
-  const setPrizes = (prizes: PrizeDraft[]) => change({ prizes })
-  const update = (key: number, patch: Partial<PrizeDraft>) =>
-    setPrizes(draft.prizes.map((p) => (p.key === key ? { ...p, ...patch } : p)))
-  const move = (i: number, by: number) => {
-    const next = [...draft.prizes]
-    const [p] = next.splice(i, 1)
-    next.splice(i + by, 0, p)
+  const numbered = numberPrizes(prizes)
+  const [dragFrom, setDragFrom] = useState<number | null>(null)
+  const [dropAt, setDropAt] = useState<number | null>(null)
+  const list = useRef<HTMLOListElement>(null)
+  const move = (from: number, to: number) => {
+    if (to < 0 || to >= prizes.length || from === to) return
+    const next = [...prizes]
+    const [p] = next.splice(from, 1)
+    next.splice(to, 0, p)
     setPrizes(next)
   }
-  const addButton = useRef<HTMLButtonElement>(null)
+  /** After a move with the arrows, focus follows the prize to its new place. */
+  const moveFocused = (from: number, by: number, dir: 'up' | 'down') => {
+    const key = prizes[from].key
+    move(from, from + by)
+    requestAnimationFrame(() => {
+      const target = list.current?.querySelector<HTMLButtonElement>(`[data-move="${dir}"][data-key="${key}"]`)
+      // At either end the arrow just used is disabled: the other one takes focus.
+      const other = list.current?.querySelector<HTMLButtonElement>(`[data-move="${dir === 'up' ? 'down' : 'up'}"][data-key="${key}"]`)
+      if (target && !target.disabled) target.focus()
+      else other?.focus()
+    })
+  }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       <p className="font-sans text-base text-ink-soft">{s.intro}</p>
-      {draft.prizes.length === 0 && <p className="font-type text-lg text-ink">{s.empty}</p>}
-      <ol className="flex flex-col gap-5">
-        {numbered.map((p, i) => (
-          <PrizeEditor
-            key={p.key}
-            t={t}
-            prize={p}
-            label={t.prizes.eyebrow(p.game, p.stage)}
-            error={errors[`prize-${p.key}`] ? s.nameError : undefined}
-            first={i === 0}
-            last={i === draft.prizes.length - 1}
-            onChange={(patch) => update(p.key, patch)}
-            onMove={(by) => move(i, by)}
-            onRemove={() => {
-              setPrizes(draft.prizes.filter((q) => q.key !== p.key))
-              addButton.current?.focus()
-            }}
-          />
-        ))}
+      {prizes.length === 0 && <p className="font-type text-lg text-ink">{s.empty}</p>}
+      <ol ref={list} className="flex flex-col gap-2">
+        {numbered.map((p, i) => {
+          const label = t.prizes.eyebrow(p.game, p.stage)
+          const unnamed = !p.title.trim()
+          return (
+            <li
+              key={p.key}
+              draggable
+              onDragStart={(e) => {
+                setDragFrom(i)
+                e.dataTransfer.effectAllowed = 'move'
+                e.dataTransfer.setData('text/plain', String(i))
+              }}
+              onDragOver={(e) => {
+                if (dragFrom === null) return
+                e.preventDefault()
+                setDropAt(i)
+              }}
+              onDrop={(e) => {
+                e.preventDefault()
+                if (dragFrom !== null) move(dragFrom, i)
+                setDragFrom(null)
+                setDropAt(null)
+              }}
+              onDragEnd={() => {
+                setDragFrom(null)
+                setDropAt(null)
+              }}
+              data-prize-row={p.key}
+              className={`flex items-center gap-2 rounded-md border-2 bg-[#f6ecd6] py-1.5 pr-1.5 pl-2 transition-colors ${
+                dropAt === i && dragFrom !== i ? 'border-ink' : unnamed ? 'border-[#a3261b]/60' : 'border-ink/20'
+              } ${dragFrom === i ? 'opacity-50' : ''}`}
+            >
+              <span aria-hidden className="cursor-grab font-type text-lg text-ink-soft/60 select-none">
+                ⠿
+              </span>
+              <button
+                type="button"
+                data-open={p.key}
+                onClick={() => open(p.key)}
+                className={`flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-1 text-left ${focusRing}`}
+              >
+                {p.image ? (
+                  <img src={imageSrc(p.image)} alt="" className="size-11 shrink-0 rounded bg-night-2 object-cover" />
+                ) : (
+                  <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded bg-paper-2 font-display text-xl text-ink-soft">
+                    {p.game}
+                  </span>
+                )}
+                <span className="min-w-0">
+                  <span className="block truncate font-type text-xs tracking-[0.12em] text-ink-soft uppercase">{label}</span>
+                  <span className={`block truncate font-sans text-base font-semibold ${unnamed ? 'text-[#8a1f16]' : 'text-ink'}`}>
+                    {unnamed ? s.noName : p.title}
+                  </span>
+                </span>
+                <span aria-hidden className="ml-auto pr-1 font-type text-xl text-ink-soft">
+                  ›
+                </span>
+              </button>
+              <span className="flex shrink-0 flex-col" role="group" aria-label={unnamed ? s.noName : p.title}>
+                <button
+                  type="button"
+                  data-move="up"
+                  data-key={p.key}
+                  disabled={i === 0}
+                  aria-label={s.moveUp}
+                  onClick={() => moveFocused(i, -1, 'up')}
+                  className={`cursor-pointer rounded px-2 leading-5 text-ink hover:bg-ink/10 disabled:cursor-default disabled:opacity-25 ${focusRing}`}
+                >
+                  ▲
+                </button>
+                <button
+                  type="button"
+                  data-move="down"
+                  data-key={p.key}
+                  disabled={i === prizes.length - 1}
+                  aria-label={s.moveDown}
+                  onClick={() => moveFocused(i, 1, 'down')}
+                  className={`cursor-pointer rounded px-2 leading-5 text-ink hover:bg-ink/10 disabled:cursor-default disabled:opacity-25 ${focusRing}`}
+                >
+                  ▼
+                </button>
+              </span>
+            </li>
+          )
+        })}
       </ol>
       <div>
         <SetupButton
-          ref={addButton}
           onClick={() => {
             const key = newPrizeKey()
-            setPrizes([...draft.prizes, { key, title: '', itemsText: '' }])
-            // the new prize's name field, once it's on the page
-            requestAnimationFrame(() => document.getElementById(`prize-name-${key}`)?.focus())
+            setPrizes([...prizes, { key, title: '', itemsText: '' }])
+            open(key)
           }}
         >
           <span aria-hidden>+</span> {s.add}
@@ -249,24 +342,23 @@ export function PrizesSection({ t, draft, errors, change }: SectionProps) {
   )
 }
 
-interface PrizeEditorProps {
+interface PrizeFormProps {
   t: Messages
   prize: PrizeDraft
-  label: string
-  error?: string
-  first: boolean
-  last: boolean
+  /** Show the missing name as an error: after Começar found it, or once the field was left empty. */
+  showError: boolean
   onChange: (patch: Partial<PrizeDraft>) => void
-  onMove: (by: number) => void
   onRemove: () => void
 }
 
-function PrizeEditor({ t, prize, label, error, first, last, onChange, onMove, onRemove }: PrizeEditorProps) {
+/** Everything about one prize. */
+export function PrizeForm({ t, prize, showError, onChange, onRemove }: PrizeFormProps) {
   const s = t.setup.prizes
   const file = useRef<HTMLInputElement>(null)
   const [photoError, setPhotoError] = useState(false)
   const [busy, setBusy] = useState(false)
-  const headingId = `prize-heading-${prize.key}`
+  const [left, setLeft] = useState(false)
+  const nameError = (showError || left) && !prize.title.trim() ? s.nameError : undefined
 
   const choosePhoto = async (f: File | undefined) => {
     if (!f) return
@@ -283,133 +375,119 @@ function PrizeEditor({ t, prize, label, error, first, last, onChange, onMove, on
   }
 
   return (
-    <li aria-labelledby={headingId} className="rounded-md border-2 border-ink/25 bg-[#f6ecd6] p-4">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h3 id={headingId} className="font-type text-sm tracking-[0.15em] text-ink-soft uppercase">
-          {label}
-        </h3>
-        <div className="flex gap-1" role="group" aria-label={s.actions(label)}>
-          <SetupButton tone="quiet" disabled={first} onClick={() => onMove(-1)}>
-            <span aria-hidden>↑</span> {s.moveUp}
-          </SetupButton>
-          <SetupButton tone="quiet" disabled={last} onClick={() => onMove(1)}>
-            <span aria-hidden>↓</span> {s.moveDown}
-          </SetupButton>
-          <SetupButton tone="quiet" className="text-[#8a1f16]" onClick={onRemove}>
-            {s.remove}
-          </SetupButton>
-        </div>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto]">
-        <div className="flex flex-col gap-4">
-          <Field label={s.name} id={`prize-name-${prize.key}`} error={error}>
-            {({ id, describedBy, invalid }) => (
-              <input
-                id={id}
-                data-error-field={`prize-${prize.key}`}
-                aria-describedby={describedBy}
-                aria-invalid={invalid || undefined}
-                className={inputClass}
-                value={prize.title}
-                maxLength={40}
-                autoComplete="off"
-                onChange={(e) => onChange({ title: e.target.value })}
-              />
-            )}
-          </Field>
-          <Field label={s.for} hint={s.forHint}>
-            {({ id, describedBy }) => (
-              <select
-                id={id}
-                aria-describedby={describedBy}
-                className={inputClass}
-                value={prize.stage ?? ''}
-                onChange={(e) => onChange({ stage: (e.target.value || undefined) as PrizeDraft['stage'] })}
-              >
-                <option value="">{s.forGame}</option>
-                <option value="line">{s.forLine}</option>
-                <option value="bingo">{s.forBingo}</option>
-              </select>
-            )}
-          </Field>
-          <Field label={s.detail} optional={t.setup.optional}>
-            {({ id }) => (
-              <input
-                id={id}
-                className={inputClass}
-                value={prize.detail ?? ''}
-                maxLength={60}
-                autoComplete="off"
-                onChange={(e) => onChange({ detail: e.target.value })}
-              />
-            )}
-          </Field>
-          <Field label={s.items} hint={s.itemsHint} optional={t.setup.optional}>
-            {({ id, describedBy }) => (
-              <textarea
-                id={id}
-                aria-describedby={describedBy}
-                className={`${inputClass} min-h-24`}
-                rows={3}
-                value={prize.itemsText}
-                onChange={(e) => onChange({ itemsText: e.target.value })}
-              />
-            )}
-          </Field>
-        </div>
-
-        <div className="flex flex-col gap-3 sm:w-48">
-          <span className="font-type text-base text-ink">
-            {s.photo} <span className="font-sans text-sm text-ink-soft">({t.setup.optional})</span>
-          </span>
-          {prize.image && (
-            <img
-              src={imageSrc(prize.image)}
-              alt={prize.alt || prize.title}
-              className="aspect-[4/5] w-40 rounded bg-night-2 object-cover shadow"
-            />
-          )}
+    <div className="flex flex-col gap-5">
+      <Field label={s.name} id={`prize-name-${prize.key}`} error={nameError}>
+        {({ id, describedBy, invalid }) => (
           <input
-            ref={file}
-            type="file"
-            accept="image/*"
-            className="sr-only"
-            tabIndex={-1}
-            aria-hidden
-            data-photo-input={prize.key}
-            onChange={(e) => choosePhoto(e.target.files?.[0])}
+            id={id}
+            data-error-field={`prize-${prize.key}`}
+            aria-describedby={describedBy}
+            aria-invalid={invalid || undefined}
+            className={inputClass}
+            value={prize.title}
+            maxLength={40}
+            autoComplete="off"
+            onBlur={() => setLeft(true)}
+            onChange={(e) => onChange({ title: e.target.value })}
           />
-          <SetupButton disabled={busy} onClick={() => file.current?.click()}>
-            {prize.image ? s.changePhoto : s.addPhoto}
-          </SetupButton>
+        )}
+      </Field>
+      <Field label={s.for} hint={s.forHint}>
+        {({ id, describedBy }) => (
+          <select
+            id={id}
+            aria-describedby={describedBy}
+            className={inputClass}
+            value={prize.stage ?? ''}
+            onChange={(e) => onChange({ stage: (e.target.value || undefined) as PrizeDraft['stage'] })}
+          >
+            <option value="">{s.forGame}</option>
+            <option value="line">{s.forLine}</option>
+            <option value="bingo">{s.forBingo}</option>
+          </select>
+        )}
+      </Field>
+      <Field label={s.detail} optional={t.setup.optional}>
+        {({ id }) => (
+          <input
+            id={id}
+            className={inputClass}
+            value={prize.detail ?? ''}
+            maxLength={60}
+            autoComplete="off"
+            onChange={(e) => onChange({ detail: e.target.value })}
+          />
+        )}
+      </Field>
+      <Field label={s.items} hint={s.itemsHint} optional={t.setup.optional}>
+        {({ id, describedBy }) => (
+          <textarea
+            id={id}
+            aria-describedby={describedBy}
+            className={`${inputClass} min-h-24`}
+            rows={3}
+            value={prize.itemsText}
+            onChange={(e) => onChange({ itemsText: e.target.value })}
+          />
+        )}
+      </Field>
+
+      <div className="flex flex-col gap-3">
+        <span className="font-type text-base text-ink">
+          {s.photo} <span className="font-sans text-sm text-ink-soft">({t.setup.optional})</span>
+        </span>
+        <div className="flex flex-wrap items-start gap-4">
           {prize.image && (
-            <SetupButton tone="quiet" onClick={() => onChange({ image: undefined, alt: undefined })}>
-              {s.removePhoto}
+            <img src={imageSrc(prize.image)} alt={prize.alt || prize.title} className="aspect-[4/5] w-28 rounded bg-night-2 object-cover shadow" />
+          )}
+          <div className="flex flex-col items-start gap-2">
+            <input
+              ref={file}
+              type="file"
+              accept="image/*"
+              className="sr-only"
+              tabIndex={-1}
+              aria-hidden
+              data-photo-input={prize.key}
+              onChange={(e) => choosePhoto(e.target.files?.[0])}
+            />
+            <SetupButton disabled={busy} onClick={() => file.current?.click()}>
+              {prize.image ? s.changePhoto : s.addPhoto}
             </SetupButton>
-          )}
-          {photoError && (
-            <p role="alert" className="font-sans text-sm font-semibold text-[#a3261b]">
-              {s.photoError}
-            </p>
-          )}
-          {prize.image && (
-            <Field label={s.photoAlt} hint={s.photoAltHint} optional={t.setup.optional}>
-              {({ id, describedBy }) => (
-                <input
-                  id={id}
-                  aria-describedby={describedBy}
-                  className={inputClass}
-                  value={prize.alt ?? ''}
-                  maxLength={120}
-                  autoComplete="off"
-                  onChange={(e) => onChange({ alt: e.target.value })}
-                />
-              )}
-            </Field>
-          )}
+            {prize.image && (
+              <SetupButton tone="quiet" onClick={() => onChange({ image: undefined, alt: undefined })}>
+                {s.removePhoto}
+              </SetupButton>
+            )}
+          </div>
         </div>
+        {photoError && (
+          <p role="alert" className="font-sans text-sm font-semibold text-[#a3261b]">
+            {s.photoError}
+          </p>
+        )}
+        {prize.image && (
+          <Field label={s.photoAlt} hint={s.photoAltHint} optional={t.setup.optional}>
+            {({ id, describedBy }) => (
+              <input
+                id={id}
+                aria-describedby={describedBy}
+                className={inputClass}
+                value={prize.alt ?? ''}
+                maxLength={120}
+                autoComplete="off"
+                onChange={(e) => onChange({ alt: e.target.value })}
+              />
+            )}
+          </Field>
+        )}
       </div>
-    </li>
+
+      <div className="border-t-2 border-dashed border-ink/20 pt-4">
+        <SetupButton tone="danger" onClick={onRemove}>
+          {s.remove}
+        </SetupButton>
+      </div>
+    </div>
   )
 }

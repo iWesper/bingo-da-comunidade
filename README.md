@@ -90,12 +90,18 @@ No accounts, no analytics, no requests to anyone. The game lives in that browser
 <td><b>The board</b>, any time, with <kbd>V</kbd>.</td>
 </tr>
 <tr>
-<td><img src="docs/screens/intro.jpg" alt="The start card: the event title, the keyboard shortcuts, and the Começar jogo, Ver prémios, Ecrã inteiro and Preparar buttons"></td>
+<td><img src="docs/screens/intro.jpg" alt="The start card: the event title, the keyboard shortcuts, and the Começar jogo, Personalizar and Ver prémios buttons"></td>
 <td><img src="docs/screens/prizes.jpg" alt="The prize card for game 1, Cabaz surpresa, listing what is in the basket, over the dimmed start card"></td>
 </tr>
 <tr>
 <td><b>The start card</b> teaches the shortcuts and says when it's ready to run offline.</td>
-<td><b>Prizes</b>, from your config, shown before each game with <kbd>P</kbd>.</td>
+<td><b>Prizes</b>, shown before each game with <kbd>P</kbd>.</td>
+</tr>
+<tr>
+<td colspan="2"><img src="docs/screens/setup.jpg" alt="Personalizar: a panel on the left with a prize's name, what's in it and a photo button; on the right, the stage showing that prize card as it is typed"></td>
+</tr>
+<tr>
+<td colspan="2"><b>Personalizar</b> sits beside the stage, so every change shows as you make it. Nothing to save, and a deleted prize can be undone.</td>
 </tr>
 </table>
 
@@ -110,7 +116,7 @@ Pick whichever fits. None of them costs anything.
 
 Open **[bingo-comunitario.vercel.app](https://bingo-comunitario.vercel.app/)** on the laptop connected to the projector **while you still have internet**, and wait for *"Pronto para funcionar sem internet"* on the start card. From then on it runs offline on that laptop, even after a restart.
 
-The first time, a short setup asks for your event's title, your cards (90 balls, 75 balls or your own range), the language and your prizes, with photos straight from your computer or phone. Or press **Jogar já** and play with the example Magusto setup. You can change everything later from **Preparar** on the start card.
+It opens ready to play, with an example. To make it yours, press **Personalizar** on the start card: a panel opens beside the stage, and every change shows on the stage as you make it. Set your event's title, the theme, your cards (90 balls, 75 balls or your own range), the language and your prizes, with photos straight from your computer or phone. There's nothing to save: changes are kept as you go, and a deleted prize can be brought back with **Desfazer**. **Testar som e imagem** plays a sound and shows the whole stage, to check the projector and speakers before people arrive.
 
 The setup stays in that browser. **Guardar num ficheiro** saves it, photos included, so you can prepare at home and open it on the event's laptop, or send it to another community.
 
@@ -151,7 +157,7 @@ Open the address it prints. `pnpm dev` is the same with live reload, for while y
 
 ## Operating it
 
-Start with **Começar jogo** (and **Ecrã inteiro** for the projector). During a game:
+Start with **Começar jogo**: it goes full screen by itself. During a game:
 
 | Key | What it does |
 | --- | --- |
@@ -216,7 +222,7 @@ Add these to the address when rehearsing:
 
 ## Make it yours
 
-Everything in this table can be set from **Preparar** on the start card, with no code. `src/config.ts` sets the defaults for everyone who opens your copy.
+Everything in this table can be set from **Personalizar** on the start card, with no code. `src/config.ts` sets the defaults for everyone who opens your copy.
 
 | What | Where |
 | --- | --- |
@@ -232,7 +238,7 @@ Everything in this table can be set from **Preparar** on the start card, with no
 
 ## Themes
 
-A theme is what the stage shows while a number comes out: the scene, its sounds, and the example title and prizes until you write your own. Pick one in **Preparar**, or set `theme` in [`src/config.ts`](src/config.ts). The game itself (cards, check, prizes, offline) is the same in every theme.
+A theme is what the stage shows while a number comes out: the scene, its sounds, and the example title and prizes until you write your own. Pick one in **Personalizar**, or set `theme` in [`src/config.ts`](src/config.ts). The game itself (cards, check, prizes, offline) is the same in every theme.
 
 <table>
 <tr>
@@ -335,19 +341,19 @@ O **Bingo da Comunidade** é um bingo de 90 números para projetar no palco. Foi
 
 ### Três formas de o usar
 
-1. **Abrir e jogar:** abre **[bingo-comunitario.vercel.app](https://bingo-comunitario.vercel.app/)** no computador que vai ligar ao projetor, **com internet**, e espera por *"Pronto para funcionar sem internet"*. A partir daí funciona sem rede nesse computador. Na primeira vez, o jogo pergunta o título, os cartões, a língua e os prémios (com fotos do computador ou do telemóvel). Também podes carregar em **Jogar já** e jogar com o exemplo do Magusto.
+1. **Abrir e jogar:** abre **[bingo-comunitario.vercel.app](https://bingo-comunitario.vercel.app/)** no computador que vai ligar ao projetor, **com internet**, e espera por *"Pronto para funcionar sem internet"*. A partir daí funciona sem rede nesse computador. Abre pronto a jogar, com um exemplo. Para o tornares teu, carrega em **Personalizar**: o título, o tema, os cartões, a língua e os prémios (com fotos do computador ou do telemóvel).
 2. **A tua cópia online, sem instalar nada:** faz *Fork* deste repositório no GitHub, edita o título e os prémios em [`src/config.ts`](src/config.ts) diretamente no site (o lápis ✏️) e importa o teu *fork* no [Vercel](https://vercel.com). Ficas com o teu próprio link.
 3. **No teu computador:** instala o [Node.js 22](https://nodejs.org) e o [pnpm](https://pnpm.io), e na pasta do projeto corre `pnpm install` e `pnpm build && pnpm preview`. É a opção para usar fotografias dos prémios que não queres pôr online.
 
 ### Preparar a tua festa
 
-- **Sem mexer em código:** no ecrã inicial, carrega em **Preparar**. Tudo o que está abaixo muda-se aí, e fica guardado nesse navegador. **Guardar num ficheiro** leva a preparação (com as fotos) para outro computador ou para outra comunidade.
+- **Sem mexer em código:** no ecrã inicial, carrega em **Personalizar**. Abre-se um painel ao lado do palco, e cada mudança aparece logo no palco. Tudo o que está abaixo muda-se aí, e fica guardado nesse navegador à medida que mudas, sem botão de guardar. **Guardar num ficheiro** leva a preparação (com as fotos) para outro computador ou para outra comunidade. **Testar som e imagem** toca um som e mostra o palco inteiro, para confirmares o projetor e as colunas antes de a sala encher.
 - **Tema:** **Globo** (o globo de arame com as bolas, para qualquer festa) ou **Castanhas** (o assador ao lume, para o Magusto). É o `theme` em [`src/config.ts`](src/config.ts). Enquanto não escreveres os teus, o título e os prémios de exemplo vêm do tema.
 - **Título, local e prémios:** em [`src/config.ts`](src/config.ts), se tiveres a tua cópia. O primeiro prémio é o do jogo 1, e assim por diante.
 - **Os teus cartões:** 90 bolas, 75 bolas (chamadas por coluna: B, I, N, G, O) ou de 1 até um número à tua escolha, entre 10 e 99. É o `format` (e o `customMax`) em [`src/config.ts`](src/config.ts).
 - **Linha e bingo no mesmo jogo:** põe `stage: 'line'` no prémio da linha e `stage: 'bingo'` no prémio seguinte.
 - **Língua:** o jogo segue a língua do navegador. Para fixar uma, usa `language` em [`src/config.ts`](src/config.ts): `'pt-PT'`, `'pt-BR'`, `'es'` ou `'en'`.
-- **Fotografias dos prémios:** escolhe-as em **Preparar**, a partir do computador ou do telemóvel. Na tua cópia, também podem ir para [`public/local/prizes/`](public/local/README.md), uma pasta que o git nunca envia.
+- **Fotografias dos prémios:** escolhe-as em **Personalizar**, a partir do computador ou do telemóvel. Na tua cópia, também podem ir para [`public/local/prizes/`](public/local/README.md), uma pasta que o git nunca envia.
 
 ### Durante o jogo
 

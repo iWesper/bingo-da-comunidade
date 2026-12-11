@@ -241,3 +241,27 @@ dialog[data-closing]::backdrop {
 [tabindex='-1']:focus-visible {
   outline: none;
 }
+
+/* Personalizar: the panel's width, beside the stage on a wide screen, the whole screen on a phone. */
+:root {
+  --pw: min(26rem, 42vw);
+}
+@media (max-width: 47.99rem) {
+  :root {
+    --pw: 100vw;
+  }
+}
+.panel {
+  animation: panel-in 0.22s ease-out;
+}
+@keyframes panel-in {
+  from {
+    transform: translateX(-1.5rem);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: fade-in 0.15s ease-out;
+  }
+}

@@ -49,7 +49,7 @@ pnpm dev          # http://localhost:5173
 | `src/sound/` | Synthesised sounds (no audio files). |
 | `src/config.ts`, `src/presets/` | The default event setup: title, place, prizes. |
 | `src/settings/` | The settings the game reads: the defaults from `config.ts` with a setup saved in the browser on top, and the setup file format. |
-| `src/setup/` | The setup screen: the guided first run, the settings page, prize photos, and saving or opening a setup file. |
+| `src/setup/` | Personalizar: the panel beside the stage, its pages, prize photos, undo, and saving or opening a setup file. |
 | `src/i18n/` | Every on-screen word, one file per language (`pt-PT.ts` is the reference). Components never hold text of their own. |
 | `public/local/` | Your own prize photos. Ignored by git. |
 | `e2e/` | Browser tests (Playwright), including the offline and accessibility checks. |
@@ -80,7 +80,7 @@ thing they have to read, so options are added carefully:
    language, the theme's own title), make it, and let them change it.
 2. **Only options a real community needs.** Say in the issue who needs it and for what event.
    "Someone might want…" isn't enough; "our parish plays 75-ball" is.
-3. **Plain words, one place.** It goes in the setup screen in the organiser's words (not
+3. **Plain words, one place.** It goes in Personalizar in the organiser's words (not
    ours), with a short hint, and in `src/config.ts` with the same name.
 4. **Nothing breaks.** An existing `config.ts` or saved setup file must keep working without
    it: give it a default, and read old files without it.
