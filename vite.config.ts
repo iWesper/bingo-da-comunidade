@@ -32,7 +32,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // Precache everything, including the lazy 3D chunk (~1MB) and all fonts.
+        // Precache everything, including every theme's lazy 3D scene (three.js is ~1MB) and all fonts.
         globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,woff}'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         cleanupOutdatedCaches: true,

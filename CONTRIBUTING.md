@@ -5,7 +5,7 @@ Everything here is written so you can find your way without waiting for an answe
 
 > 🇵🇹 **Em português:** há um resumo [no fim desta página](#em-português).
 
-**Contents:** [Ways to help](#ways-to-help) · [Setup](#setup) · [Project map](#project-map) · [Making a change](#making-a-change) · [Checks](#checks) · [Pull requests](#pull-requests) · [Versions and releases](#versions-and-releases) · [Em português](#em-português)
+**Contents:** [Ways to help](#ways-to-help) · [Setup](#setup) · [Project map](#project-map) · [Making a change](#making-a-change) · [Adding an option](#adding-an-option) · [Building a theme](#building-a-theme) · [Checks](#checks) · [Pull requests](#pull-requests) · [Versions and releases](#versions-and-releases) · [Em português](#em-português)
 
 ## Ways to help
 
@@ -52,7 +52,7 @@ pnpm dev          # http://localhost:5173
 | `src/setup/` | The setup screen: the guided first run, the settings page, prize photos, and saving or opening a setup file. |
 | `src/i18n/` | Every on-screen word, one file per language (`pt-PT.ts` is the reference). Components never hold text of their own. |
 | `public/local/` | Your own prize photos. Ignored by git. |
-| `e2e/` | Browser tests (Playwright), including the offline check. |
+| `e2e/` | Browser tests (Playwright), including the offline and accessibility checks. |
 | `scripts/` | Asset guard and release helpers. |
 | `docs/DESIGN.md` | Design notes: how the game behaves and why the Castanhas theme looks the way it does. |
 
@@ -70,6 +70,23 @@ pnpm dev          # http://localhost:5173
    **Never commit** TV logos, show music, brand names, product photos or anything you found on the web. Those belong in `public/local/`, which git ignores.
 5. **Tests.** Game rules get unit tests next to the code (`*.test.ts`). A change to what happens on screen gets an end-to-end test in `e2e/` when it's practical.
 6. **Changelog.** If someone running the game would notice your change, add one line under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md), in the right group (`Added`, `Changed`, `Fixed`, `Removed`). Write it for an organiser, not a developer: *"The wheel now breaks ties with an extra spin"*, not *"refactor spin()"*.
+
+### Adding an option
+
+The game is run by one volunteer, often minutes before the event. Every option is one more
+thing they have to read, so options are added carefully:
+
+1. **A preset first.** If a choice can be made for people (the 90-ball card, the browser's
+   language, the theme's own title), make it, and let them change it.
+2. **Only options a real community needs.** Say in the issue who needs it and for what event.
+   "Someone might want…" isn't enough; "our parish plays 75-ball" is.
+3. **Plain words, one place.** It goes in the setup screen in the organiser's words (not
+   ours), with a short hint, and in `src/config.ts` with the same name.
+4. **Nothing breaks.** An existing `config.ts` or saved setup file must keep working without
+   it: give it a default, and read old files without it.
+
+If it fails one of these, a fork is the better home for it, and that's fine: it's what the
+licence is for.
 
 ### Building a theme
 
@@ -116,6 +133,7 @@ Every pull request runs [CI](.github/workflows/ci.yml). Nothing is merged unless
 | Asset guard | No image, sound or font slips in without a known source and licence. This is what keeps the repo safe to share. |
 | Build | The production build works. |
 | End-to-end tests | A real browser plays the game on desktop, with reduced motion and on a phone, and fails on any console error. |
+| Accessibility | [axe-core](https://github.com/dequelabs/axe-core) checks every setup step, the start card, the stage and the pause screen in each theme against WCAG 2.2 AA (`e2e/a11y.spec.ts`). It doesn't replace trying it with a keyboard and a screen reader. |
 
 If the end-to-end job fails, open the run, download the **playwright-report** artifact and open `index.html`: it has a trace, screenshot and video of what went wrong.
 Vercel also deploys a **preview** of every pull request, so you can try the change on a phone before it's merged.
@@ -195,6 +213,10 @@ Obrigado por quereres ajudar! É um projeto voluntário, mantido nos tempos livr
 - **nunca** coloques logótipos de TV, músicas de programas ou fotografias de marcas no repositório: isso vai para `public/local/`;
 - cada imagem, som ou letra nova entra no [ASSETS.md](ASSETS.md) com a origem e a licença;
 - se a alteração se nota em palco, acrescenta uma linha em *Unreleased* no [CHANGELOG.md](CHANGELOG.md).
+
+**Opções novas:** primeiro uma predefinição sensata; depois, só opções de que uma comunidade real precisa (diz qual e para que evento). Uma configuração antiga tem de continuar a funcionar.
+
+**Temas:** cada tema é uma pasta em `src/themes/`, com uma versão 2D (obrigatória), uma 3D (opcional), os sons e as palavras em cada língua. O `globo/` é o melhor exemplo para copiar.
 
 **Versões:** MAJOR quando quem já usa tem de mudar a sua configuração, MINOR quando há algo novo e tudo continua a funcionar, PATCH para correções. A versão aparece no ecrã inicial.
 

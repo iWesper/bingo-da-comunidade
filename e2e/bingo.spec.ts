@@ -155,6 +155,18 @@ test.describe('offline', () => {
     await context.setOffline(true);
     await page.reload();
     await drawOne(page);
+
+    // Every theme's 3D scene is in the cache too, not only the default 2D.
+    for (const theme of ['globo', 'castanhas']) {
+      await page.evaluate((id) => {
+        localStorage.removeItem('bingo-da-comunidade:v1');
+        localStorage.setItem('bingo-da-comunidade:setup', JSON.stringify({ app: 'bingo-da-comunidade', version: 1, settings: { theme: id } }));
+      }, theme);
+      await page.goto('/?force3d');
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      await drawOne(page);
+      await expect(page.locator('canvas').first()).toBeVisible();
+    }
   });
 });
 

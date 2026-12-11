@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/hero.jpg" alt="Bingo da Comunidade in the Castanhas theme: a clay chestnut roaster over a fire, a cracked chestnut, a Polaroid showing the number 9 and a film strip of earlier numbers" width="100%">
+<img src="docs/hero.jpg" alt="Bingo da Comunidade in the Globo theme: a brass wire bingo cage on a wooden board, an orange ball in the brass dish, the same ball large with the number 78, and a wooden rack holding the five balls drawn before it" width="100%">
 
 # Bingo da Comunidade 🎱
 
@@ -25,9 +25,9 @@ Press Space and every number gets its own little show. Then check the cards toge
 
 <div align="center">
 
-<img src="docs/gameplay.gif" alt="Two draws: the roaster shakes, a chestnut jumps out and cracks, and the number develops on a Polaroid, 35 then 58" width="720">
+<img src="docs/gameplay.gif" alt="Two draws in the Globo theme: the cage turns, a ball rolls into the dish and comes up large with its number, 76 then 42, and the first ball rolls into the rack" width="720">
 
-<sub>Two draws in the Castanhas theme: the roaster shakes, a chestnut jumps, the number develops like a photo.</sub>
+<sub>Two draws in the Globo theme: the cage turns, a ball rolls into the dish, and the last ones wait in the rack.</sub>
 
 </div>
 
@@ -82,16 +82,16 @@ No accounts, no analytics, no requests to anyone. The game lives in that browser
 
 <table>
 <tr>
-<td width="50%"><img src="docs/screens/check.jpg" alt="Bingo check: the 1–90 board with drawn numbers circled; the card's numbers 89, 46, 1 and 22 are ticked and 77 is crossed out"></td>
-<td width="50%"><img src="docs/screens/board.jpg" alt="The full 1–90 board, with the nine numbers drawn so far circled and the latest one highlighted"></td>
+<td width="50%"><img src="docs/screens/check.jpg" alt="Bingo check: the 1–90 board with the drawn numbers circled; four numbers read from a card are ticked and one that hasn't come out yet is crossed out"></td>
+<td width="50%"><img src="docs/screens/board.jpg" alt="The full 1–90 board, with the numbers drawn so far circled and the latest one highlighted"></td>
 </tr>
 <tr>
 <td><b>Bingo?</b> The board goes up and each number read from the card is marked as drawn or not yet.</td>
 <td><b>The board</b>, any time, with <kbd>V</kbd>.</td>
 </tr>
 <tr>
-<td><img src="docs/screens/intro.jpg" alt="The start card: the event title, the keyboard shortcuts, and the Começar jogo, Ver prémios and Ecrã inteiro buttons"></td>
-<td><img src="docs/screens/prizes.jpg" alt="The prize card for game 1, Cabaz surpresa, listing what is in the basket, over the dimmed game"></td>
+<td><img src="docs/screens/intro.jpg" alt="The start card: the event title, the keyboard shortcuts, and the Começar jogo, Ver prémios, Ecrã inteiro and Preparar buttons"></td>
+<td><img src="docs/screens/prizes.jpg" alt="The prize card for game 1, Cabaz surpresa, listing what is in the basket, over the dimmed start card"></td>
 </tr>
 <tr>
 <td><b>The start card</b> teaches the shortcuts and says when it's ready to run offline.</td>
@@ -174,9 +174,9 @@ Start with **Começar jogo** (and **Ecrã inteiro** for the projector). During a
 
 <br>
 
-<img src="docs/screens/phone.jpg" alt="The phone layout: the number 23 on a Polaroid at the top, the scene in the middle, the film strip and three big buttons at the bottom" width="260" align="right">
+<img src="docs/screens/phone.jpg" alt="The phone layout: the number 57 on a big yellow ball at the top, the bingo cage in the middle, the rack of earlier balls and three big buttons at the bottom" width="260" align="right">
 
-Holding a phone or tablet upright gives it its own layout: the number on top, the theme's scene, the film strip, and a bottom bar with **Bingo? · Tirar número · Pausa**. No keyboard needed.
+Holding a phone or tablet upright gives it its own layout: the number on top, the theme's scene, the last few numbers, and a bottom bar with **Bingo? · Tirar número · Pausa**. No keyboard needed.
 
 Touch screens in landscape keep the projector layout, with a **Tirar** button in the header. Undo lives on the *Pausa* screen on touch devices.
 
@@ -209,7 +209,7 @@ Add these to the address when rehearsing:
 | `?fps` | Frame-rate meter, with the worst frame time and the current 3D resolution. Try it on the laptop you'll use. |
 | `?lite` | Force the 2D version of the theme |
 | `?force3d` | Never switch to 2D |
-| `?stopmotion` | The hand-made look: the scene at 12 fps, the Polaroid and film in 24 fps steps |
+| `?stopmotion` | The hand-made look: the scene at 12 fps, the number and the strip in 24 fps steps |
 | `?slow=10` | Run the reveal 10× slower |
 
 </details>
@@ -342,6 +342,7 @@ O **Bingo da Comunidade** é um bingo de 90 números para projetar no palco. Foi
 ### Preparar a tua festa
 
 - **Sem mexer em código:** no ecrã inicial, carrega em **Preparar**. Tudo o que está abaixo muda-se aí, e fica guardado nesse navegador. **Guardar num ficheiro** leva a preparação (com as fotos) para outro computador ou para outra comunidade.
+- **Tema:** **Globo** (o globo de arame com as bolas, para qualquer festa) ou **Castanhas** (o assador ao lume, para o Magusto). É o `theme` em [`src/config.ts`](src/config.ts). Enquanto não escreveres os teus, o título e os prémios de exemplo vêm do tema.
 - **Título, local e prémios:** em [`src/config.ts`](src/config.ts), se tiveres a tua cópia. O primeiro prémio é o do jogo 1, e assim por diante.
 - **Os teus cartões:** 90 bolas, 75 bolas (chamadas por coluna: B, I, N, G, O) ou de 1 até um número à tua escolha, entre 10 e 99. É o `format` (e o `customMax`) em [`src/config.ts`](src/config.ts).
 - **Linha e bingo no mesmo jogo:** põe `stage: 'line'` no prémio da linha e `stage: 'bingo'` no prémio seguinte.

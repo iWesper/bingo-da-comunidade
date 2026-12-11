@@ -1,7 +1,7 @@
 {
   "name": "bingo-da-comunidade",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A 90-ball bingo for the stage, projected for the whole hall, with themes.",
   "license": "MIT",
   "author": "Luís Costa <hello@luiscosta.dev> (https://luiscosta.dev)",
@@ -38,6 +38,7 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^9.25.0",
     "@playwright/test": "1.65.2",
     "@tailwindcss/vite": "^4.3.5",
