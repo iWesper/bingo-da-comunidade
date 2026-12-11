@@ -199,3 +199,48 @@ test('changing the theme follows the theme’s words, with no reload', async ({ 
   await expect(page.getByRole('heading', { level: 2, name: 'Festa da Paróquia' })).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+// Before any click or key press, Chrome can close a dialog on Esc without a cancel event.
+// Waits for the close event and a frame, as the page hears of it a moment later.
+const browserCloses = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<void>((done) => {
+        const dialog = document.querySelector<HTMLDialogElement>('dialog[open]')!;
+        dialog.addEventListener('close', () => requestAnimationFrame(() => done()), { once: true });
+        dialog.close();
+      }),
+  );
+
+test('a guide the browser closes by itself opens again', async ({ page }) => {
+  await page.goto('/?lite');
+  await expect(setupDialog(page)).toBeVisible();
+  await browserCloses(page);
+  await expect(setupDialog(page)).toBeVisible();
+  await setupDialog(page).getByRole('button', { name: 'Jogar já' }).click();
+  await expect(page.getByRole('button', { name: 'Começar jogo' })).toBeFocused();
+});
+
+test('a setup or dialog the browser closes by itself hands the game back', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('bingo-da-comunidade:welcomed', '1'));
+  await page.goto('/?lite');
+  await page.getByRole('button', { name: 'Preparar' }).click();
+  await expect(setupDialog(page)).toBeVisible();
+  await browserCloses(page);
+  await expect(setupDialog(page)).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Começar jogo' })).toBeVisible();
+  // And it opens again as usual.
+  await page.getByRole('button', { name: 'Preparar' }).click();
+  await expect(setupDialog(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  // The game's own dialogs too: the shortcuts, closed by the browser, open again with H.
+  await page.getByRole('button', { name: 'Começar jogo' }).click();
+  const shortcuts = page.getByRole('dialog', { name: 'Atalhos de teclado' });
+  await page.keyboard.press('h');
+  await expect(shortcuts).toBeVisible();
+  await browserCloses(page);
+  await expect(shortcuts).toBeHidden();
+  await page.keyboard.press('h');
+  await expect(shortcuts).toBeVisible();
+});

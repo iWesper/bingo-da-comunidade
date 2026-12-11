@@ -41,8 +41,10 @@ export function Setup({ mode, onExit: leave }: { mode: SetupMode; onExit: (how: 
   const s = t.setup
 
   const dialog = useRef<HTMLDialogElement>(null)
+  const leaving = useRef(false)
   // Close the modal before the start card comes back, so its button can take focus.
   const onExit = (how: SetupExit) => {
+    leaving.current = true
     dialog.current?.close()
     leave(how)
   }
@@ -186,6 +188,13 @@ export function Setup({ mode, onExit: leave }: { mode: SetupMode; onExit: (how: 
         e.preventDefault()
         if (confirm) return
         if (mode === 'edit') onExit('cancelled')
+      }}
+      // Before any click or key press, the browser can close the dialog on Esc without a
+      // cancel event. Editing, that's a cancel; the guide opens again, as Esc doesn't skip it.
+      onClose={() => {
+        if (leaving.current) return
+        if (mode === 'edit') leave('cancelled')
+        else dialog.current?.showModal()
       }}
       // Light form controls (radios, selects, spinners) on the paper, whatever the page uses.
       style={{ colorScheme: 'light' }}

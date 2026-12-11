@@ -23,6 +23,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 
 - The card check says "O número já saiu." and "1 número saiu" instead of "Todos os 1 números já saíram." and "1 números saíram".
+- Pressing <kbd>Esc</kbd> before any click no longer leaves the game thinking a panel is still open (which stopped the hotkeys) or the page without the start card.
 
 ## [1.0.0] - 2026-12-10
 
