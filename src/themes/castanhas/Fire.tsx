@@ -2,8 +2,8 @@ import { useMemo, useRef, type RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { Flames } from './Flames'
-import { hash, wobble } from './noise'
-import { type Timeline } from './timeline'
+import { hash, wobble } from '../../stage/noise'
+import { type Timeline } from '../../stage/timeline'
 
 const EMBERS = 70
 const SPARKS = 26

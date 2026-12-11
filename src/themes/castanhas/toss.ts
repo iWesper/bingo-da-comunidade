@@ -1,4 +1,4 @@
-import { between, seeded } from '../game/seeded'
+import { between, seeded } from '../../game/seeded'
 
 /*
  * How the roaster is "rolled": not a rattle, but how you actually roast chestnuts in a pan —

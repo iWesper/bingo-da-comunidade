@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { checkCard, cryptoRandomInt, gameReducer, initialState, parseCardNumber, parseState, pickNext, remaining, type GameState } from './game'
 
-const playing = (drawn: number[] = []): GameState => ({ phase: 'playing', game: 1, drawn })
+const playing = (drawn: number[] = [], max = 90): GameState => ({ phase: 'playing', game: 1, drawn, max })
 
 describe('pickNext', () => {
   it('never returns a drawn number and exhausts all 90 exactly once', () => {
@@ -16,8 +16,8 @@ describe('pickNext', () => {
   })
 
   it('picks from the remaining pool by index', () => {
-    expect(pickNext([1, 2], () => 0)).toBe(3)
-    expect(pickNext([], (max) => max - 1)).toBe(90)
+    expect(pickNext([1, 2], 90, () => 0)).toBe(3)
+    expect(pickNext([], 90, (max) => max - 1)).toBe(90)
   })
 })
 
@@ -33,7 +33,8 @@ describe('cryptoRandomInt', () => {
 
 describe('gameReducer', () => {
   it('only draws while playing, and rejects duplicates / out of range', () => {
-    expect(gameReducer(initialState, { type: 'draw', n: 5 })).toBe(initialState)
+    const intro = initialState()
+    expect(gameReducer(intro, { type: 'draw', n: 5 })).toBe(intro)
     const s = gameReducer(playing([5]), { type: 'draw', n: 5 })
     expect(s.drawn).toEqual([5])
     expect(gameReducer(playing(), { type: 'draw', n: 91 }).drawn).toEqual([])
@@ -42,8 +43,8 @@ describe('gameReducer', () => {
   })
 
   it('undo also works while paused, but not on the intro or after a bingo', () => {
-    expect(gameReducer({ phase: 'paused', game: 1, drawn: [4, 8] }, { type: 'undo' }).drawn).toEqual([4])
-    const won: GameState = { phase: 'won', game: 1, drawn: [4] }
+    expect(gameReducer({ phase: 'paused', game: 1, drawn: [4, 8], max: 90 }, { type: 'undo' }).drawn).toEqual([4])
+    const won: GameState = { phase: 'won', game: 1, drawn: [4], max: 90 }
     expect(gameReducer(won, { type: 'undo' })).toBe(won)
   })
 
@@ -61,8 +62,8 @@ describe('gameReducer', () => {
   })
 
   it('new game bumps the counter and clears numbers', () => {
-    const next = gameReducer({ phase: 'won', game: 2, drawn: [1, 2] }, { type: 'newGame' })
-    expect(next).toEqual({ phase: 'playing', game: 3, drawn: [] })
+    const next = gameReducer({ phase: 'won', game: 2, drawn: [1, 2], max: 90 }, { type: 'newGame' })
+    expect(next).toEqual({ phase: 'playing', game: 3, drawn: [], max: 90 })
   })
 
   it('pause/resume round-trips', () => {
@@ -114,5 +115,32 @@ describe('parseCardNumber', () => {
     expect(parseCardNumber('91')).toBeNull()
     expect(parseCardNumber('1a')).toBeNull()
     expect(parseCardNumber('')).toBeNull()
+  })
+})
+
+describe('formats', () => {
+  it('draws every number of a smaller range exactly once', () => {
+    let drawn: number[] = []
+    for (let i = 0; i < 75; i++) drawn = [...drawn, pickNext(drawn, 75)!]
+    expect([...drawn].sort((a, b) => a - b)).toEqual(Array.from({ length: 75 }, (_, i) => i + 1))
+    expect(pickNext(drawn, 75)).toBeNull()
+  })
+
+  it('rejects numbers above the range', () => {
+    expect(gameReducer(playing([], 30), { type: 'draw', n: 31 }).drawn).toEqual([])
+    expect(parseCardNumber('31', 30)).toBeNull()
+    expect(parseCardNumber('30', 30)).toBe(30)
+  })
+
+  it('starts over when the format changes, and keeps the range on reset', () => {
+    expect(gameReducer(playing([5, 80]), { type: 'format', max: 75 })).toEqual(initialState(75))
+    const same = playing([5])
+    expect(gameReducer(same, { type: 'format', max: 90 })).toBe(same)
+    expect(gameReducer(playing([5], 30), { type: 'reset' })).toEqual(initialState(30))
+  })
+
+  it('reads games saved before formats existed as 90-ball', () => {
+    expect(parseState({ phase: 'paused', game: 2, drawn: [88] })).toEqual({ phase: 'paused', game: 2, drawn: [88], max: 90 })
+    expect(parseState({ phase: 'paused', game: 2, drawn: [70], max: 30 })).toBeNull()
   })
 })

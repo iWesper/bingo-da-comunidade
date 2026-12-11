@@ -1,11 +1,13 @@
 /**
  * Procedural sound effects. Pure Web Audio, no files, so they work offline.
+ * The building blocks are shared; each theme has its own reveal cues (the Castanhas ones live
+ * here, others next to their theme), and the bell and fanfare are the same for all.
  * Every function schedules onto (ctx, out) starting at time t, which also lets
  * them render in an OfflineAudioContext for previews/tests.
  */
 
 const noiseCache = new WeakMap<BaseAudioContext, AudioBuffer>()
-function noise(ctx: BaseAudioContext) {
+export function noise(ctx: BaseAudioContext) {
   let buf = noiseCache.get(ctx)
   if (!buf) {
     buf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate)
@@ -17,7 +19,7 @@ function noise(ctx: BaseAudioContext) {
 }
 
 /** Short filtered noise burst with an exponential tail. */
-function burst(
+export function burst(
   ctx: BaseAudioContext,
   out: AudioNode,
   t: number,
@@ -38,7 +40,7 @@ function burst(
 }
 
 /** Pitched blip with a pitch glide — the "body" of a knock or a pop. */
-function blip(
+export function blip(
   ctx: BaseAudioContext,
   out: AudioNode,
   t: number,
@@ -56,6 +58,8 @@ function blip(
   osc.start(t)
   osc.stop(t + o.decay + 0.05)
 }
+
+// ---------- Castanhas: the clay roaster ----------
 
 /** Chestnuts clattering in a clay pot, swelling then settling. */
 export function rattle(ctx: BaseAudioContext, out: AudioNode, t0: number, dur = 1.2) {
@@ -140,7 +144,7 @@ function grit(ctx: BaseAudioContext, out: AudioNode, drive: number) {
   return ws
 }
 
-const rnd = (a: number, b: number) => a + Math.random() * (b - a)
+export const rnd = (a: number, b: number) => a + Math.random() * (b - a)
 
 /** Filtered crackle with an envelope: the gritty "texture" layer. */
 function crackleBurst(
@@ -235,9 +239,15 @@ export function crack(ctx: BaseAudioContext, out: AudioNode, t: number, flavour?
     burst(ctx, out, tail + rnd(0.03, 0.16), { freq: rnd(3000, 7000), q: 2, gain: rnd(0.05, 0.14), decay: 0.012 })
   }
 
-  // the paper tag flicks out of the shell (TAG.leave) ...
+  tagOut(ctx, out, t0)
+}
+
+/**
+ * Shared by every theme, from the moment the hero lands: the Polaroid flicks out (TAG.leave)
+ * and a soft bell rings as it lands in its slot (TAG.land).
+ */
+export function tagOut(ctx: BaseAudioContext, out: AudioNode, t0: number) {
   flick(ctx, out, t0 + 0.12)
-  // ... and the bell rings as it lands in the Polaroid (TAG.land)
   bell(ctx, out, t0 + 0.68, BELL_NOTES[Math.floor(Math.random() * BELL_NOTES.length)], 0.26, 1.5)
 }
 
@@ -258,7 +268,7 @@ function flick(ctx: BaseAudioContext, out: AudioNode, t: number) {
   src.start(t, Math.random() * 0.5, 0.3)
 }
 
-function bell(ctx: BaseAudioContext, out: AudioNode, t: number, freq: number, gain: number, decay: number) {
+export function bell(ctx: BaseAudioContext, out: AudioNode, t: number, freq: number, gain: number, decay: number) {
   for (const [ratio, g] of [[1, 1], [2.01, 0.35], [3.02, 0.12]] as const) {
     const osc = ctx.createOscillator()
     osc.frequency.value = freq * ratio

@@ -1,10 +1,13 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react'
 import { motion, useAnimate } from 'motion/react'
+import { useFormat } from '../game/useFormat'
 import { SLOW, TAG, type RevealStage } from '../game/useReveal'
 import type { HeroPoint } from './heroPoint'
 import { photoVariation } from './photoVariation'
 import { inCubic, outCubic, stepped } from './motionTiming'
 import { Num } from './Num'
+import { BallFace } from './BallFace'
+import { useText } from '../i18n/context'
 
 interface Props {
   n: number | null
@@ -15,6 +18,8 @@ interface Props {
   reduced?: boolean
   /** Where the opened chestnut is: the Polaroid launches from there. */
   heroPoint?: RefObject<HeroPoint | null>
+  /** The theme shows numbers as bingo balls: this draw's ball colour (null before the first draw). */
+  ball?: string | null
 }
 
 
@@ -30,8 +35,11 @@ interface Props {
  */
 const r0 = (el: HTMLElement) => el.offsetHeight
 
-export function Polaroid({ n, stage, order, exhausted, reduced = false, heroPoint }: Props) {
+export function Polaroid({ n, stage, order, exhausted, reduced = false, heroPoint, ball }: Props) {
   const [scope, animate] = useAnimate<HTMLElement>()
+  const t = useText()
+  const format = useFormat()
+  const letter = n === null ? null : format.letter(n)
   const v = photoVariation(order)
   const REST_ROTATE = v.rest
   const flying = useRef(false)
@@ -126,50 +134,83 @@ export function Polaroid({ n, stage, order, exhausted, reduced = false, heroPoin
     // eslint-disable-next-line react-hooks/exhaustive-deps -- v is derived from order
   }, [stage, away, reduced, n, heroPoint, animate, scope])
 
+  // Developing: a photo comes up out of a sepia blur; a ball's number just comes into focus.
+  const asBall = ball !== undefined
+  const hidden = asBall
+    ? { opacity: 0, filter: 'blur(1.5vh)', scale: 0.92 }
+    : { opacity: 0, filter: 'blur(2.5vh) sepia(1) brightness(1.8)', scale: 0.92 }
+  const shown = asBall ? { opacity: 1, filter: 'blur(0vh)', scale: 1 } : { opacity: 1, filter: 'blur(0vh) sepia(0) brightness(1)', scale: 1 }
+  const number = n !== null && (
+    <motion.span
+      key={n}
+      className={
+        asBall
+          ? `relative font-display leading-none text-ink ${letter ? 'text-[34cqw]' : 'text-[46cqw]'}`
+          : `relative font-display leading-none text-paper drop-shadow-[0_0.8vh_1.5vh_rgb(0_0_0/0.5)] ${letter ? 'text-[52cqw]' : 'text-[74cqw]'}`
+      }
+      initial={hidden}
+      animate={visible ? shown : hidden}
+      transition={{ duration: stage === 'done' ? 0.2 : 0.55, delay: visible ? wait : 0, ease: [0.2, 0.7, 0.2, 1] }}
+    >
+      <Num n={n} letter={letter} letterClass={ball != null ? 'text-ink-soft' : 'text-gold'} />
+    </motion.span>
+  )
+
   return (
     <motion.figure
       ref={scope}
       data-polaroid
       data-rest={REST_ROTATE}
       style={{ rotate: REST_ROTATE }}
-      className="paper relative w-[min(70vh,46vw)] px-[2.6vh] pt-[2.6vh] pb-[1.2vh] will-change-transform portrait:w-[min(78vw,36dvh)] portrait:px-[3vw] portrait:pt-[3vw]"
+      className={
+        asBall
+          ? 'relative w-[min(70vh,46vw)] px-[2.6vh] pt-[2.6vh] pb-[1.2vh] will-change-transform portrait:w-[min(78vw,36dvh)] portrait:px-[3vw] portrait:pt-[3vw]'
+          : 'paper relative w-[min(70vh,46vw)] px-[2.6vh] pt-[2.6vh] pb-[1.2vh] will-change-transform portrait:w-[min(78vw,36dvh)] portrait:px-[3vw] portrait:pt-[3vw]'
+      }
     >
-      <span aria-hidden className="tape absolute -top-[2vh] left-1/2 h-[4.5vh] w-[18vh] -translate-x-1/2 -rotate-3" />
-      <div data-polaroid-photo className="@container relative grid aspect-square place-items-center overflow-hidden bg-[#2b1a12]">
-        {/* Inner photo glow */}
-        <div
-          aria-hidden
-          className="absolute inset-0 bg-[radial-gradient(circle_at_50%_60%,rgb(224_122_50/0.45),transparent_70%)]"
-        />
-        {n !== null && (
-          <motion.span
-            key={n}
-            className="relative font-display text-[74cqw] leading-none text-paper drop-shadow-[0_0.8vh_1.5vh_rgb(0_0_0/0.5)]"
-            initial={{ opacity: 0, filter: 'blur(2.5vh) sepia(1) brightness(1.8)', scale: 0.92 }}
-            animate={
-              visible
-                ? { opacity: 1, filter: 'blur(0vh) sepia(0) brightness(1)', scale: 1 }
-                : { opacity: 0, filter: 'blur(2.5vh) sepia(1) brightness(1.8)', scale: 0.92 }
-            }
-            transition={{ duration: stage === 'done' ? 0.2 : 0.55, delay: visible ? wait : 0, ease: [0.2, 0.7, 0.2, 1] }}
+      {asBall ? (
+        n !== null && ball ? (
+          <div data-polaroid-photo className="rounded-full shadow-[0_2vh_4vh_rgb(0_0_0/0.5)]">
+            <BallFace colour={ball} className="w-full">
+              {number}
+            </BallFace>
+          </div>
+        ) : (
+          <div
+            data-polaroid-photo
+            className="grid aspect-square place-items-center rounded-full border-[0.5vh] border-dashed border-paper/25"
           >
-            <Num n={n} />
-          </motion.span>
-        )}
-        {n === null && (
-          <span className="relative px-[4vh] text-center font-hand text-[3.4vh] leading-relaxed text-paper/70">
-            à espera do primeiro número…
-          </span>
-        )}
-        {/* Undeveloped film sheen */}
-        <motion.div
-          aria-hidden
-          className="absolute inset-0 bg-[linear-gradient(160deg,#5d4a3e,#2e231d)]"
-          animate={{ opacity: n !== null && !developed ? 1 : 0 }}
-          transition={{ duration: developed ? 0.6 : 0, delay: developed ? wait : 0 }}
-        />
-      </div>
-      <figcaption className="mt-[0.8vh] h-[5.5vh] text-center font-hand text-[2.8vh] leading-[5.5vh] text-ink portrait:h-[9vw] portrait:text-[4vw] portrait:leading-[9vw]">
+            <span className="px-[6vh] text-center font-hand text-[3.4vh] leading-relaxed text-paper/70">{t.polaroid.waiting}</span>
+          </div>
+        )
+      ) : (
+        <>
+          <span aria-hidden className="tape absolute -top-[2vh] left-1/2 h-[4.5vh] w-[18vh] -translate-x-1/2 -rotate-3" />
+          <div data-polaroid-photo className="@container relative grid aspect-square place-items-center overflow-hidden bg-[#2b1a12]">
+            {/* Inner photo glow */}
+            <div
+              aria-hidden
+              className="absolute inset-0 bg-[radial-gradient(circle_at_50%_60%,rgb(224_122_50/0.45),transparent_70%)]"
+            />
+            {number}
+            {n === null && (
+              <span className="relative px-[4vh] text-center font-hand text-[3.4vh] leading-relaxed text-paper/70">
+                {t.polaroid.waiting}
+              </span>
+            )}
+            {/* Undeveloped film sheen */}
+            <motion.div
+              aria-hidden
+              className="absolute inset-0 bg-[linear-gradient(160deg,#5d4a3e,#2e231d)]"
+              animate={{ opacity: n !== null && !developed ? 1 : 0 }}
+              transition={{ duration: developed ? 0.6 : 0, delay: developed ? wait : 0 }}
+            />
+          </div>
+        </>
+      )}
+      <figcaption
+        className={`mt-[0.8vh] h-[5.5vh] text-center font-hand text-[2.8vh] leading-[5.5vh] portrait:h-[9vw] portrait:text-[4vw] portrait:leading-[9vw] ${asBall ? 'text-paper/85' : 'text-ink'}`}
+      >
         {/* written on the border once the photo has developed, not before */}
         {n !== null && (
           <motion.span
@@ -179,7 +220,7 @@ export function Polaroid({ n, stage, order, exhausted, reduced = false, heroPoin
             animate={{ opacity: visible ? 1 : 0 }}
             transition={{ duration: visible ? 0.4 : 0, delay: visible && stage !== 'done' ? wait + 0.25 : 0 }}
           >
-            {exhausted ? 'saíram todos os 90!' : `o ${order}.º a sair`}
+            {exhausted ? t.polaroid.allOut(format.max) : t.polaroid.order(order)}
           </motion.span>
         )}
       </figcaption>

@@ -12,6 +12,11 @@ function watchErrors(page: Page): string[] {
   return errors;
 }
 
+// These tests play the game itself: no first-visit hint (see setup.spec.ts).
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('bingo-da-comunidade:welcomed', '1'));
+});
+
 /** Starts a game and draws one number. Returns the number that came out. */
 async function drawOne(page: Page): Promise<number> {
   await page.getByRole('button', { name: 'Começar jogo' }).click();
@@ -34,6 +39,69 @@ test('the start card shows the game, the credit and the version', async ({ page 
   expect(errors).toEqual([]);
 });
 
+test('a setup saved in the browser replaces the defaults', async ({ page }) => {
+  await page.addInitScript(() => {
+    const setup = { app: 'bingo-da-comunidade', version: 1, settings: { title: 'Bingo de Natal', showCredit: false, prizes: [] } };
+    localStorage.setItem('bingo-da-comunidade:setup', JSON.stringify(setup));
+  });
+  await page.goto('/?lite');
+  await expect(page.getByRole('heading', { level: 2, name: 'Bingo de Natal' })).toBeVisible();
+  await expect(page.getByText(/^Criado por Luís Costa/)).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Ver prémios' })).toBeHidden();
+});
+
+/** Saves a setup in the browser before the page loads, as the setup screen will. */
+async function useSetup(page: Page, settings: object) {
+  await page.addInitScript((s) => {
+    localStorage.setItem('bingo-da-comunidade:setup', JSON.stringify({ app: 'bingo-da-comunidade', version: 1, settings: s }));
+  }, settings);
+}
+
+test('75-ball calls each number with its column letter @core', async ({ page }) => {
+  const errors = watchErrors(page);
+  await useSetup(page, { format: '75' });
+  await page.goto('/?lite');
+  await page.getByRole('button', { name: 'Começar jogo' }).click();
+  await page.keyboard.press('Space');
+  const live = page.locator('[aria-live="polite"]');
+  await expect(live).toHaveText(/^Saiu o [BINGO] \d+$/, { timeout: 15_000 });
+  const [, letter, num] = (await live.textContent())!.match(/^Saiu o ([BINGO]) (\d+)$/)!;
+  expect('BINGO'[Math.floor((Number(num) - 1) / 15)]).toBe(letter);
+  await expect(page.getByText('1 / 75')).toBeVisible();
+
+  await page.keyboard.press('v');
+  const board = page.getByRole('dialog', { name: 'Painel de números' });
+  await expect(board.getByRole('listitem').filter({ hasText: /^\d+$/ })).toHaveCount(75);
+  await expect(board.getByRole('listitem', { name: `${letter} ${num}, saiu` })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('a custom range plays to the last number', async ({ page }) => {
+  // Ten full reveals, one after the other.
+  test.setTimeout(120_000);
+  const errors = watchErrors(page);
+  await useSetup(page, { format: 'custom', customMax: 10 });
+  await page.goto('/?lite');
+  await page.getByRole('button', { name: 'Começar jogo' }).click();
+  const seen = new Set<number>();
+  const live = page.locator('[aria-live="polite"]');
+  for (let i = 1; i <= 10; i++) {
+    await page.keyboard.press('Space');
+    await expect(page.getByText(`${i} / 10`)).toBeVisible();
+    await expect(live).toHaveText(/^Saiu o número \d+$/, { timeout: 15_000 });
+    seen.add(Number((await live.textContent())!.match(/\d+/)![0]));
+  }
+  expect([...seen].sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  await expect(page.getByText('saíram todos os 10!')).toBeVisible();
+
+  await page.keyboard.press('b');
+  const check = page.getByRole('dialog', { name: 'Verificar Bingo' });
+  await check.getByLabel('Número do cartão').fill('11');
+  await check.getByLabel('Número do cartão').press('Enter');
+  await expect(check.getByText('Escreve um número de 1 a 10.')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test('a browser that refuses the offline cache is told so, not left "preparing"', async ({ page }) => {
   // Service workers are blocked for every test but the offline one (see playwright.config.ts).
   await page.goto('/?lite');
@@ -50,7 +118,7 @@ test('a number is drawn and a card can be checked against it @core', async ({ pa
   await expect(check).toBeVisible();
   await check.getByLabel('Número do cartão').fill(String(n));
   await check.getByLabel('Número do cartão').press('Enter');
-  await expect(check.getByText('Todos os 1 números já saíram.')).toBeVisible();
+  await expect(check.getByText('O número já saiu.')).toBeVisible();
 
   // A number that has not come out yet is caught.
   const other = n === 90 ? 89 : n + 1;
@@ -63,13 +131,17 @@ test('a number is drawn and a card can be checked against it @core', async ({ pa
   expect(errors).toEqual([]);
 });
 
-test('the 3D roaster loads and draws without errors', async ({ page }) => {
-  const errors = watchErrors(page);
-  await page.goto('/?force3d');
-  await drawOne(page);
-  await expect(page.locator('canvas').first()).toBeVisible();
-  expect(errors).toEqual([]);
-});
+for (const theme of ['globo', 'castanhas']) {
+  test(`the ${theme} 3D scene loads and draws without errors`, async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.addInitScript((id) => localStorage.setItem('bingo-da-comunidade:setup', JSON.stringify({ app: 'bingo-da-comunidade', version: 1, settings: { theme: id } })), theme);
+    await page.goto('/?force3d');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    await drawOne(page);
+    await expect(page.locator('canvas').first()).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+}
 
 test.describe('offline', () => {
   test.use({ serviceWorkers: 'allow' });
@@ -83,5 +155,39 @@ test.describe('offline', () => {
     await context.setOffline(true);
     await page.reload();
     await drawOne(page);
+
+    // Every theme's 3D scene is in the cache too, not only the default 2D.
+    for (const theme of ['globo', 'castanhas']) {
+      await page.evaluate((id) => {
+        localStorage.removeItem('bingo-da-comunidade:v1');
+        localStorage.setItem('bingo-da-comunidade:setup', JSON.stringify({ app: 'bingo-da-comunidade', version: 1, settings: { theme: id } }));
+      }, theme);
+      await page.goto('/?force3d');
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      await drawOne(page);
+      await expect(page.locator('canvas').first()).toBeVisible();
+    }
+  });
+});
+
+test.describe('in an English browser', () => {
+  test.use({ locale: 'en-GB' });
+
+  test('the game speaks English', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto('/?lite');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.getByText(/^Made by Luís Costa/)).toBeVisible();
+    await page.getByRole('button', { name: 'Start game' }).click();
+    await page.keyboard.press('Space');
+    await expect(page.locator('[aria-live="polite"]')).toHaveText(/^Drawn: number \d+$/, { timeout: 15_000 });
+    expect(errors).toEqual([]);
+  });
+
+  test('a language chosen in the setup wins over the browser’s', async ({ page }) => {
+    await useSetup(page, { language: 'pt-BR' });
+    await page.goto('/?lite');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR');
+    await expect(page.getByRole('button', { name: 'Começar o jogo' })).toBeVisible();
   });
 });

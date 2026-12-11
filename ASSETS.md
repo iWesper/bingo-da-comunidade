@@ -19,8 +19,11 @@ Fonts come from npm (`@fontsource/*`) under the SIL Open Font License and aren't
 | `docs/screens/check.jpg` | README screenshot: the card check | Screenshot of the game, captured from the game itself | MIT, same as the code |
 | `docs/screens/board.jpg` | README screenshot: the board | Screenshot of the game, captured from the game itself | MIT, same as the code |
 | `docs/screens/intro.jpg` | README screenshot: the start card | Screenshot of the game, captured from the game itself | MIT, same as the code |
+| `docs/screens/setup.jpg` | README screenshot: Personalizar beside the stage | Screenshot of the game, captured from the game itself | MIT, same as the code |
 | `docs/screens/prizes.jpg` | README screenshot: the prize card | Screenshot of the game, captured from the game itself | MIT, same as the code |
 | `docs/screens/phone.jpg` | README screenshot: the phone layout | Screenshot of the game, captured from the game itself | MIT, same as the code |
+| `docs/screens/theme-globo.jpg` | README screenshot: the Globo theme | Screenshot of the game, captured from the game itself | MIT, same as the code |
+| `docs/screens/theme-castanhas.jpg` | README screenshot: the Castanhas theme | Screenshot of the game, captured from the game itself | MIT, same as the code |
 | `docs/sounds/rattle.wav` | Preview of the roaster rattle sound | Recorded from the game's own synthesiser (`src/sound/sfx.ts`) | MIT, same as the code |
 | `docs/sounds/pop.wav` | Preview of the chestnut pop sound | Recorded from the game's own synthesiser (`src/sound/sfx.ts`) | MIT, same as the code |
 | `docs/sounds/crack.wav` | Preview of the crack and bell sound | Recorded from the game's own synthesiser (`src/sound/sfx.ts`) | MIT, same as the code |

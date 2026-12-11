@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Phase } from '../game/game'
 import { SLOW, TIMELINE, type RevealStage } from '../game/useReveal'
+import type { ThemeSounds } from '../themes/types'
 import { sound, stopReveal, unlockAudio } from './engine'
 
 const KEY = 'bingo-da-comunidade:sound'
@@ -29,17 +30,18 @@ export function useSoundSetting() {
   return [on, set] as const
 }
 
-/** Plays the reveal and bingo sounds in step with the visuals. */
-export function useGameSounds(on: boolean, stage: RevealStage, phase: Phase) {
+/** Plays the reveal (in the theme's voice) and bingo sounds in step with the visuals. */
+export function useGameSounds(on: boolean, stage: RevealStage, phase: Phase, cues: ThemeSounds) {
   const prevStage = useRef(stage)
   useEffect(() => {
     const prev = prevStage.current
     prevStage.current = stage
     if (!on || prev === stage) return
-    if (stage === 'shake') sound.rattle((TIMELINE.pop * SLOW) / 1000)
-    else if (stage === 'pop') sound.pop()
-    else if (stage === 'develop') sound.crack()
+    if (stage === 'shake') sound.rattle(cues, (TIMELINE.pop * SLOW) / 1000)
+    else if (stage === 'pop') sound.pop(cues)
+    else if (stage === 'develop') sound.land(cues)
     else if (stage === 'done' && prev !== 'develop') stopReveal() // skipped mid-reveal
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a theme switch mid-reveal keeps the voice it started with
   }, [on, stage])
 
   const prevPhase = useRef(phase)

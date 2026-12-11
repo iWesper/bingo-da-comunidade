@@ -1,0 +1,175 @@
+/*
+ * Globo in 2D. Only transforms and opacity change, so it stays cheap on the slow laptops
+ * this exists for. Stage names come from the reveal timeline: shake (1.2s) → pop (0.6s) →
+ * develop → done.
+ */
+
+/* The cage's turn, as an angle every ring reads. Two whole turns, so each draw ends where it started. */
+@property --turn {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.gb {
+  animation: gb-in 0.5s ease-out;
+}
+@keyframes gb-in {
+  from { opacity: 0; }
+}
+
+.gb-ring,
+.gb-heap-ball,
+.gb-hero,
+.gb-hero-ss,
+.gb-hero-spin,
+.gb-burst {
+  transform-box: fill-box;
+}
+
+/* ---- the cage turning: each ring through the axle flattens and opens as it goes round ---- */
+.gb[data-stage='shake'] .gb-cage,
+.gb[data-stage='shake'] .gb-crank {
+  animation: gb-wind 1.05s cubic-bezier(0.55, 0, 0.35, 1) forwards;
+}
+@keyframes gb-wind {
+  from { --turn: 0; }
+  to { --turn: 2; }
+}
+.gb-ring {
+  transform-origin: 50% 50%;
+  /* a ring seen from the side as the cage rolls towards the audience */
+  transform: scaleY(cos(calc(var(--turn) * 360deg + var(--o))));
+  vector-effect: non-scaling-stroke;
+}
+.gb-crank {
+  transform: rotate(calc(var(--turn) * 360deg));
+}
+
+/* ---- the balls inside, carried up the front and tumbling back, each a beat apart ---- */
+.gb[data-stage='shake'] .gb-heap-ball {
+  animation: gb-churn 1.05s ease-in-out var(--lag) both;
+}
+@keyframes gb-churn {
+  0%, 8% { transform: none; }
+  25% { transform: translate(calc(var(--sx) * 1px), calc(var(--h) * -58px)); }
+  42% { transform: translate(calc(var(--sx) * -0.6px), calc(var(--h) * -20px)); }
+  60% { transform: translate(calc(var(--sx) * -1px), calc(var(--h) * -62px)); }
+  80% { transform: translate(calc(var(--sx) * 0.4px), calc(var(--h) * -14px)); }
+  92%, 100% { transform: none; }
+}
+/* the gate opening jolts the heap */
+.gb[data-stage='pop'] .gb-heap-ball {
+  animation: gb-jolt 0.35s ease-out var(--lag) both;
+}
+@keyframes gb-jolt {
+  0% { transform: none; }
+  35% { transform: translateY(calc(var(--h) * -7px)); }
+  100% { transform: none; }
+}
+
+/* ---- the drawn ball ---- */
+.gb-hero {
+  opacity: 0;
+}
+.gb[data-stage='pop'] .gb-hero {
+  opacity: 1;
+  animation: gb-fly 0.6s linear forwards;
+}
+@keyframes gb-fly {
+  /* out of the bottom of the cage, up and over, down into the dish */
+  0% { transform: translate(-151px, -26px) scale(0.7); }
+  25% { transform: translate(-118px, calc(-98px * var(--apex, 1))) scale(0.85); }
+  50% { transform: translate(-75px, calc(-128px * var(--apex, 1))) scale(0.95); }
+  75% { transform: translate(-32px, -82px) scale(1); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+.gb[data-stage='develop'] .gb-hero,
+.gb[data-stage='done'] .gb-hero.has-number {
+  opacity: 1;
+}
+
+/* A new draw: the previous ball hops out of its dish and shrinks away instead of vanishing. */
+.gb[data-stage='shake'][data-had='1'] .gb-hero {
+  animation: gb-out-fade 0.42s linear forwards;
+}
+.gb[data-stage='shake'][data-had='1'] .gb-hero-ss {
+  animation: gb-out 0.42s ease-in forwards;
+}
+@keyframes gb-out-fade {
+  0%, 99% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes gb-out {
+  0% { transform: none; }
+  30% { transform: scale(1.1, 0.86); }
+  65% { transform: translateY(-12px) scale(0.75, 0.9); }
+  100% { transform: translateY(-6px) scale(0); }
+}
+
+.gb-hero-spin {
+  transform-origin: 50% 50%;
+}
+.gb[data-stage='pop'] .gb-hero-spin {
+  animation: gb-spin 0.6s linear forwards;
+}
+@keyframes gb-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(calc(720deg * var(--spin, 1))); }
+}
+/* once in the dish it rolls back round to show its face */
+.gb[data-stage='develop'] .gb-hero-spin {
+  animation: gb-settle 0.4s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+@keyframes gb-settle {
+  0% { transform: rotate(-70deg); }
+  100% { transform: none; }
+}
+
+/* squash & stretch, on an unrotated wrapper so it follows the motion, not the spin */
+.gb-hero-ss {
+  transform-origin: 50% 100%;
+}
+.gb[data-stage='pop'] .gb-hero-ss {
+  animation: gb-stretch 0.6s ease-out forwards;
+}
+@keyframes gb-stretch {
+  0% { transform: scale(0.85, 1.22); }
+  40% { transform: none; }
+  85%, 100% { transform: scale(0.92, 1.12); }
+}
+.gb[data-stage='develop'] .gb-hero-ss {
+  animation: gb-land 0.4s ease-out forwards;
+}
+@keyframes gb-land {
+  0% { transform: scale(1.3, 0.7); }
+  30% { transform: translateY(-9px) scale(0.94, 1.08); }
+  55% { transform: scale(1.08, 0.92); }
+  75% { transform: translateY(-2px); }
+  100% { transform: none; }
+}
+
+/* a burst of sparkle as it lands */
+.gb-burst {
+  opacity: 0;
+}
+.gb[data-stage='develop'] .gb-burst {
+  animation: gb-burst 0.6s ease-out forwards;
+}
+@keyframes gb-burst {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--bx), var(--by)) scale(0.3); opacity: 0; }
+}
+
+/* ?stopmotion: the same choreography, on 12fps steps like the original hand-made look */
+.gb[data-motion='stop'] :is(.gb-cage, .gb-crank, .gb-heap-ball, .gb-hero, .gb-hero-ss, .gb-hero-spin, .gb-burst) {
+  animation-timing-function: steps(6, end) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gb *,
+  .gb {
+    animation: none !important;
+    transition: none !important;
+  }
+}

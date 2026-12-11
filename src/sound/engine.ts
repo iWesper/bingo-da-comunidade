@@ -1,4 +1,5 @@
-import { crack, fanfare, pop, rattle } from './sfx'
+import type { ThemeSounds } from '../themes/types'
+import { fanfare } from './sfx'
 
 let ctx: AudioContext | null = null
 let master: GainNode | null = null
@@ -49,17 +50,17 @@ export function stopReveal() {
 }
 
 export const sound = {
-  rattle(dur: number) {
+  rattle(cues: ThemeSounds, dur: number) {
     const { ctx, bus } = newRevealBus()
-    rattle(ctx, bus, ctx.currentTime + 0.01, dur)
+    cues.rattle(ctx, bus, ctx.currentTime + 0.01, dur)
   },
-  pop() {
+  pop(cues: ThemeSounds) {
     if (!revealBus) newRevealBus()
-    pop(ctx!, revealBus!, ctx!.currentTime + 0.005)
+    cues.pop(ctx!, revealBus!, ctx!.currentTime + 0.005)
   },
-  crack() {
+  land(cues: ThemeSounds) {
     if (!revealBus) newRevealBus()
-    crack(ctx!, revealBus!, ctx!.currentTime + 0.005)
+    cues.land(ctx!, revealBus!, ctx!.currentTime + 0.005)
   },
   fanfare() {
     const { ctx, master } = audio()

@@ -48,6 +48,11 @@ export function Modal({ open, onClose, label, children, onKeyDown }: Props) {
         e.preventDefault()
         onClose()
       }}
+      // Before any click or key press, the browser can close the dialog on Esc without a
+      // cancel event: the page still has to hear about it.
+      onClose={() => {
+        if (open) onClose()
+      }}
       onKeyDown={(e) => {
         // Keys pressed in a dialog stay in it: otherwise the page's own hotkeys see the same
         // press after this one closed the dialog, and the toggle key (V, P) reopens it.
