@@ -3,6 +3,7 @@ export const CREDIT = 'Luís Costa · RH+ Rumo ao Horizonte Positivo · Capela d
 
 import type { FormatKind } from './game/format'
 import type { Language } from './i18n/languages'
+import type { ThemeId } from './themes/types'
 
 export interface Prize {
   title: string
@@ -27,12 +28,20 @@ export interface Prize {
 export interface BingoConfig {
   /** Small line above the title, e.g. the parish or group. Empty to hide it. */
   place: string
-  /** The big title on screen. */
-  title: string
-  /** Handwritten line after the title. Empty to hide it. */
-  subtitle: string
+  /**
+   * The big title on screen. Leave out to use the theme's, in the game's language
+   * ("Bingo" for Globo, "Magusto" for Castanhas in Portuguese…).
+   */
+  title?: string
+  /** Handwritten line after the title. Empty to hide it; leave out to use the theme's. */
+  subtitle?: string
   /** Show the credit line ("Criado por Luís Costa · RH+ …") on the start screen. */
   showCredit: boolean
+  /**
+   * The look of the stage: 'globo' (the wire bingo cage, any time of year) or
+   * 'castanhas' (a chestnut roaster over the fire, for autumn). Leave out for 'globo'.
+   */
+  theme?: ThemeId
   /**
    * Which cards you play with: '90' (common in Portugal, Spain and the UK),
    * '75' (common in Brazil and the US, called by column: B, I, N, G, O) or
@@ -47,8 +56,11 @@ export interface BingoConfig {
    * are shown as you write them.
    */
   language?: Language
-  /** One prize per game, in order: the first is game 1. Leave empty to hide the prizes button. */
-  prizes: Prize[]
+  /**
+   * One prize per game, in order: the first is game 1. Empty to hide the prizes button;
+   * leave out to show the theme's example prizes.
+   */
+  prizes?: Prize[]
 }
 
 // The defaults for your event. A setup saved in the browser overrides them
@@ -57,18 +69,7 @@ export interface BingoConfig {
 // `export const CONFIG = MAGUSTO_2026`.
 export const CONFIG: BingoConfig = {
   place: '',
-  title: 'Magusto',
-  subtitle: 'e castanhas quentes…',
   showCredit: true,
+  theme: 'globo',
   format: '90',
-  prizes: [
-    {
-      title: 'Cabaz surpresa',
-      items: ['Doces caseiros', 'Uma vela', 'Chá de inverno', 'E mais uma surpresa'],
-    },
-    {
-      title: 'Prémio final',
-      detail: 'para quem fizer o último bingo',
-    },
-  ],
 }

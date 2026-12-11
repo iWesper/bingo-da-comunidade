@@ -1,13 +1,19 @@
 import { CONFIG, type BingoConfig, type Prize } from '../config'
 import { clampCustom, CUSTOM_DEFAULT, FORMATS, type FormatKind } from '../game/format'
-import { isLanguage } from '../i18n/languages'
+import { browserLanguages, detectLanguage, isLanguage, type Language } from '../i18n/languages'
+import { DEFAULT_THEME, isThemeId, themeText } from '../themes/catalog'
 
 /**
  * Everything the game reads to set itself up. The defaults come from
  * src/config.ts; a setup saved in the browser (or loaded from a setup file)
- * overrides them field by field.
+ * overrides them field by field. Whatever neither sets (title, subtitle,
+ * prizes) comes from the theme, in the game's language.
  */
-export type Settings = Required<Pick<BingoConfig, 'format' | 'customMax'>> & Omit<BingoConfig, 'format' | 'customMax'>
+export type Settings = Required<Pick<BingoConfig, 'format' | 'customMax' | 'theme' | 'title' | 'subtitle' | 'prizes'>> &
+  Omit<BingoConfig, 'format' | 'customMax' | 'theme' | 'title' | 'subtitle' | 'prizes'>
+
+/** A setup as stored: only what the organiser chose. Left-out fields follow the defaults. */
+export type SavedSettings = Partial<Settings>
 
 /** Bumped whenever the setup file changes shape. Older files keep opening. */
 export const SETUP_VERSION = 1
@@ -18,7 +24,7 @@ const APP = 'bingo-da-comunidade'
 export interface SetupFile {
   app: typeof APP
   version: number
-  settings: Partial<Settings>
+  settings: SavedSettings
 }
 
 export type SetupError =
@@ -27,7 +33,7 @@ export type SetupError =
   /** Saved by a newer version of the game: update the game to open it. */
   | 'newer-version'
 
-export type ParsedSetup = { ok: true; settings: Partial<Settings> } | { ok: false; error: SetupError }
+export type ParsedSetup = { ok: true; settings: SavedSettings } | { ok: false; error: SetupError }
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const isString = (v: unknown): v is string => typeof v === 'string'
@@ -78,13 +84,14 @@ function parsePrize(raw: unknown): Prize | null {
  * Keeps only the fields that are present and well-formed. A wrong field is
  * dropped (its default is used) rather than rejecting the whole setup.
  */
-function pickSettings(raw: Record<string, unknown>): Partial<Settings> {
-  const out: Partial<Settings> = {}
+function pickSettings(raw: Record<string, unknown>): SavedSettings {
+  const out: SavedSettings = {}
   for (const key of ['place', 'title', 'subtitle'] as const) if (isString(raw[key])) out[key] = raw[key]
   if (typeof raw.showCredit === 'boolean') out.showCredit = raw.showCredit
   if (FORMATS.includes(raw.format as FormatKind)) out.format = raw.format as FormatKind
   if (typeof raw.customMax === 'number') out.customMax = clampCustom(raw.customMax)
   if (isLanguage(raw.language)) out.language = raw.language
+  if (isThemeId(raw.theme)) out.theme = raw.theme
   if (Array.isArray(raw.prizes)) {
     const prizes = raw.prizes.map(parsePrize)
     if (prizes.every((p) => p !== null)) out.prizes = prizes
@@ -102,14 +109,29 @@ export function parseSetup(raw: unknown): ParsedSetup {
 }
 
 /** Wraps settings for saving or exporting. */
-export function toSetupFile(settings: Partial<Settings>): SetupFile {
+export function toSetupFile(settings: SavedSettings): SetupFile {
   return { app: APP, version: SETUP_VERSION, settings }
 }
 
-/** The defaults with a saved setup on top. A blank title falls back to the default. */
-export function resolveSettings(saved: Partial<Settings> | null, defaults: BingoConfig = CONFIG): Settings {
-  const merged: Settings = { format: '90', customMax: CUSTOM_DEFAULT, ...defaults, ...saved }
-  if (!merged.title.trim()) merged.title = defaults.title
-  merged.customMax = clampCustom(merged.customMax)
-  return merged
+/** The language the game ends up speaking: the one chosen, or else the browser's. */
+export const languageOf = (settings: Pick<BingoConfig, 'language'>, browser = detectLanguage(browserLanguages())): Language =>
+  settings.language ?? browser
+
+/**
+ * The defaults with a saved setup on top, and the theme's words for anything
+ * neither of them sets. A blank title falls back too.
+ */
+export function resolveSettings(saved: SavedSettings | null, defaults: BingoConfig = CONFIG, browser?: Language): Settings {
+  const merged = { ...defaults, ...saved }
+  const theme = merged.theme ?? DEFAULT_THEME
+  const words = themeText(theme, languageOf(merged, browser))
+  return {
+    ...merged,
+    theme,
+    format: merged.format ?? '90',
+    customMax: clampCustom(merged.customMax ?? CUSTOM_DEFAULT),
+    title: merged.title?.trim() || words.title,
+    subtitle: merged.subtitle ?? words.subtitle,
+    prizes: merged.prizes ?? words.prizes,
+  }
 }

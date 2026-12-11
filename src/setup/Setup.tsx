@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { formatMax } from '../game/format'
-import { browserLanguages, detectLanguage, LANGUAGES, messagesFor } from '../i18n/languages'
+import { browserLanguages, detectLanguage, LANGUAGES, messagesFor, type Language } from '../i18n/languages'
+import { themeText } from '../themes/catalog'
 import { useSettings } from '../settings/context'
 import { parseSetup, resolveSettings, setupFileName, toSetupFile } from '../settings/settings'
 import { ConfirmDialog, type ConfirmSpec } from '../ui/ConfirmDialog'
-import { checkDraft, fromDraft, toDraft, type Draft, type DraftErrors, type Section } from './draft'
+import { applyChange, checkDraft, fromDraft, toDraft, type Draft, type DraftErrors, type Section } from './draft'
 import { focusRing, SetupButton } from './fields'
-import { EventSection, FormatSection, PrizesSection } from './sections'
+import { EventSection, FormatSection, PrizesSection, ThemeSection } from './sections'
 
 export type SetupMode = 'guided' | 'edit'
 
@@ -29,11 +30,13 @@ export function Setup({ mode, onExit: leave }: { mode: SetupMode; onExit: (how: 
   const [errors, setErrors] = useState<DraftErrors>({})
   const [status, setStatus] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null)
   const [confirm, setConfirm] = useState<ConfirmSpec | null>(null)
-  const steps: Step[] = mode === 'guided' ? ['event', 'format', 'prizes', 'done'] : ['event', 'format', 'prizes']
+  const sections: Section[] = ['event', 'theme', 'format', 'prizes']
+  const steps: Step[] = mode === 'guided' ? [...sections, 'done'] : sections
   const [step, setStep] = useState<Step>('event')
 
   // The setup speaks the language being chosen, before it's saved.
-  const language = draft.language ?? detectLanguage(browserLanguages())
+  const browser = useMemo(() => detectLanguage(browserLanguages()), [])
+  const language = draft.language ?? browser
   const t = useMemo(() => messagesFor(language), [language])
   const s = t.setup
 
@@ -62,7 +65,7 @@ export function Setup({ mode, onExit: leave }: { mode: SetupMode; onExit: (how: 
   }, [step])
 
   const change = (patch: Partial<Draft>) => {
-    const next = { ...draft, ...patch }
+    const next = applyChange(draft, patch, browser)
     setDraft(next)
     setStatus(null)
     // A field marked wrong stops being marked as soon as it's fixed; nothing new gets marked yet.
@@ -83,7 +86,7 @@ export function Setup({ mode, onExit: leave }: { mode: SetupMode; onExit: (how: 
 
   const finish = () => {
     if (!check()) return
-    if (!save(fromDraft(draft))) {
+    if (!save(fromDraft(draft, browser))) {
       setStatus({ tone: 'error', text: s.storageFull })
       return
     }
@@ -92,12 +95,11 @@ export function Setup({ mode, onExit: leave }: { mode: SetupMode; onExit: (how: 
 
   const exportFile = () => {
     if (!check()) return
-    const settingsNow = fromDraft(draft)
-    const blob = new Blob([JSON.stringify(toSetupFile(settingsNow), null, 2)], { type: 'application/json' })
+    const blob = new Blob([JSON.stringify(toSetupFile(fromDraft(draft, browser)), null, 2)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = setupFileName(settingsNow.title)
+    a.download = setupFileName(draft.title)
     a.click()
     setTimeout(() => URL.revokeObjectURL(url), 10_000)
   }
@@ -141,12 +143,14 @@ export function Setup({ mode, onExit: leave }: { mode: SetupMode; onExit: (how: 
 
   const sectionTitle: Record<Step, string> = {
     event: s.event.title,
+    theme: s.theme.title,
     format: s.format.title,
     prizes: s.prizes.title,
     done: s.done.title,
   }
   const sectionBody: Record<Section, ReactNode> = {
     event: <EventSection t={t} draft={draft} errors={errors} change={change} language={language} />,
+    theme: <ThemeSection t={t} draft={draft} errors={errors} change={change} language={language} />,
     format: <FormatSection t={t} draft={draft} errors={errors} change={change} />,
     prizes: <PrizesSection t={t} draft={draft} errors={errors} change={change} />,
   }
@@ -264,7 +268,7 @@ export function Setup({ mode, onExit: leave }: { mode: SetupMode; onExit: (how: 
         ) : (
           <>
             {/* Edit mode: every section on one page. The heading ref lands on the first one. */}
-            {(['event', 'format', 'prizes'] as const).map((id, i) => (
+            {sections.map((id, i) => (
               <section key={id} aria-labelledby={`setup-${id}`} className="flex flex-col gap-4 border-t-2 border-ink/15 pt-5">
                 <h2 id={`setup-${id}`} ref={i === 0 ? heading : undefined} tabIndex={-1} className="font-display text-3xl text-ink outline-none">
                   {sectionTitle[id]}
@@ -302,10 +306,11 @@ export function Setup({ mode, onExit: leave }: { mode: SetupMode; onExit: (how: 
   )
 }
 
-function Summary({ draft, t, language }: { draft: Draft; t: ReturnType<typeof messagesFor>; language: string }) {
+function Summary({ draft, t, language }: { draft: Draft; t: ReturnType<typeof messagesFor>; language: Language }) {
   const s = t.setup
   const rows: [string, string][] = [
     [s.done.summaryTitle, draft.title.trim() || '—'],
+    [s.done.summaryTheme, themeText(draft.theme, language).name],
     [s.done.summaryFormat, s.done.formatName(draft.format, formatMax(draft.format, Number(draft.customMaxText)))],
     [s.done.summaryPrizes, s.done.prizeCount(draft.prizes.length)],
     [s.done.summaryLanguage, LANGUAGES.find((l) => l.code === language)?.name ?? language],

@@ -1,10 +1,10 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { SettingsContext } from './context'
-import { parseSetup, resolveSettings, toSetupFile, type Settings } from './settings'
+import { parseSetup, resolveSettings, toSetupFile, type SavedSettings } from './settings'
 
 const KEY = 'bingo-da-comunidade:setup'
 
-function load(): Partial<Settings> | null {
+function load(): SavedSettings | null {
   try {
     const raw = localStorage.getItem(KEY)
     if (!raw) return null
@@ -18,7 +18,7 @@ function load(): Partial<Settings> | null {
 /** Holds the settings for the whole app and keeps a saved setup in this browser. */
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const [saved, setSaved] = useState(load)
-  const save = useCallback((next: Partial<Settings> | null) => {
+  const save = useCallback((next: SavedSettings | null) => {
     try {
       if (next) localStorage.setItem(KEY, JSON.stringify(toSetupFile(next)))
       else localStorage.removeItem(KEY)

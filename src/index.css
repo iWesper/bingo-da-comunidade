@@ -47,12 +47,36 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Warm "table by the fire" backdrop: a cream-to-chocolate fade. */
+/*
+ * Each theme sets the room the game is played in: the backdrop's light and colours, and
+ * the night colour behind cards and dialogs. Set on <html data-theme> by the game, and on
+ * the theme previews in the setup. The paper, ink and gold stay the same in every theme.
+ */
+:root,
+[data-theme='castanhas'] {
+  /* a table by the fire: firelight low on the left, a warm lamp up on the right */
+  --glow-1: rgb(224 122 50 / 0.32);
+  --glow-2: rgb(209 167 76 / 0.16);
+  --wall-1: #4a2e1f;
+  --wall-2: #2a1910;
+  --color-night: #1b100a;
+  --color-night-2: #34201a;
+}
+[data-theme='globo'] {
+  /* a parish hall in the evening: a lamp over the table, green walls fading into the dark */
+  --glow-1: rgb(255 214 140 / 0.2);
+  --glow-2: rgb(120 190 160 / 0.14);
+  --wall-1: #24443a;
+  --wall-2: #142821;
+  --color-night: #0b1612;
+  --color-night-2: #1a2f28;
+}
+
 .backdrop {
   background:
-    radial-gradient(120vh 90vh at 18% 105%, rgb(224 122 50 / 0.32), transparent 60%),
-    radial-gradient(90vh 70vh at 95% -10%, rgb(209 167 76 / 0.16), transparent 60%),
-    linear-gradient(170deg, #4a2e1f 0%, #2a1910 45%, var(--color-night) 100%);
+    radial-gradient(120vh 90vh at 18% 105%, var(--glow-1), transparent 60%),
+    radial-gradient(90vh 70vh at 95% -10%, var(--glow-2), transparent 60%),
+    linear-gradient(170deg, var(--wall-1) 0%, var(--wall-2) 45%, var(--color-night) 100%);
 }
 
 .grain {

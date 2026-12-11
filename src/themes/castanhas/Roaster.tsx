@@ -2,9 +2,9 @@ import { useMemo, useRef, type RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { makeChestnutGeometry, makeHeapBedGeometry, makeHoleTransforms, makePotGeometry, paintHeapBed } from './geometry'
-import { hash, springHit, wobble } from './noise'
+import { hash, springHit, wobble } from '../../stage/noise'
 import { bump, tossCurve, tossPlan, type TossPlan } from './toss'
-import { secondsIn, STOP_MOTION, type Timeline } from './timeline'
+import { secondsIn, STOP_MOTION, type Timeline } from '../../stage/timeline'
 
 const PILE = (() => {
   const out: { pos: [number, number, number]; rot: [number, number, number]; s: number; g: number }[] = []

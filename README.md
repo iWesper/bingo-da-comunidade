@@ -35,14 +35,14 @@ Press Space and every number gets its own little show. Then check the cards toge
 
 Bingo da Comunidade was made for the Magusto of **RH+ · Rumo ao Horizonte Positivo**, the youth group of Capela de São José, in 2026. A bingo is the one game every generation in the hall can play together, so this one is shared for any parish, youth group, school or community that wants theirs to feel like an event.
 
-It comes with one theme, **Castanhas** 🌰, made for an autumn Magusto: a clay roaster, film-photo numbers and a vintage scrapbook look. More themes are on the way ([see Themes](#themes)).
+It comes with two themes ([see Themes](#themes)): **Globo** 🎱, the brass wire cage every parish hall knows, for any party at any time of year; and **Castanhas** 🌰, made for an autumn Magusto, with a clay roaster over the fire. Both keep the film-photo numbers and the vintage scrapbook look.
 
 <table>
 <tr>
 <td width="33%" valign="top">
 
-### 🌰 Every number is a moment
-The roaster shakes, a chestnut jumps and cracks, and the number develops on a Polaroid. A film strip keeps the last few.
+### 🎱 Every number is a moment
+The cage turns and a ball rolls into the dish, or the roaster shakes and a chestnut cracks open. The number develops on a Polaroid, and a film strip keeps the last few.
 
 </td>
 <td width="33%" valign="top">
@@ -62,7 +62,7 @@ Open it once with internet and it works fully offline afterwards, 3D and fonts i
 <td valign="top">
 
 ### 💻 Runs on the old laptop
-On a slow computer the 3D lowers its resolution, then switches to a flat 2D roaster by itself. Nobody notices mid-game.
+On a slow computer the 3D lowers its resolution, then switches to a flat 2D version of the theme by itself. Nobody notices mid-game.
 
 </td>
 <td valign="top">
@@ -174,9 +174,9 @@ Start with **Começar jogo** (and **Ecrã inteiro** for the projector). During a
 
 <br>
 
-<img src="docs/screens/phone.jpg" alt="The phone layout: the number 23 on a Polaroid at the top, the roaster in the middle, the film strip and three big buttons at the bottom" width="260" align="right">
+<img src="docs/screens/phone.jpg" alt="The phone layout: the number 23 on a Polaroid at the top, the scene in the middle, the film strip and three big buttons at the bottom" width="260" align="right">
 
-Holding a phone or tablet upright gives it its own layout: the number on top, the roaster, the film strip, and a bottom bar with **Bingo? · Tirar número · Pausa**. No keyboard needed.
+Holding a phone or tablet upright gives it its own layout: the number on top, the theme's scene, the film strip, and a bottom bar with **Bingo? · Tirar número · Pausa**. No keyboard needed.
 
 Touch screens in landscape keep the projector layout, with a **Tirar** button in the header. Undo lives on the *Pausa* screen on touch devices.
 
@@ -191,7 +191,7 @@ Touch screens in landscape keep the projector layout, with a **Tirar** button in
 
 Off by default. Turn it on with <kbd>M</kbd>, the *♪ Som* chip (top right) or the checkbox on the *Pausa* screen. The choice is remembered.
 
-Every sound is synthesised in code, with no audio files: a rattle while the roaster shakes, a pop when the chestnut jumps, a crack and a bell as the number appears (four flavours, never the same twice running), and an accordion fanfare for Bingo. Previews are in [`docs/sounds/`](docs/sounds).
+Every sound is synthesised in code, with no audio files, and each theme has its own: in Globo, the cage's clatter and crank, a ball knocking out and rolling into the brass dish; in Castanhas, a rattle while the roaster shakes, a pop when the chestnut jumps and a crack as it opens. Both end with a bell as the number appears, and Bingo gets an accordion fanfare. Previews are in [`docs/sounds/`](docs/sounds).
 
 </details>
 
@@ -200,14 +200,14 @@ Every sound is synthesised in code, with no audio files: a rattle while the roas
 
 <br>
 
-The roaster is a procedural three.js scene, loaded on demand. On a slow laptop it first lowers its render resolution, and only if that isn't enough does it switch to the flat 2D roaster. It also switches when WebGL is missing or the scene crashes. The switch is remembered: untick **Modo leve** on the *Pausa* screen to try 3D again. Reduced motion gets a still scene.
+Each theme's 3D scene is built in code with three.js and loaded on demand. On a slow laptop it first lowers its render resolution, and only if that isn't enough does it switch to the theme's flat 2D version. It also switches when WebGL is missing or the scene crashes. The switch is remembered: untick **Modo leve** on the *Pausa* screen to try 3D again. Reduced motion gets a still scene.
 
 Add these to the address when rehearsing:
 
 | Flag | What it does |
 | --- | --- |
 | `?fps` | Frame-rate meter, with the worst frame time and the current 3D resolution. Try it on the laptop you'll use. |
-| `?lite` | Force the 2D roaster |
+| `?lite` | Force the 2D version of the theme |
 | `?force3d` | Never switch to 2D |
 | `?stopmotion` | The hand-made look: the scene at 12 fps, the Polaroid and film in 24 fps steps |
 | `?slow=10` | Run the reveal 10× slower |
@@ -220,7 +220,8 @@ Everything in this table can be set from **Preparar** on the start card, with no
 
 | What | Where |
 | --- | --- |
-| Title, place, handwritten subtitle, prizes | [`src/config.ts`](src/config.ts) |
+| The theme: Globo or Castanhas | `theme` in [`src/config.ts`](src/config.ts) |
+| Title, place, handwritten subtitle, prizes. Leave them out and the theme's own words are used, in the game's language. | [`src/config.ts`](src/config.ts) |
 | Your cards: 90 balls, 75 balls (called B, I, N, G, O) or a custom range from 1 to 10–99 | `format` and `customMax` in [`src/config.ts`](src/config.ts) |
 | A prize for the line and another for the full card in the same game | `stage: 'line'` on the first prize, `stage: 'bingo'` on the next |
 | The language: Português (Portugal), Português (Brasil), Español or English. By default it follows the browser. | `language` in [`src/config.ts`](src/config.ts). See [translations](docs/translations.md). |
@@ -231,12 +232,26 @@ Everything in this table can be set from **Preparar** on the start card, with no
 
 ## Themes
 
-Right now the game and the Castanhas theme share the codebase:
+A theme is what the stage shows while a number comes out: the scene, its sounds, and the example title and prizes until you write your own. Pick one in **Preparar**, or set `theme` in [`src/config.ts`](src/config.ts). The game itself (cards, check, prizes, offline) is the same in every theme.
 
-- **The game**, whatever the theme: `src/game/` (draws, undo, saved state, the reveal timeline), the board, the card check, dialogs, offline and sound settings.
-- **The Castanhas theme**: `src/stage/` (the 3D roaster and chestnut), the Polaroid, film strip and celebration, the scrapbook styles, the fonts and the sounds.
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/screens/theme-globo.jpg" alt="The Globo theme: a brass wire bingo cage full of coloured balls on a wooden board, a green ball in a brass dish, and the number 68 on a Polaroid">
+<b>Globo</b> 🎱 · the default<br>
+The wire cage turns, a ball rolls out into the dish. Works for any party, any time of year.
+</td>
+<td width="50%" valign="top">
+<img src="docs/screens/theme-castanhas.jpg" alt="The Castanhas theme: a clay chestnut roaster over a fire, a cracked chestnut beside it, and a number on a Polaroid">
+<b>Castanhas</b> 🌰<br>
+A clay roaster over the fire, a chestnut that jumps and cracks open. Made for the Magusto and autumn evenings.
+</td>
+</tr>
+</table>
 
-Splitting them so a theme can be picked from config is the next big step. Got a theme in mind (Christmas, a summer *arraial*, a parish feast…)? Open a [theme proposal](https://github.com/iWesper/bingo-da-comunidade/issues/new?template=theme.yml), so we can shape that split around a real one.
+Every theme has a flat 2D version, so slow laptops and *Modo leve* still get the full theme. The 3D scene is a bonus on top, loaded only when the laptop can take it.
+
+Want to make one (Christmas, a summer *arraial*, a parish feast…)? [CONTRIBUTING.md](CONTRIBUTING.md#building-a-theme) explains how, and a [theme proposal](https://github.com/iWesper/bingo-da-comunidade/issues/new?template=theme.yml) is a good place to start talking about it.
 
 ## FAQ
 
@@ -281,10 +296,11 @@ It's under the credit on the start card. [CHANGELOG.md](CHANGELOG.md) says what 
 ## Roadmap
 
 - [x] **v1**: the Castanhas theme, card check, offline, 2D fallback, phone layout
-- [ ] Themes you can pick from config
+- [x] Themes you can pick in the setup: Globo and Castanhas
+- [ ] A Christmas theme
 - [x] A setup screen in the browser: title, cards, language and prizes with photos, saved to a file to share
 - [ ] Illustrated prize cards, drawn in the theme's style
-- [ ] A redrawn 2D roaster for slower laptops
+- [ ] A redrawn 2D roaster for the Castanhas theme
 
 Ideas are welcome in [issues](https://github.com/iWesper/bingo-da-comunidade/issues/new/choose).
 

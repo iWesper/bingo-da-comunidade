@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { mulberry32, simplex } from './noise'
+import { mulberry32, simplex } from '../../stage/noise'
 
 const v = (x: number, y: number) => new THREE.Vector2(x, y)
 

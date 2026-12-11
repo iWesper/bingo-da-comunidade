@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import { resolveSettings, type Settings } from './settings'
+import { resolveSettings, type SavedSettings, type Settings } from './settings'
 
 export interface SettingsValue {
   settings: Settings
@@ -9,7 +9,7 @@ export interface SettingsValue {
    * Saves a setup in this browser; null forgets it and goes back to the defaults.
    * Returns false when the browser has no room for it (too many or too big photos).
    */
-  save: (saved: Partial<Settings> | null) => boolean
+  save: (saved: SavedSettings | null) => boolean
 }
 
 export const SettingsContext = createContext<SettingsValue>({ settings: resolveSettings(null), saved: false, save: () => true })

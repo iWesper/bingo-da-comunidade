@@ -59,8 +59,6 @@ export const ptBR: Messages = {
     newGame: 'Nova rodada',
     reset: 'Recomeçar tudo',
     fullscreen: 'Tela cheia',
-    sound: 'Som (chacoalhar, estalar, fanfarra no Bingo)',
-    lite: 'Modo leve (assador em 2D, para computadores lentos)',
     liteAuto: 'Ligado automaticamente: o computador não estava aguentando o 3D.',
   },
 
@@ -74,7 +72,6 @@ export const ptBR: Messages = {
     },
     undo: {
       title: (label) => `Desfazer o ${label}?`,
-      body: 'Ele volta para o assador e pode sair de novo.',
       confirm: 'Desfazer',
     },
     reset: {
@@ -161,7 +158,7 @@ export const ptBR: Messages = {
 
   setup: {
     title: 'Preparar o bingo',
-    welcome: 'Três passos e fica pronto. Tudo fica salvo neste navegador.',
+    welcome: 'Quatro etapas e fica pronto. Tudo fica salvo neste navegador.',
     editIntro: 'Mude o que quiser e clique em Salvar.',
     playNow: 'Jogar agora',
     playNowHint: 'Pule esta parte e jogue com as opções básicas.',
@@ -185,6 +182,11 @@ export const ptBR: Messages = {
       subtitleHint: 'Aparece ao lado do título, escrita à mão.',
       advanced: 'Avançado',
       credit: 'Mostrar na tela inicial quem criou o jogo',
+    },
+    theme: {
+      title: 'O tema',
+      legend: 'O que aparece na tela',
+      intro: 'Muda o cenário, os sons, e o título e os prêmios de exemplo enquanto você não escrever os seus. Dá para trocar depois, em Preparar.',
     },
     format: {
       title: 'As cartelas',
@@ -230,6 +232,7 @@ export const ptBR: Messages = {
       intro: 'Você pode mudar tudo depois em “Preparar”, na tela inicial.',
       try: 'Testar',
       summaryTitle: 'Título',
+      summaryTheme: 'Tema',
       summaryFormat: 'Cartelas',
       summaryPrizes: 'Prêmios',
       summaryLanguage: 'Idioma',

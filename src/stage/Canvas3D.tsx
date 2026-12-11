@@ -1,46 +1,48 @@
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Bloom, BrightnessContrast, EffectComposer, Sepia, ToneMapping, Vignette } from '@react-three/postprocessing'
 import { ToneMappingMode, type BrightnessContrastEffect } from 'postprocessing'
 import * as THREE from 'three'
 import type { RevealStage } from '../game/useReveal'
-import { Fire } from './Fire'
-import { Hero, HERO_CENTER } from './Hero'
 import type { HeroPoint } from '../ui/heroPoint'
+import type { Stage3DProps } from '../themes/types'
 import { wobble } from './noise'
-import { Roaster } from './Roaster'
 import { FPS, STOP_MOTION, type Timeline } from './timeline'
 
-interface Props {
-  stage: RevealStage
-  hasNumber: boolean
-  still: boolean
-  /** something covers the stage (start card, pause, a dialog): stop redrawing until it's gone */
-  covered: boolean
-  seed: number
-  onTooSlow: () => void
-  heroPoint: RefObject<HeroPoint | null>
+/** What a theme's 3D scene hands to the shared canvas. */
+export interface SceneSpec {
+  /** World position the number tag starts from (the opened chestnut, the ball in its dish…). */
+  heroCenter: THREE.Vector3
+  /** The scene's lights. */
+  lights: ReactNode
+  /** The scene itself, driven by the shared reveal timeline. */
+  children: (tl: RefObject<Timeline>) => ReactNode
+  /** Glow strength (bright things bloom) and the warm old-photo tint. */
+  bloom?: number
+  sepia?: number
+  /** Called once with the renderer and scene, e.g. to give metal something to reflect. */
+  onCreated?: (gl: THREE.WebGLRenderer, scene: THREE.Scene) => void
 }
 
-/** Projects the opened chestnut to page pixels for the number tag. */
-function HeroAnchor({ heroPoint }: { heroPoint: RefObject<HeroPoint | null> }) {
+/** Projects the theme's hero point to page pixels for the number tag. */
+function HeroAnchor({ heroPoint, center }: { heroPoint: RefObject<HeroPoint | null>; center: THREE.Vector3 }) {
   const { camera, gl } = useThree()
   useEffect(() => {
     const v = new THREE.Vector3()
     heroPoint.current = () => {
-      v.copy(HERO_CENTER).project(camera)
+      v.copy(center).project(camera)
       const r = gl.domElement.getBoundingClientRect()
       return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height }
     }
     return () => {
       heroPoint.current = null
     }
-  }, [camera, gl, heroPoint])
+  }, [camera, gl, heroPoint, center])
   return null
 }
 
 /**
- * Compile every shader before the show instead of on first use: otherwise the chestnut's
+ * Compile every shader before the show instead of on first use: otherwise the hero's
  * and the sparks' materials compile at the exact moment it pops out (a visible hitch).
  */
 function Precompile() {
@@ -66,13 +68,15 @@ function Ticker({ still, stage }: { still: boolean; stage: RevealStage }) {
 }
 
 /**
- * The canvas is taller than the stage (HEADROOM above it, transparent) so the jumping chestnut
- * never gets cut off. The camera frames the pot for the stage box only and a view offset
- * extends the frustum up into the headroom, so the pot sits exactly where the layout puts it.
+ * The canvas is taller than the stage (HEADROOM above it, transparent) so whatever jumps out
+ * never gets cut off. The camera frames the scene for the stage box only and a view offset
+ * extends the frustum up into the headroom, so the scene sits exactly where the layout puts it.
+ * Every theme is built for this same frame: its main object around the origin, about two
+ * units wide, and the hero landing near x = 2.
  */
 export const HEADROOM = 0.45
 
-/** Frames the pot whatever the stage's aspect ratio (16:9 vs 4:3 projectors). */
+/** Frames the scene whatever the stage's aspect ratio (16:9 vs 4:3 projectors). */
 function Rig() {
   const { camera, size } = useThree()
   useLayoutEffect(() => {
@@ -150,7 +154,11 @@ function PerfGuard({ onTooSlow }: { onTooSlow: () => void }) {
   return null
 }
 
-export default function Stage3D({ stage, hasNumber, still, covered, seed, onTooSlow, heroPoint }: Props) {
+/**
+ * The 3D canvas every theme shares: camera, frame-rate guard, old-film look and the reveal
+ * timeline. A theme brings its scene, lights and hero point (see src/themes/).
+ */
+export function Canvas3D({ stage, hasNumber, still, covered, seed, onTooSlow, heroPoint, heroCenter, lights, children, bloom = 1.1, sepia = 0.12, onCreated }: Stage3DProps & SceneSpec) {
   // Covered: draw the current frame and stop. The overlays blur what's behind them, and
   // re-blurring a scene that changes every frame is what made weak laptops struggle.
   const idle = still || covered
@@ -176,8 +184,9 @@ export default function Stage3D({ stage, hasNumber, still, covered, seed, onTooS
       dpr={DPR_STEPS[0]}
       gl={{ antialias: false, alpha: true, stencil: false, powerPreference: 'high-performance' }}
       camera={{ fov: 30, near: 0.1, far: 40 }}
-      onCreated={({ gl }) => {
+      onCreated={({ gl, scene }) => {
         gl.setClearColor('#000000', 0) // transparent: the scene sits on the page
+        onCreated?.(gl, scene)
         // two frames: one to compile the shaders (Precompile), one to draw
         requestAnimationFrame(() => requestAnimationFrame(() => setReady(true)))
       }}
@@ -187,21 +196,17 @@ export default function Stage3D({ stage, hasNumber, still, covered, seed, onTooS
       {/* only judge the frame rate while the scene is actually playing (remounting restarts its warm-up) */}
       {!covered && <PerfGuard onTooSlow={onTooSlow} />}
       <Precompile />
-      <HeroAnchor heroPoint={heroPoint} />
+      <HeroAnchor heroPoint={heroPoint} center={heroCenter} />
       <Rig />
-      <ambientLight intensity={0.6} color="#ffd9b0" />
-      <directionalLight position={[-3, 5, 3]} intensity={2.4} color="#ffe2b8" />
-      <directionalLight position={[3, 2, -4]} intensity={0.9} color="#ff9a50" />
-      <Fire tl={tl} />
-      <Roaster tl={tl} />
-      <Hero tl={tl} />
+      {lights}
+      {children(tl)}
       <Flicker still={still} effect={bc} />
       <EffectComposer multisampling={0}>
         {/* half-resolution, fewer mip levels: the glow is soft anyway, this is most of the post cost */}
-        <Bloom mipmapBlur levels={5} resolutionScale={0.5} intensity={1.1} luminanceThreshold={0.9} luminanceSmoothing={0.25} />
-        {/* Tone-map HDR fire *before* the film effects, or soft-light grain blows it out. */}
+        <Bloom mipmapBlur levels={5} resolutionScale={0.5} intensity={bloom} luminanceThreshold={0.9} luminanceSmoothing={0.25} />
+        {/* Tone-map HDR highlights *before* the film effects, or soft-light grain blows them out. */}
         <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
-        <Sepia intensity={0.12} />
+        <Sepia intensity={sepia} />
         <BrightnessContrast ref={bc} contrast={0.06} />
         {/* no Noise pass: it writes alpha and would show the canvas as a dark box; the page's grain covers the scene */}
         <Vignette offset={0.3} darkness={0.65} />

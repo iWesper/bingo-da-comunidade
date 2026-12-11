@@ -131,13 +131,17 @@ test('a number is drawn and a card can be checked against it @core', async ({ pa
   expect(errors).toEqual([]);
 });
 
-test('the 3D roaster loads and draws without errors', async ({ page }) => {
-  const errors = watchErrors(page);
-  await page.goto('/?force3d');
-  await drawOne(page);
-  await expect(page.locator('canvas').first()).toBeVisible();
-  expect(errors).toEqual([]);
-});
+for (const theme of ['globo', 'castanhas']) {
+  test(`the ${theme} 3D scene loads and draws without errors`, async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.addInitScript((id) => localStorage.setItem('bingo-da-comunidade:setup', JSON.stringify({ app: 'bingo-da-comunidade', version: 1, settings: { theme: id } })), theme);
+    await page.goto('/?force3d');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    await drawOne(page);
+    await expect(page.locator('canvas').first()).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+}
 
 test.describe('offline', () => {
   test.use({ serviceWorkers: 'allow' });

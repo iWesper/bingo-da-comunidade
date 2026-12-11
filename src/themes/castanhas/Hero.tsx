@@ -1,10 +1,10 @@
 import { useMemo, useRef, type RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { SLOW, TIMELINE } from '../game/useReveal'
+import { SLOW, TIMELINE } from '../../game/useReveal'
 import { makeChestnutGeometry } from './geometry'
-import { simplex, springHit } from './noise'
-import { secondsIn, STOP_MOTION, type Timeline } from './timeline'
+import { simplex, springHit } from '../../stage/noise'
+import { secondsIn, STOP_MOTION, type Timeline } from '../../stage/timeline'
 import { bump, tossPlan } from './toss'
 
 const START = new THREE.Vector3(0, 1.35, 0) // off the top of the heap

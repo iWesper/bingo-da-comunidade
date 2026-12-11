@@ -29,6 +29,11 @@ test('a first visit is guided through the setup, and the game plays as set up @c
   await setup.getByLabel(/^Frase pequena/).fill('');
   await setup.getByRole('button', { name: /Seguinte/ }).click();
 
+  await expect(setup.getByRole('heading', { name: 'O tema' })).toBeFocused();
+  await expect(setup.getByRole('radio', { name: /^Globo/ })).toBeChecked();
+  await setup.getByRole('radio', { name: /^Castanhas/ }).check();
+  await setup.getByRole('button', { name: /Seguinte/ }).click();
+
   await expect(setup.getByRole('heading', { name: 'Os cartões' })).toBeFocused();
   await setup.getByLabel(/^Outro/).check();
   await setup.getByLabel('Último número').fill('5');
@@ -50,11 +55,13 @@ test('a first visit is guided through the setup, and the game plays as set up @c
 
   await expect(setup.getByRole('heading', { name: 'Está pronto' })).toBeFocused();
   await expect(setup.getByText('75 bolas (B, I, N, G, O)')).toBeVisible();
+  await expect(setup.getByText('Castanhas', { exact: true })).toBeVisible();
   await expect(setup.getByText('2 prémios')).toBeVisible();
   await setup.getByRole('button', { name: 'Experimentar' }).click();
 
   await expect(setup).toBeHidden();
   await expect(page.getByRole('heading', { level: 2, name: 'Bingo de Natal' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'castanhas');
   await page.getByRole('button', { name: 'Ver prémios' }).click();
   await expect(page.getByText('Prémio da linha · Jogo 1')).toBeVisible();
   await page.keyboard.press('ArrowRight');
@@ -95,8 +102,7 @@ test('a setup saved to a file opens the same on another computer', async ({ page
   await page.goto('/?lite');
   let setup = setupDialog(page);
   await setup.getByLabel('Título', { exact: true }).fill('Arraial de São João');
-  await setup.getByRole('button', { name: /Seguinte/ }).click();
-  await setup.getByRole('button', { name: /Seguinte/ }).click();
+  for (let step = 0; step < 3; step++) await setup.getByRole('button', { name: /Seguinte/ }).click();
   await setup.locator('[data-photo-input]').first().setInputFiles({ name: 'cabaz.png', mimeType: 'image/png', buffer: PNG });
   await expect(setup.getByRole('img').first()).toBeVisible();
   await setup.getByRole('button', { name: /Seguinte/ }).click();
@@ -146,7 +152,7 @@ test('the setup can be changed later, cancelled, and reset to the defaults', asy
   await setup.getByLabel('Título', { exact: true }).fill('Festa da Paróquia');
   await page.keyboard.press('Escape');
   await expect(setup).toBeHidden();
-  await expect(page.getByRole('heading', { level: 2, name: 'Magusto' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Bingo', exact: true })).toBeVisible();
 
   await page.getByRole('button', { name: 'Preparar' }).click();
   setup = setupDialog(page);
@@ -158,8 +164,38 @@ test('the setup can be changed later, cancelled, and reset to the defaults', asy
   await page.getByRole('button', { name: 'Preparar' }).click();
   await setupDialog(page).getByRole('button', { name: 'Repor tudo' }).click();
   await page.getByRole('dialog', { name: 'Repor tudo?' }).getByRole('button', { name: /Repor tudo/ }).click();
-  await expect(page.getByRole('heading', { level: 2, name: 'Magusto' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Bingo', exact: true })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('heading', { level: 2, name: 'Magusto' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Bingo', exact: true })).toBeVisible();
   await expect(setupDialog(page)).toBeHidden();
+});
+
+test('changing the theme follows the theme’s words, with no reload', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.addInitScript(() => localStorage.setItem('bingo-da-comunidade:welcomed', '1'));
+  await page.goto('/?lite');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'globo');
+  await expect(page.getByRole('heading', { level: 2, name: 'Bingo', exact: true })).toBeVisible();
+  await page.evaluate(() => ((window as unknown as { stayed: boolean }).stayed = true));
+
+  await page.getByRole('button', { name: 'Preparar' }).click();
+  const setup = setupDialog(page);
+  await setup.getByRole('radio', { name: /^Castanhas/ }).check();
+  // The title still shows the theme's own words, so it follows the new theme.
+  await expect(setup.getByLabel('Título', { exact: true })).toHaveValue('Magusto');
+  await setup.getByRole('button', { name: 'Guardar', exact: true }).click();
+
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'castanhas');
+  await expect(page.getByRole('heading', { level: 2, name: 'Magusto' })).toBeVisible();
+  expect(await page.evaluate(() => (window as unknown as { stayed?: boolean }).stayed)).toBe(true);
+
+  // A title of your own stays when the theme changes.
+  await page.getByRole('button', { name: 'Preparar' }).click();
+  await setup.getByLabel('Título', { exact: true }).fill('Festa da Paróquia');
+  await setup.getByRole('radio', { name: /^Globo/ }).check();
+  await expect(setup.getByLabel('Título', { exact: true })).toHaveValue('Festa da Paróquia');
+  await setup.getByRole('button', { name: 'Guardar', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'globo');
+  await expect(page.getByRole('heading', { level: 2, name: 'Festa da Paróquia' })).toBeVisible();
+  expect(errors).toEqual([]);
 });

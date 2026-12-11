@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, MotionConfig, useReducedMotion } from 'motion/react'
 import { pickNext } from './game/game'
 import { useFormat } from './game/useFormat'
@@ -19,6 +19,7 @@ import { Prizes } from './ui/Prizes'
 import { CREDIT } from './config'
 import { useText } from './i18n/context'
 import { useSettings } from './settings/context'
+import { useTheme } from './themes/useTheme'
 import { isWelcomed, markWelcomed } from './settings/welcome'
 import { Setup, type SetupMode } from './setup/Setup'
 import { OfflineStatus } from './ui/OfflineStatus'
@@ -49,6 +50,11 @@ export default function App() {
   const [state, dispatch] = useGame(format.max)
   const t = useText()
   const { settings, saved } = useSettings()
+  const { theme, words } = useTheme()
+  // The theme sets the backdrop's colours (see index.css), before the first paint.
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = theme.id
+  }, [theme.id])
   const HAS_PRIZES = settings.prizes.length > 0
   const reduced = useReducedMotion() ?? false
   const { stage, revealing, skip } = useReveal(state.drawn.length, reduced)
@@ -79,7 +85,7 @@ export default function App() {
     if (setup) hadSetup.current = true
     else if (hadSetup.current) requestAnimationFrame(() => playButton.current?.focus())
   }, [setup])
-  useGameSounds(soundOn, phase === 'playing' ? stage : 'done', phase)
+  useGameSounds(soundOn, phase === 'playing' ? stage : 'done', phase, theme.sounds)
   const current = drawn.at(-1) ?? null
   const history = drawn.slice(-HISTORY - 1, -1)
   const exhausted = drawn.length === format.max
@@ -124,7 +130,7 @@ export default function App() {
     skip()
     setConfirm({
       title: t.confirm.undo.title(format.label(current)),
-      body: t.confirm.undo.body,
+      body: words.undoBody,
       confirmLabel: t.confirm.undo.confirm,
       onConfirm: () => dispatch({ type: 'undo' }),
     })
@@ -258,11 +264,12 @@ export default function App() {
           )}
         </header>
 
-        {/* Left: roaster with the reel of previous numbers under it. Right: the Polaroid, full height. */}
+        {/* Left: the theme's scene with the reel of previous numbers under it. Right: the Polaroid, full height. */}
         <main className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_auto] gap-[5vh] pt-[3vh] portrait:flex portrait:flex-col portrait:gap-[3vw] portrait:pt-[3vw]">
           <div className="flex min-h-0 min-w-0 flex-col gap-[3.5vh] portrait:flex-1 portrait:gap-[3vw]">
             <div className="min-h-0 flex-1 pt-[1vh] portrait:min-h-[20dvh] portrait:pt-0">
               <Stage
+                theme={theme}
                 stage={phase === 'playing' ? stage : 'done'}
                 hasNumber={current !== null}
                 seed={drawn.length}
@@ -398,7 +405,7 @@ export default function App() {
                 checked={soundOn}
                 onChange={(e) => setSoundOn(e.target.checked)}
               />
-              {t.pause.sound}
+              {words.sound}
             </label>
             <label className="flex cursor-pointer items-center gap-[1.2vh] font-type text-[2vh] text-ink-soft">
               <input
@@ -407,7 +414,7 @@ export default function App() {
                 checked={lite}
                 onChange={(e) => setLite(e.target.checked)}
               />
-              {t.pause.lite}
+              {words.lite}
             </label>
             </div>
             {auto && (
