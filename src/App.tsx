@@ -97,6 +97,8 @@ export default function App() {
       confirmLabel: t.confirm.newGame.confirm,
       onConfirm: () => dispatch({ type: 'newGame' }),
     })
+  /** In a theme that shows balls, each number keeps the colour of the ball it came out on. */
+  const ballOf = theme.ball ? (n: number) => theme.ball!(drawn.indexOf(n) + 1) : undefined
   /** Space on desktop, the "Tirar número" button on touch screens. */
   const drawOrSkip = () => {
     if (revealing) return skip()
@@ -118,6 +120,7 @@ export default function App() {
       // photo position relative to the card, re-applied to the card's untransformed box
       setHandoff({
         n: current,
+        colour: ballOf?.(current),
         card: c,
         photo: { x: c.x + photo.offsetLeft, y: c.y + photo.offsetTop, w: p.w, h: p.h },
         rotate: Number(card.dataset.rest ?? 2), // start from this photo's own tilt
@@ -280,10 +283,18 @@ export default function App() {
                 heroPoint={heroPoint}
               />
             </div>
-            <FilmStrip numbers={history} incoming={handoff?.n} />
+            <FilmStrip numbers={history} incoming={handoff?.n} colourOf={ballOf} />
           </div>
           <div className="flex items-center portrait:order-first portrait:justify-center">
-            <Polaroid n={current} stage={stage} order={drawn.length} exhausted={exhausted} reduced={reduced} heroPoint={heroPoint} />
+            <Polaroid
+              n={current}
+              stage={stage}
+              order={drawn.length}
+              exhausted={exhausted}
+              reduced={reduced}
+              heroPoint={heroPoint}
+              ball={ballOf && (current !== null ? ballOf(current) : null)}
+            />
           </div>
         </main>
 

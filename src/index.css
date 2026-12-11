@@ -131,6 +131,35 @@ body {
   background-repeat: no-repeat;
 }
 
+/* A wooden rack with a row of holes for the last balls drawn. */
+.rack {
+  border-radius: 1.4vh;
+  background-image: var(--fibre), linear-gradient(180deg, #8d5c37, #6a4026 55%, #4d2d19);
+  box-shadow:
+    inset 0 0.3vh 0 rgb(255 220 170 / 0.25),
+    inset 0 -0.5vh 0.8vh rgb(0 0 0 / 0.35),
+    0 2vh 4vh rgb(0 0 0 / 0.5);
+}
+.rack-hole {
+  position: relative;
+}
+.rack-hole::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  height: 94%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, #3a2416 50%, #5a3820);
+  box-shadow:
+    inset 0 0.5vh 0.8vh rgb(0 0 0 / 0.45),
+    0 0.15vh 0 rgb(255 220 170 / 0.18);
+}
+.rack-hole > * {
+  position: relative;
+}
+
 /* Turn-it-upside-down guard, like on real bingo balls. */
 .flip-mark {
   text-decoration: underline;

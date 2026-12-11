@@ -35,14 +35,14 @@ Press Space and every number gets its own little show. Then check the cards toge
 
 Bingo da Comunidade was made for the Magusto of **RH+ · Rumo ao Horizonte Positivo**, the youth group of Capela de São José, in 2026. A bingo is the one game every generation in the hall can play together, so this one is shared for any parish, youth group, school or community that wants theirs to feel like an event.
 
-It comes with two themes ([see Themes](#themes)): **Globo** 🎱, the brass wire cage every parish hall knows, for any party at any time of year; and **Castanhas** 🌰, made for an autumn Magusto, with a clay roaster over the fire. Both keep the film-photo numbers and the vintage scrapbook look.
+It comes with two themes ([see Themes](#themes)): **Globo** 🎱, the brass wire cage every parish hall knows, for any party at any time of year; and **Castanhas** 🌰, made for an autumn Magusto, with a clay roaster over the fire. Globo shows each number on a bingo ball; Castanhas develops it on a Polaroid, in a vintage scrapbook look.
 
 <table>
 <tr>
 <td width="33%" valign="top">
 
 ### 🎱 Every number is a moment
-The cage turns and a ball rolls into the dish, or the roaster shakes and a chestnut cracks open. The number develops on a Polaroid, and a film strip keeps the last few.
+The cage turns and a ball rolls into the dish, then the number shows on a big ball and the last few wait in a rack. In Castanhas the roaster shakes, a chestnut cracks open and the number develops on a Polaroid.
 
 </td>
 <td width="33%" valign="top">
@@ -237,14 +237,14 @@ A theme is what the stage shows while a number comes out: the scene, its sounds,
 <table>
 <tr>
 <td width="50%" valign="top">
-<img src="docs/screens/theme-globo.jpg" alt="The Globo theme: a brass wire bingo cage full of coloured balls on a wooden board, a green ball in a brass dish, and the number 68 on a Polaroid">
+<img src="docs/screens/theme-globo.jpg" alt="The Globo theme: a brass wire bingo cage full of coloured balls on a wooden board, the ball that came out in a brass dish, the same ball large with its number, and a wooden rack for the last balls drawn">
 <b>Globo</b> 🎱 · the default<br>
-The wire cage turns, a ball rolls out into the dish. Works for any party, any time of year.
+The wire cage turns and a ball rolls out into the dish. The number shows on a big ball of the same colour, and the last five sit in a wooden rack. Works for any party, any time of year.
 </td>
 <td width="50%" valign="top">
 <img src="docs/screens/theme-castanhas.jpg" alt="The Castanhas theme: a clay chestnut roaster over a fire, a cracked chestnut beside it, and a number on a Polaroid">
 <b>Castanhas</b> 🌰<br>
-A clay roaster over the fire, a chestnut that jumps and cracks open. Made for the Magusto and autumn evenings.
+A clay roaster over the fire, a chestnut that jumps and cracks open, and the number on a Polaroid with a film strip of the last five. Made for the Magusto and autumn evenings.
 </td>
 </tr>
 </table>

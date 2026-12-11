@@ -45,7 +45,7 @@ pnpm dev          # http://localhost:5173
 | `src/game/` | The game itself: draws, undo, saved state, offline status, the reveal timeline. `game.ts` is a pure reducer, unit-tested. |
 | `src/themes/` | **Themes:** one folder each (`globo/`, `castanhas/`) with its 2D scene, optional 3D scene, sounds and words. `catalog.ts` lists them. |
 | `src/stage/` | What every theme's scene sits on: the 3D canvas (lights, film grade, falling back to 2D) and the reveal timeline. |
-| `src/ui/` | Board, card check, prizes, dialogs, buttons, and the scrapbook pieces every theme shares: `Polaroid`, `FilmStrip`, `ReelGhost`, `Celebration`. |
+| `src/ui/` | Board, card check, prizes, dialogs, buttons, and how the number is shown: on a Polaroid with a film strip (`Polaroid`, `FilmStrip`, `ReelGhost`), or as a bingo ball with a rack (`BallFace`) when the theme asks for it. |
 | `src/sound/` | Synthesised sounds (no audio files). |
 | `src/config.ts`, `src/presets/` | The default event setup: title, place, prizes. |
 | `src/settings/` | The settings the game reads: the defaults from `config.ts` with a setup saved in the browser on top, and the setup file format. |
@@ -91,7 +91,8 @@ Then:
 - Add its id to `ThemeId` and `THEME_IDS` in [`src/themes/catalog.ts`](src/themes/catalog.ts), and the theme
   to `THEMES` in [`src/themes/index.ts`](src/themes/index.ts).
 - Give it a backdrop palette under `[data-theme='your-id']` in [`src/index.css`](src/index.css).
-- The number, the Polaroid and the film strip stay the same in every theme: the scene is what changes.
+- The number shows on a Polaroid with a film strip of the last five, or, if the theme sets `ball`, on a bingo ball
+  with a rack of the last five. `ball` gives each draw's ball colour, so it matches the one your scene let out.
 - Same rules as anywhere else: reduced motion gets a still scene, nothing is fetched from the
   internet, and every asset is yours and listed in [ASSETS.md](ASSETS.md).
 - `pnpm dev`, then `?lite` and `?force3d` on the address show the 2D and the 3D.

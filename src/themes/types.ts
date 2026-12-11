@@ -65,4 +65,9 @@ export interface Theme {
   /** Optional, and loaded only when needed. Leave out for a 2D-only theme. */
   Stage3D?: LazyExoticComponent<ComponentType<Stage3DProps>>
   sounds: ThemeSounds
+  /**
+   * Show the numbers as bingo balls instead of Polaroids and a film strip: the colour of
+   * the ball for each draw (the same seed the scene gets, so it matches the one that came out).
+   */
+  ball?: (seed: number) => string
 }
