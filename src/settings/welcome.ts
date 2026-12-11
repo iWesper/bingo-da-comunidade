@@ -1,6 +1,6 @@
 const KEY = 'bingo-da-comunidade:welcomed'
 
-/** Whether this browser has already seen the guided setup (and set up or skipped it). */
+/** Whether Personalizar has been opened in this browser. Until then, the start card says it's there. */
 export function isWelcomed(): boolean {
   try {
     return localStorage.getItem(KEY) === '1'
@@ -13,6 +13,6 @@ export function markWelcomed(): void {
   try {
     localStorage.setItem(KEY, '1')
   } catch {
-    // Storage blocked: the guided setup shows again on the next visit.
+    // Storage blocked: the hint shows again on the next visit.
   }
 }

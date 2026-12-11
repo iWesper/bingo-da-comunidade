@@ -97,6 +97,11 @@ describe('isSafeImage', () => {
     expect(isSafeImage('data:text/html;base64,PGgxPg==')).toBe(false)
   })
 
+  it('keeps a prize that has no name yet: the game asks for it before starting', () => {
+    const file = { app: 'bingo-da-comunidade', version: 1, settings: { prizes: [{ title: 'Cabaz' }, { title: '' }] } }
+    expect(parseSetup(file)).toEqual({ ok: true, settings: { prizes: [{ title: 'Cabaz' }, { title: '' }] } })
+  })
+
   it('drops an unsafe photo from a setup file but keeps the prize', () => {
     const file = { app: 'bingo-da-comunidade', version: 1, settings: { prizes: [{ title: 'Cabaz', image: 'https://example.com/x.jpg' }] } }
     expect(parseSetup(file)).toEqual({ ok: true, settings: { prizes: [{ title: 'Cabaz' }] } })

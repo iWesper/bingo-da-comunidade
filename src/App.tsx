@@ -5,9 +5,10 @@ import { useFormat } from './game/useFormat'
 import { useGame } from './game/useGame'
 import { FORCE_3D, useLite } from './game/useLite'
 import { useReveal } from './game/useReveal'
+import { sound, unlockAudio } from './sound/engine'
 import { useGameSounds, useSoundSetting } from './sound/useSound'
 import { BingoCheck } from './ui/BingoCheck'
-import { Board } from './ui/Board'
+import { Board, BoardGrid } from './ui/Board'
 import { Celebration } from './ui/Celebration'
 import { ConfirmDialog, type ConfirmSpec } from './ui/ConfirmDialog'
 import { FilmStrip, HISTORY } from './ui/FilmStrip'
@@ -21,13 +22,14 @@ import { useText } from './i18n/context'
 import { useSettings } from './settings/context'
 import { useTheme } from './themes/useTheme'
 import { isWelcomed, markWelcomed } from './settings/welcome'
-import { Setup, type SetupMode } from './setup/Setup'
+import { Panel, PanelIcon, type PanelPreview } from './setup/Panel'
 import { OfflineStatus } from './ui/OfflineStatus'
 import { ShortcutLegend } from './ui/ShortcutLegend'
 import { Stage } from './ui/Stage'
 import { FpsMeter, SHOW_FPS } from './ui/FpsMeter'
 import { TicketButton } from './ui/TicketButton'
-import { canFullscreen, toggleFullscreen } from './ui/fullscreen'
+import { canFullscreen, enterFullscreen, toggleFullscreen } from './ui/fullscreen'
+import { usePreviewScale } from './ui/usePreviewScale'
 
 type Panel = 'board' | 'legend' | 'bingo' | 'prizes' | null
 
@@ -49,7 +51,7 @@ export default function App() {
   const format = useFormat()
   const [state, dispatch] = useGame(format.max)
   const t = useText()
-  const { settings, saved } = useSettings()
+  const { settings } = useSettings()
   const { theme, words } = useTheme()
   // The theme sets the backdrop's colours (see index.css), before the first paint.
   useLayoutEffect(() => {
@@ -70,22 +72,64 @@ export default function App() {
   }, [setLite])
 
   const { phase, drawn, game } = state
-  // The first visit opens the guided setup, unless a game is already under way here.
-  const [setup, setSetup] = useState<SetupMode | null>(() =>
-    !saved && !isWelcomed() && phase === 'intro' && drawn.length === 0 && game === 1 ? 'guided' : null,
-  )
-  const leaveSetup = () => {
+  // Personalizar: a panel beside the stage. Until it's been opened once, the start card points to it.
+  const [panelOpen, setPanelOpen] = useState(false)
+  const [fixPrize, setFixPrize] = useState<number | null>(null)
+  const [preview, setPreview] = useState<PanelPreview>({ view: 'card' })
+  const [testing, setTesting] = useState(false)
+  const [peek, setPeek] = useState(false)
+  const [welcomed, setWelcomed] = useState(isWelcomed)
+  const gameOn = drawn.length > 0 || game > 1
+  const openPanel = (fix: number | null = null) => {
+    skip()
     markWelcomed()
-    setSetup(null)
+    setWelcomed(true)
+    setFixPrize(fix)
+    setPreview({ view: 'card' })
+    setPanelOpen(true)
   }
-  // Back on the start card after the setup: focus goes to the button that starts the game.
-  const playButton = useRef<HTMLButtonElement>(null)
-  const hadSetup = useRef(setup !== null)
+  // Back from the panel: focus returns to the button that opened it.
+  const setupButton = useRef<HTMLButtonElement>(null)
+  const closePanel = () => {
+    setPanelOpen(false)
+    setPeek(false)
+    requestAnimationFrame(() => setupButton.current?.focus())
+  }
+  /** Começar: full screen, then play. A prize with no name sends the organiser to it first. */
+  const play = () => {
+    const unnamed = settings.prizes.findIndex((p) => !p.title.trim())
+    if (unnamed >= 0) return openPanel(unnamed)
+    enterFullscreen()
+    dispatch({ type: 'start' })
+  }
+  // Testar som e imagem: a sound and the whole stage, until a key or a touch (or a few seconds).
   useEffect(() => {
-    if (setup) hadSetup.current = true
-    else if (hadSetup.current) requestAnimationFrame(() => playButton.current?.focus())
-  }, [setup])
+    if (!testing) return
+    const end = () => {
+      setTesting(false)
+      requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-test]')?.focus())
+    }
+    const id = window.setTimeout(end, 6000)
+    // the click that started the test mustn't end it
+    const arm = window.setTimeout(() => {
+      window.addEventListener('keydown', end, { once: true })
+      window.addEventListener('pointerdown', end, { once: true })
+    }, 0)
+    return () => {
+      clearTimeout(id)
+      clearTimeout(arm)
+      window.removeEventListener('keydown', end)
+      window.removeEventListener('pointerdown', end)
+    }
+  }, [testing])
+  const startTest = () => {
+    unlockAudio()
+    sound.fanfare()
+    setTesting(true)
+  }
+  const scale = usePreviewScale(panelOpen && !testing && !peek)
   useGameSounds(soundOn, phase === 'playing' ? stage : 'done', phase, theme.sounds)
+  const onPreview = useCallback((p: PanelPreview) => setPreview(p), [])
   const current = drawn.at(-1) ?? null
   const history = drawn.slice(-HISTORY - 1, -1)
   const exhausted = drawn.length === format.max
@@ -195,10 +239,34 @@ export default function App() {
     }
   }, [phase, confirm, panel])
 
+  /** The preview stands in for the start card or the pause screen while the panel is open, and while testing. */
+  const showPreview = (panelOpen || testing) && phase !== 'playing' && phase !== 'won'
+  /** The line being edited, outlined on the stage. */
+  const editing = (on: boolean) => (on ? 'rounded-[1vh] outline-[0.4vh] outline-offset-[1vh] outline-gold outline-dashed' : '')
+  const cardHead = (focus?: string) => (
+    <>
+      <span aria-hidden className="tape absolute -top-[2vh] left-[10%] h-[4.5vh] w-[16vh] -rotate-6" />
+      <p className={`font-serif text-[2.6vh] font-semibold tracking-[0.3em] text-ink-soft portrait:text-[3vw] ${editing(focus === 'place')}`}>
+        {settings.place ? t.start.eyebrowWithPlace(settings.place) : t.start.eyebrow}
+      </p>
+      <h2 className={`font-display text-[13vh] leading-[0.9] portrait:text-[17vw] ${editing(focus === 'title')}`}>{settings.title}</h2>
+      {(settings.subtitle || focus === 'subtitle') && (
+        <p className={`-mt-[0.5vh] min-h-[5vh] font-hand text-[4.4vh] text-ink-soft portrait:text-[6.5vw] ${editing(focus === 'subtitle')}`}>{settings.subtitle}</p>
+      )}
+    </>
+  )
+
   const announce = current !== null && !revealing ? t.announce.drawn(current, format.letter(current)) : ''
 
   return (
     <MotionConfig reducedMotion="user">
+      {/* With Personalizar open, the whole stage shrinks to the right of the panel: a live preview. */}
+      <div
+        data-stage-frame
+        className="h-full origin-right motion-safe:transition-transform motion-safe:duration-300"
+        style={scale < 1 ? { transform: `scale(${scale})` } : undefined}
+        inert={panelOpen && !testing && !peek ? true : undefined}
+      >
       <div className="backdrop relative flex h-full flex-col overflow-hidden px-[4vh] pt-[3vh] pb-[3.5vh] portrait:h-dvh portrait:px-[4vw] portrait:pt-[max(3vw,env(safe-area-inset-top))] portrait:pb-[max(3vw,env(safe-area-inset-bottom))]">
         <header className="flex items-start justify-between">
           <div>
@@ -329,43 +397,53 @@ export default function App() {
       </p>
 
       <AnimatePresence>
-      {phase === 'intro' && setup && <Setup key="setup" mode={setup} onExit={leaveSetup} />}
-      {phase === 'intro' && !setup && (
-        <motion.div key="intro" {...VEIL} className="fixed inset-0 z-10 grid place-items-center bg-night/60 backdrop-blur-[2px]">
+      {showPreview && preview.view === 'card' && (
+        <motion.div key="start-card" {...VEIL} className="fixed inset-0 z-10 grid place-items-center bg-night/60 backdrop-blur-[2px]">
           <motion.div {...CARD} className="paper relative w-[min(92vw,128vh)] -rotate-[1.2deg] px-[6vh] pt-[5vh] pb-[4vh] text-center portrait:px-[6vw] portrait:py-[8vw]">
-            <span aria-hidden className="tape absolute -top-[2vh] left-[10%] h-[4.5vh] w-[16vh] -rotate-6" />
-            <p className="font-serif text-[2.6vh] font-semibold tracking-[0.3em] text-ink-soft portrait:text-[3vw]">
-              {settings.place ? t.start.eyebrowWithPlace(settings.place) : t.start.eyebrow}
-            </p>
-            <h2 className="font-display text-[13vh] leading-[0.9] portrait:text-[17vw]">{settings.title}</h2>
-            {settings.subtitle && (
-              <p className="-mt-[0.5vh] font-hand text-[4.4vh] text-ink-soft portrait:text-[6.5vw]">{settings.subtitle}</p>
+            {cardHead(preview.focus)}
+            {settings.showCredit && (
+              <p className={`mt-[4vh] font-type text-[1.7vh] text-ink-soft/80 portrait:text-[2.8vw] ${editing(preview.focus === 'credit')}`}>{t.start.credit(CREDIT)}</p>
             )}
-            <ShortcutLegend columns={2} className="mx-auto mt-[4vh] w-fit touch:hidden" />
-            <p className="mt-[3vh] font-type text-[1.9vh] text-ink-soft touch:hidden">
+          </motion.div>
+        </motion.div>
+      )}
+      {showPreview && preview.view === 'board' && (
+        <motion.div key="preview-board" {...VEIL} className="fixed inset-0 z-10 grid place-items-center bg-night/60 backdrop-blur-[2px]">
+          <motion.div {...CARD} className="paper w-[min(94vw,150vh)] rotate-[0.4deg] px-[4vh] pt-[3vh] pb-[4vh]">
+            <BoardGrid drawn={[]} />
+          </motion.div>
+        </motion.div>
+      )}
+      {showPreview && preview.view === 'prize' && HAS_PRIZES && (
+        <motion.div key="preview-prize" {...VEIL} className="fixed inset-0 z-10 grid place-items-center bg-night/60 backdrop-blur-[2px]">
+          <Prizes game={1} at={Math.min(preview.index, settings.prizes.length - 1)} />
+        </motion.div>
+      )}
+      {phase === 'intro' && !panelOpen && !testing && (
+        <motion.div key="start-card" {...VEIL} className="fixed inset-0 z-10 grid place-items-center bg-night/60 backdrop-blur-[2px]">
+          <motion.div {...CARD} className="paper relative w-[min(92vw,128vh)] -rotate-[1.2deg] px-[6vh] pt-[4vh] pb-[3vh] text-center portrait:px-[6vw] portrait:py-[8vw]">
+            {cardHead()}
+            <ShortcutLegend columns={2} className="mx-auto mt-[3vh] w-fit touch:hidden" />
+            <p className="mt-[2vh] font-type text-[1.9vh] text-ink-soft touch:hidden">
               {t.start.shortcutsHint} <kbd>?</kbd> {t.start.shortcutsHintAfter}
             </p>
-            <div className="mt-[4vh] flex flex-wrap items-center justify-center gap-[2vh] portrait:mt-[8vw]">
-              <TicketButton ref={playButton} tone="ink" size="lg" autoFocus onClick={() => dispatch({ type: 'start' })}>
+            <div className="mt-[3vh] flex flex-wrap items-center justify-center gap-[2vh] portrait:mt-[8vw]">
+              <TicketButton tone="ink" size="lg" autoFocus onClick={play}>
                 {t.start.play}
+              </TicketButton>
+              <TicketButton ref={setupButton} className="!bg-paper-2" onClick={() => openPanel()}>
+                <PanelIcon name="sliders" className="size-[2.4vh]" /> {t.start.setup}
               </TicketButton>
               {HAS_PRIZES && (
                 <TicketButton tone="gold" onClick={() => setPanel('prizes')}>
                   {t.start.seePrizes}
                 </TicketButton>
               )}
-              {canFullscreen && (
-                <TicketButton className="!bg-paper-2" onClick={toggleFullscreen}>
-                  {t.start.fullscreen}
-                </TicketButton>
-              )}
-              <TicketButton className="!bg-paper-2" onClick={() => setSetup('edit')}>
-                {t.start.setup}
-              </TicketButton>
             </div>
+            {!welcomed && <p className="mt-[1.5vh] font-type text-[1.9vh] text-ink portrait:text-[3vw]">{t.setup.hint}</p>}
             <OfflineStatus />
             {settings.showCredit && (
-              <p className="mt-[2.5vh] font-type text-[1.7vh] text-ink-soft/80 portrait:mt-[5vw] portrait:text-[2.8vw]">
+              <p className="mt-[2vh] font-type text-[1.7vh] text-ink-soft/80 portrait:mt-[5vw] portrait:text-[2.8vw]">
                 {t.start.credit(CREDIT)}
               </p>
             )}
@@ -374,7 +452,7 @@ export default function App() {
         </motion.div>
       )}
 
-      {phase === 'paused' && (
+      {phase === 'paused' && !panelOpen && !testing && (
         <motion.div key="paused" {...VEIL} className="fixed inset-0 z-10 grid place-items-center bg-night/70 backdrop-blur-[3px]">
           <motion.div {...CARD} className="paper w-[min(80vw,90vh)] rotate-1 px-[7vh] py-[6vh] text-center portrait:w-[92vw] portrait:px-[5vw] portrait:py-[8vw]">
             <h2 className="font-display text-[14vh] leading-none portrait:text-[16vw]">{t.pause.title}</h2>
@@ -398,6 +476,9 @@ export default function App() {
               </span>
               <TicketButton className="!bg-paper-2" onClick={askNewGame}>
                 {t.pause.newGame}
+              </TicketButton>
+              <TicketButton ref={setupButton} className="!bg-paper-2" onClick={() => openPanel()}>
+                <PanelIcon name="sliders" className="size-[2.4vh]" /> {t.start.setup}
               </TicketButton>
               <TicketButton className="!bg-paper-2" onClick={askReset}>
                 {t.pause.reset}
@@ -447,6 +528,38 @@ export default function App() {
         />
       )}
       </AnimatePresence>
+      </div>
+
+      {panelOpen && (
+        <Panel
+          gameOn={gameOn}
+          fixPrize={fixPrize}
+          hidden={testing || peek}
+          onPreview={onPreview}
+          onClose={closePanel}
+          onTest={startTest}
+          onPeek={() => setPeek(true)}
+        />
+      )}
+      {peek && (
+        <div className="fixed inset-x-0 bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-30 flex justify-center">
+          <TicketButton
+            tone="ink"
+            autoFocus
+            onClick={() => {
+              setPeek(false)
+              requestAnimationFrame(() => document.getElementById('panel-title')?.focus())
+            }}
+          >
+            {t.setup.backToPanel}
+          </TicketButton>
+        </div>
+      )}
+      {testing && (
+        <p role="status" className="fixed inset-x-0 bottom-[2vh] z-30 text-center font-type text-[2vh] text-paper/80">
+          {t.setup.testBack}
+        </p>
+      )}
 
       <Modal
         open={panel === 'board'}

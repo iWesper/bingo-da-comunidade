@@ -10,11 +10,16 @@ import { TicketButton } from './TicketButton'
  * One prize at a time, as big as the screen allows, so the back of the hall can see it.
  * Opens on the current game's prize; ← → (or the buttons) flip to the others.
  */
-export function Prizes({ game, onClose }: { game: number; onClose: () => void }) {
+/**
+ * The prizes, one at a time. `at` pins it to one prize with no buttons: the preview
+ * beside Personalizar, which follows the prize being edited.
+ */
+export function Prizes({ game, onClose, at }: { game: number; onClose?: () => void; at?: number }) {
   const t = useText()
   const PRIZES = numberPrizes(useSettings().settings.prizes)
   const start = Math.max(0, PRIZES.findIndex((p) => p.game === game))
-  const [[index, dir], setView] = useState<[number, number]>([start, 0])
+  const [[index, dir], setView] = useState<[number, number]>([at ?? start, 0])
+  if (at !== undefined && at !== index && at < PRIZES.length) setView([at, at > index ? 1 : -1])
   const close = useRef<HTMLButtonElement>(null)
   const go = (step: number) => {
     const next = index + step
@@ -72,7 +77,7 @@ export function Prizes({ game, onClose }: { game: number; onClose: () => void })
             <p className="font-type text-[3.2vh] tracking-[0.25em] text-ink-soft uppercase portrait:text-[3.6vw]">
               {t.prizes.eyebrow(p.game, p.stage)}
             </p>
-            <p className="mt-[1vh] font-display text-[11vh] leading-[0.95] portrait:text-[10vw]">{p.title}</p>
+            <p className="mt-[1vh] font-display text-[11vh] leading-[0.95] portrait:text-[10vw]">{p.title.trim() || t.setup.prizes.noName}</p>
             {p.detail && <p className="mt-[1.5vh] font-hand text-[5.5vh] text-ink-soft portrait:text-[6vw]">{p.detail}</p>}
             {p.items && (
               <ul className="mt-[3vh] font-type text-[4.4vh] leading-[1.4] portrait:mt-[2vw] portrait:text-[4.4vw]">
@@ -88,6 +93,7 @@ export function Prizes({ game, onClose }: { game: number; onClose: () => void })
         </motion.figure>
       </AnimatePresence>
 
+      {at === undefined && (
       <nav className="flex items-center gap-[2vh] portrait:gap-[3vw]" aria-label={t.prizes.nav}>
         <TicketButton tone="ghost" onClick={() => go(-1)} disabled={index === 0} className="whitespace-nowrap disabled:invisible">
           {index > 0 && `‹ ${t.prizes.short(PRIZES[index - 1].game, PRIZES[index - 1].stage)}`}
@@ -99,6 +105,7 @@ export function Prizes({ game, onClose }: { game: number; onClose: () => void })
           {index < PRIZES.length - 1 && `${t.prizes.short(PRIZES[index + 1].game, PRIZES[index + 1].stage)} ›`}
         </TicketButton>
       </nav>
+      )}
     </div>
   )
 }

@@ -70,7 +70,8 @@ export function setupFileName(title: string): string {
 }
 
 function parsePrize(raw: unknown): Prize | null {
-  if (!isRecord(raw) || !isString(raw.title) || !raw.title.trim()) return null
+  // A prize can be saved before it has a name: the game won't start until it does.
+  if (!isRecord(raw) || !isString(raw.title)) return null
   const prize: Prize = { title: raw.title }
   if (isString(raw.detail)) prize.detail = raw.detail
   if (Array.isArray(raw.items) && raw.items.every(isString)) prize.items = raw.items

@@ -22,25 +22,30 @@ async function settled(page: Page) {
   await page.waitForTimeout(400);
 }
 
-const setupDialog = (page: Page) => page.getByRole('dialog', { name: 'Preparar o bingo' });
+const panel = (page: Page) => page.locator('[data-panel]');
 
-test('every step of the guided setup', async ({ page }) => {
+test('every page of Personalizar', async ({ page }) => {
   await page.goto('/?lite');
-  const setup = setupDialog(page);
-  await expect(setup).toBeVisible();
-  for (const heading of ['O evento', 'O tema', 'Os cartões', 'Prémios', 'Está pronto']) {
-    await expect(setup.getByRole('heading', { name: heading })).toBeFocused();
-    await expectAccessible(page, 'dialog');
-    if (heading !== 'Está pronto') await setup.getByRole('button', { name: /Seguinte/ }).click();
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Personalizar' }).click();
+  await settled(page);
+  await expectAccessible(page, '[data-panel]');
+  for (const id of ['event', 'theme', 'format', 'prizes', 'file']) {
+    await panel(page).locator(`[data-row="${id}"]`).click();
+    await settled(page);
+    await expectAccessible(page, '[data-panel]');
+    if (id === 'prizes') {
+      await panel(page).locator('[data-open]').first().click();
+      await panel(page).getByLabel('Nome do prémio').fill('');
+      await panel(page).getByLabel('É o prémio').focus();
+      await expect(panel(page).getByText('Escreve o nome do prémio.')).toBeVisible();
+      await expectAccessible(page, '[data-panel]');
+      await panel(page).getByRole('button', { name: /^Voltar/ }).click();
+    }
+    await panel(page).getByRole('button', { name: /^Voltar/ }).click();
   }
-});
-
-test('a setup error is announced and labelled', async ({ page }) => {
-  await page.goto('/?lite');
-  const setup = setupDialog(page);
-  await setup.getByLabel('Título', { exact: true }).fill('');
-  await setup.getByRole('button', { name: /Seguinte/ }).click();
-  await expectAccessible(page, 'dialog');
+  await panel(page).getByRole('button', { name: 'Ajuda' }).click();
+  await expectAccessible(page, '[data-panel]');
 });
 
 for (const theme of ['globo', 'castanhas']) {

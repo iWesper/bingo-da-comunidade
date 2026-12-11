@@ -7,6 +7,8 @@ export interface ConfirmSpec {
   body?: string
   confirmLabel: string
   onConfirm: () => void
+  /** Runs when it's cancelled (the button, Esc), not when it's confirmed. */
+  onCancel?: () => void
 }
 
 /**
@@ -19,10 +21,14 @@ export function ConfirmDialog({ spec, onClose }: { spec: ConfirmSpec | null; onC
     spec?.onConfirm()
     onClose()
   }
+  const cancel = () => {
+    spec?.onCancel?.()
+    onClose()
+  }
   return (
     <Modal
       open={spec !== null}
-      onClose={onClose}
+      onClose={cancel}
       label={spec?.title ?? t.confirm.fallbackTitle}
       onKeyDown={(e) => {
         if (e.key === 'Enter') {
@@ -36,7 +42,7 @@ export function ConfirmDialog({ spec, onClose }: { spec: ConfirmSpec | null; onC
           <h2 className="font-display text-[6vh] leading-none portrait:text-[9vw]">{spec.title}</h2>
           {spec.body && <p className="mt-[2vh] font-type text-[2.4vh] text-ink-soft">{spec.body}</p>}
           <div className="mt-[4vh] flex flex-wrap justify-center gap-[2.5vh]">
-            <TicketButton autoFocus onClick={onClose} className="!bg-paper-2">
+            <TicketButton autoFocus onClick={cancel} className="!bg-paper-2">
               {t.confirm.cancel} <kbd className="opacity-60 touch:hidden">Esc</kbd>
             </TicketButton>
             <TicketButton tone="ink" onClick={confirm}>
