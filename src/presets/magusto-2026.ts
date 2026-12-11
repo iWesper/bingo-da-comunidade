@@ -11,6 +11,7 @@ export const MAGUSTO_2026: BingoConfig = {
   title: 'Magusto',
   subtitle: 'das memórias…',
   showCredit: true,
+  theme: 'castanhas',
   prizes: [
     {
       title: 'Cabaz de bem-estar',

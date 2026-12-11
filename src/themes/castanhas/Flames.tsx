@@ -1,8 +1,8 @@
 import { useMemo, useRef, type RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { hash } from './noise'
-import { FPS, STOP_MOTION, type Timeline } from './timeline'
+import { hash } from '../../stage/noise'
+import { FPS, STOP_MOTION, type Timeline } from '../../stage/timeline'
 
 const vertex = /* glsl */ `
   varying vec2 vUv;

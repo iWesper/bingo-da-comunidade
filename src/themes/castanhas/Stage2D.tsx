@@ -1,12 +1,11 @@
-import { useEffect, useRef, type CSSProperties, type RefObject } from 'react'
-import type { RevealStage } from '../game/useReveal'
-import type { HeroPoint } from '../ui/heroPoint'
-import { STOP_MOTION } from './timeline'
+import { useEffect, useRef, type CSSProperties } from 'react'
+import { STOP_MOTION } from '../../stage/timeline'
+import type { Stage2DProps } from '../types'
 import { tossPlan } from './toss'
-import './fallback.css'
+import './stage2d.css'
 
 /*
- * 2D roaster for "Modo leve" (weak laptops, no WebGL, or the 3D crashing).
+ * Castanhas in 2D, for "Modo leve" (weak laptops, no WebGL, or the 3D crashing).
  * Same scene and choreography as the 3D version, drawn as flat cut paper:
  * pot over the fire, holes glowing low down, the chestnut jumps out, lands and cracks.
  * Pure SVG + CSS (see fallback.css), no canvas, no filters. Kept free of three.js so it
@@ -155,21 +154,7 @@ const BURST = Array.from({ length: 10 }, (_, i) => {
   return { bx: `${Math.cos(a) * 34}px`, by: `${Math.sin(a) * 24 - 14}px` }
 })
 
-export function FallbackStage({
-  stage,
-  hasNumber,
-  seed = 0,
-  covered = false,
-  heroPoint,
-}: {
-  stage: RevealStage
-  hasNumber: boolean
-  /** roll number: same per-roll variation as the 3D toss */
-  seed?: number
-  /** something covers the stage: pause the idle loops (the reveal itself keeps going) */
-  covered?: boolean
-  heroPoint?: RefObject<HeroPoint | null>
-}) {
+export default function CastanhasStage2D({ stage, hasNumber, seed, covered, heroPoint }: Stage2DProps) {
   const plan = tossPlan(seed, PILE.length)
   const amp = plan.tosses.reduce((a, k) => a + k.amp, 0) / plan.tosses.length
   const svg = useRef<SVGSVGElement>(null)

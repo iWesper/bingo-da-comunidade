@@ -43,8 +43,9 @@ pnpm dev          # http://localhost:5173
 | Path | What lives there |
 | --- | --- |
 | `src/game/` | The game itself: draws, undo, saved state, offline status, the reveal timeline. `game.ts` is a pure reducer, unit-tested. |
-| `src/stage/` | **Castanhas theme:** the procedural 3D roaster, the chestnut, the fire, and the 2D fallback. |
-| `src/ui/` | Board, card check, prizes, dialogs, buttons. `Polaroid`, `FilmStrip`, `ReelGhost` and `Celebration` belong to the Castanhas theme. |
+| `src/themes/` | **Themes:** one folder each (`globo/`, `castanhas/`) with its 2D scene, optional 3D scene, sounds and words. `catalog.ts` lists them. |
+| `src/stage/` | What every theme's scene sits on: the 3D canvas (lights, film grade, falling back to 2D) and the reveal timeline. |
+| `src/ui/` | Board, card check, prizes, dialogs, buttons, and how the number is shown: on a Polaroid with a film strip (`Polaroid`, `FilmStrip`, `ReelGhost`), or as a bingo ball with a rack (`BallFace`) when the theme asks for it. |
 | `src/sound/` | Synthesised sounds (no audio files). |
 | `src/config.ts`, `src/presets/` | The default event setup: title, place, prizes. |
 | `src/settings/` | The settings the game reads: the defaults from `config.ts` with a setup saved in the browser on top, and the setup file format. |
@@ -72,10 +73,31 @@ pnpm dev          # http://localhost:5173
 
 ### Building a theme
 
-The game and the Castanhas theme still share the codebase (see the README's *Themes* section).
-If you want to build a theme (Christmas, a summer *arraial*, a parish feast…), open a
-**Theme proposal** issue first. The split between game and theme isn't designed yet, and your
-theme is the best chance to shape it well.
+A theme is a folder in [`src/themes/`](src/themes/). `globo/` is the one to copy: it's small and
+has every part. A theme gives the game four things, typed in [`src/themes/types.ts`](src/themes/types.ts):
+
+1. **A 2D scene** (required): a React component, usually an SVG with CSS animation. It's what
+   slow laptops, *Modo leve*, reduced motion and the setup's preview show, so it has to be good
+   on its own. It plays the same stages as the 3D: `idle`, `shake`, `pop`, `land`, `done`.
+2. **A 3D scene** (optional): a React Three Fiber scene inside the shared `Canvas3D`, loaded
+   lazily so three.js never slows the first load. Leave it out and the theme is 2D everywhere.
+3. **Sounds**: `rattle`, `pop` and `land`, synthesised in code with the helpers in
+   [`src/sound/sfx.ts`](src/sound/sfx.ts). No audio files.
+4. **Words**, in every language: the theme's name and one-line description for the setup,
+   the example title, subtitle and prizes, and the few lines that mention the scene.
+
+Then:
+
+- Add its id to `ThemeId` and `THEME_IDS` in [`src/themes/catalog.ts`](src/themes/catalog.ts), and the theme
+  to `THEMES` in [`src/themes/index.ts`](src/themes/index.ts).
+- Give it a backdrop palette under `[data-theme='your-id']` in [`src/index.css`](src/index.css).
+- The number shows on a Polaroid with a film strip of the last five, or, if the theme sets `ball`, on a bingo ball
+  with a rack of the last five. `ball` gives each draw's ball colour, so it matches the one your scene let out.
+- Same rules as anywhere else: reduced motion gets a still scene, nothing is fetched from the
+  internet, and every asset is yours and listed in [ASSETS.md](ASSETS.md).
+- `pnpm dev`, then `?lite` and `?force3d` on the address show the 2D and the 3D.
+
+Not sure where to start? Open a **Theme proposal** issue with a sketch or a few words first.
 
 ### Commit messages
 

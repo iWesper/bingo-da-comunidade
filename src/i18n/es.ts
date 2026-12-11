@@ -58,8 +58,6 @@ export const es: Messages = {
     newGame: 'Nueva ronda',
     reset: 'Volver a empezar',
     fullscreen: 'Pantalla completa',
-    sound: 'Sonido (traqueteo, chasquidos, fanfarria con el Bingo)',
-    lite: 'Modo ligero (tostador en 2D, para equipos lentos)',
     liteAuto: 'Activado automáticamente: el equipo no podía con el 3D.',
   },
 
@@ -73,7 +71,6 @@ export const es: Messages = {
     },
     undo: {
       title: (label) => `¿Deshacer el ${label}?`,
-      body: 'Vuelve al tostador y puede salir otra vez.',
       confirm: 'Deshacer',
     },
     reset: {
@@ -156,7 +153,7 @@ export const es: Messages = {
 
   setup: {
     title: 'Preparar el bingo',
-    welcome: 'Tres pasos y listo. Todo queda guardado en este navegador.',
+    welcome: 'Cuatro pasos y listo. Todo queda guardado en este navegador.',
     editIntro: 'Cambia lo que quieras y presiona Guardar.',
     playNow: 'Jugar ya',
     playNowHint: 'Sáltalo y juega con las opciones básicas.',
@@ -180,6 +177,11 @@ export const es: Messages = {
       subtitleHint: 'Aparece junto al título, escrita a mano.',
       advanced: 'Avanzado',
       credit: 'Mostrar en la pantalla de inicio quién creó el juego',
+    },
+    theme: {
+      title: 'El tema',
+      legend: 'Lo que se ve en pantalla',
+      intro: 'Cambia el escenario, los sonidos, y el título y los premios de ejemplo mientras no escribas los tuyos. Puedes cambiarlo más tarde, en Preparar.',
     },
     format: {
       title: 'Los cartones',
@@ -225,6 +227,7 @@ export const es: Messages = {
       intro: 'Puedes cambiarlo todo más tarde en «Preparar», en la pantalla de inicio.',
       try: 'Probar',
       summaryTitle: 'Título',
+      summaryTheme: 'Tema',
       summaryFormat: 'Cartones',
       summaryPrizes: 'Premios',
       summaryLanguage: 'Idioma',

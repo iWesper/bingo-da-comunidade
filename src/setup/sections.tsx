@@ -5,6 +5,8 @@ import { LANGUAGES, type Language } from '../i18n/languages'
 import { shrinkPhoto } from '../settings/photo'
 import { numberPrizes } from '../settings/prizes'
 import { imageSrc } from '../settings/settings'
+import { THEMES } from '../themes'
+import { THEME_IDS, themeText } from '../themes/catalog'
 import { newPrizeKey, type Draft, type DraftErrors, type PrizeDraft } from './draft'
 import { Field, focusRing, inputClass, SetupButton } from './fields'
 
@@ -87,6 +89,51 @@ export function EventSection({ t, draft, change, language }: SectionProps & { la
         </label>
       </details>
     </div>
+  )
+}
+
+/** One card per theme, each with its 2D scene as a live preview. */
+export function ThemeSection({ t, draft, change, language }: SectionProps & { language: Language }) {
+  const s = t.setup.theme
+  return (
+    <fieldset className="flex flex-col gap-3">
+      <legend className="mb-1 font-type text-base text-ink">{s.legend}</legend>
+      <p className="mb-2 font-sans text-base text-ink-soft">{s.intro}</p>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {THEME_IDS.map((id) => {
+          const words = themeText(id, language)
+          const { Stage2D } = THEMES[id]
+          const chosen = draft.theme === id
+          return (
+            <label
+              key={id}
+              className={`flex cursor-pointer flex-col overflow-hidden rounded-md border-2 transition-colors ${chosen ? 'border-ink bg-paper-2/50' : 'border-ink/20 hover:border-ink/40'}`}
+            >
+              {/* the scene on its own backdrop, standing still */}
+              <span data-theme={id} className="backdrop relative block aspect-[16/8] w-full">
+                <Stage2D stage="done" hasNumber seed={3} covered />
+              </span>
+              <span className="flex items-start gap-3 px-4 py-3">
+                <input
+                  type="radio"
+                  name="theme"
+                  className={`mt-1 size-5 shrink-0 accent-ink ${focusRing}`}
+                  checked={chosen}
+                  onChange={() => change({ theme: id })}
+                  aria-describedby={`theme-${id}-hint`}
+                />
+                <span>
+                  <span className="block font-display text-2xl leading-tight text-ink">{words.name}</span>
+                  <span id={`theme-${id}-hint`} className="block font-sans text-sm text-ink-soft">
+                    {words.description}
+                  </span>
+                </span>
+              </span>
+            </label>
+          )
+        })}
+      </div>
+    </fieldset>
   )
 }
 

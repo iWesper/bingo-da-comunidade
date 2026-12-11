@@ -35,7 +35,7 @@ One laptop runs the game, mirrored to a projector in a hall. One volunteer opera
 ## The reveal, in about 3 seconds
 
 1. The previous Polaroid travels into the film strip (`ReelGhost`).
-2. **0–1.2 s:** the pan is tossed: an anticipation dip, two or three tosses with the chestnuts following a beat late, then a gathering dip. Each toss is seeded per draw so no two look the same (`src/stage/toss.ts`).
+2. **0–1.2 s:** the pan is tossed: an anticipation dip, two or three tosses with the chestnuts following a beat late, then a gathering dip. Each toss is seeded per draw so no two look the same (`src/themes/castanhas/toss.ts`).
 3. **1.2–1.8 s:** a chestnut jumps, stretching along its arc.
 4. **1.8 s:** it lands squashed and cracks open.
 5. **1.92–2.48 s:** the Polaroid launches out of the chestnut and arcs into its slot, with stretch, squash and follow-through, then develops.

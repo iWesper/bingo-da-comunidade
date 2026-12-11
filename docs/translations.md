@@ -11,6 +11,8 @@ The game speaks four languages. It picks one from the browser (Brazilian Portugu
 
 Only the game's own words are translated. The organiser's texts (title, place, prizes) show exactly as written.
 
+Each theme also has a few words of its own, in every language, in `src/themes/<theme>/text.ts`: its name in the setup, its example title, subtitle and prizes, and the lines that mention its scene.
+
 ## Bingo words
 
 A bingo hall has its own vocabulary, and it changes from country to country. These are the words each file uses. If something here sounds wrong where you play, that's exactly the feedback we need.

@@ -6,16 +6,29 @@ const DEFAULTS: BingoConfig = { place: 'Paróquia', title: 'Bingo', subtitle: 'd
 
 describe('resolveSettings', () => {
   it('uses the defaults when nothing is saved', () => {
-    expect(resolveSettings(null, DEFAULTS)).toEqual({ ...DEFAULTS, format: '90', customMax: 30 })
+    expect(resolveSettings(null, DEFAULTS, 'pt-PT')).toEqual({ ...DEFAULTS, theme: 'globo', format: '90', customMax: 30 })
   })
 
   it('lets a saved setup override field by field', () => {
-    const s = resolveSettings({ title: 'Natal', prizes: [{ title: 'Cabaz' }] }, DEFAULTS)
-    expect(s).toEqual({ ...DEFAULTS, format: '90', customMax: 30, title: 'Natal', prizes: [{ title: 'Cabaz' }] })
+    const s = resolveSettings({ title: 'Natal', prizes: [{ title: 'Cabaz' }] }, DEFAULTS, 'pt-PT')
+    expect(s).toEqual({ ...DEFAULTS, theme: 'globo', format: '90', customMax: 30, title: 'Natal', prizes: [{ title: 'Cabaz' }] })
   })
 
   it('keeps the default title when the saved one is blank', () => {
-    expect(resolveSettings({ title: '   ' }, DEFAULTS).title).toBe('Bingo')
+    expect(resolveSettings({ title: '   ' }, DEFAULTS, 'pt-PT').title).toBe('Bingo')
+  })
+
+  it('fills in what nothing sets from the theme, in the game’s language', () => {
+    const bare: BingoConfig = { place: '', showCredit: true }
+    expect(resolveSettings(null, bare, 'pt-PT')).toMatchObject({ theme: 'globo', title: 'Bingo', subtitle: 'da comunidade' })
+    const roaster = resolveSettings({ theme: 'castanhas' }, bare, 'pt-PT')
+    expect(roaster).toMatchObject({ title: 'Magusto', subtitle: 'e castanhas quentes…' })
+    expect(roaster.prizes[0].title).toBe('Cabaz surpresa')
+    expect(resolveSettings({ theme: 'castanhas' }, bare, 'en').subtitle).toBe('and hot roasted chestnuts…')
+    // a chosen language wins over the browser's
+    expect(resolveSettings({ theme: 'castanhas', language: 'es' }, bare, 'en').title).toBe('Magosto')
+    // an empty subtitle or prize list is a choice, not a gap
+    expect(resolveSettings({ subtitle: '', prizes: [] }, bare, 'pt-PT')).toMatchObject({ subtitle: '', prizes: [] })
   })
 })
 
@@ -53,6 +66,12 @@ describe('parseSetup', () => {
     const file = (settings: object) => ({ app: 'bingo-da-comunidade', version: 1, settings })
     expect(parseSetup(file({ language: 'pt-BR' }))).toEqual({ ok: true, settings: { language: 'pt-BR' } })
     expect(parseSetup(file({ language: 'fr' }))).toEqual({ ok: true, settings: {} })
+  })
+
+  it('keeps a known theme and drops an unknown one', () => {
+    const file = (settings: object) => ({ app: 'bingo-da-comunidade', version: 1, settings })
+    expect(parseSetup(file({ theme: 'castanhas' }))).toEqual({ ok: true, settings: { theme: 'castanhas' } })
+    expect(parseSetup(file({ theme: 'neon' }))).toEqual({ ok: true, settings: {} })
   })
 
   it('drops wrong fields and keeps the good ones', () => {

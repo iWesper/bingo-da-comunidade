@@ -3,8 +3,8 @@
  * language: the others copy this file's shape, and TypeScript fails the build
  * if one misses a line. Word choices per language are in docs/translations.md.
  *
- * Lines marked "theme" talk about the Castanhas roaster and will move into the
- * theme when themes become swappable.
+ * Words that depend on the theme (what the stage is: a roaster, a cage…) live with
+ * each theme, in src/themes/<theme>/text.ts.
  */
 import { plural } from './plural'
 
@@ -61,10 +61,6 @@ export const ptPT = {
     newGame: 'Novo jogo',
     reset: 'Voltar ao início',
     fullscreen: 'Ecrã inteiro',
-    /** theme */
-    sound: 'Som (chocalhar, estalar, fanfarra no Bingo)',
-    /** theme */
-    lite: 'Modo leve (assador em 2D, para computadores lentos)',
     liteAuto: 'Ligado automaticamente: o computador não estava a aguentar o 3D.',
   },
 
@@ -78,8 +74,6 @@ export const ptPT = {
     },
     undo: {
       title: (label: string) => `Anular o ${label}?`,
-      /** theme */
-      body: 'Volta para o assador e pode sair outra vez.',
       confirm: 'Anular',
     },
     reset: {
@@ -164,7 +158,7 @@ export const ptPT = {
 
   setup: {
     title: 'Preparar o bingo',
-    welcome: 'Três passos e fica pronto. Fica tudo guardado neste navegador.',
+    welcome: 'Quatro passos e fica pronto. Fica tudo guardado neste navegador.',
     editIntro: 'Muda o que quiseres e carrega em Guardar.',
     playNow: 'Jogar já',
     playNowHint: 'Salta e joga com as opções de base.',
@@ -188,6 +182,11 @@ export const ptPT = {
       subtitleHint: 'Aparece ao lado do título, escrita à mão.',
       advanced: 'Avançado',
       credit: 'Mostrar no ecrã inicial quem criou o jogo',
+    },
+    theme: {
+      title: 'O tema',
+      legend: 'O que aparece no palco',
+      intro: 'Muda o cenário, os sons, e o título e os prémios de exemplo enquanto não escreveres os teus. Podes trocar mais tarde, em Preparar.',
     },
     format: {
       title: 'Os cartões',
@@ -233,6 +232,7 @@ export const ptPT = {
       intro: 'Podes mudar tudo mais tarde em «Preparar», no ecrã inicial.',
       try: 'Experimentar',
       summaryTitle: 'Título',
+      summaryTheme: 'Tema',
       summaryFormat: 'Cartões',
       summaryPrizes: 'Prémios',
       summaryLanguage: 'Língua',

@@ -62,8 +62,6 @@ export const en: Messages = {
     newGame: 'New game',
     reset: 'Start over',
     fullscreen: 'Full screen',
-    sound: 'Sound (rattling, crackling, a fanfare on Bingo)',
-    lite: 'Lite mode (2D roaster, for slow computers)',
     liteAuto: 'Turned on automatically: this computer couldn’t keep up with the 3D.',
   },
 
@@ -77,7 +75,6 @@ export const en: Messages = {
     },
     undo: {
       title: (label) => `Undo ${label}?`,
-      body: 'It goes back into the roaster and can come out again.',
       confirm: 'Undo',
     },
     reset: {
@@ -160,7 +157,7 @@ export const en: Messages = {
 
   setup: {
     title: 'Set up the bingo',
-    welcome: 'Three steps and you’re ready. Everything is kept in this browser.',
+    welcome: 'Four steps and you’re ready. Everything is kept in this browser.',
     editIntro: 'Change whatever you like, then press Save.',
     playNow: 'Play now',
     playNowHint: 'Skip this and play with the basic options.',
@@ -184,6 +181,11 @@ export const en: Messages = {
       subtitleHint: 'Shown next to the title, handwritten.',
       advanced: 'Advanced',
       credit: 'Show who made the game on the start screen',
+    },
+    theme: {
+      title: 'The theme',
+      legend: 'What the stage shows',
+      intro: 'Changes the scene and the sounds, and the example title and prizes until you write your own. You can switch later, from Set up.',
     },
     format: {
       title: 'The cards',
@@ -229,6 +231,7 @@ export const en: Messages = {
       intro: 'You can change anything later from “Set up” on the start screen.',
       try: 'Try it',
       summaryTitle: 'Title',
+      summaryTheme: 'Theme',
       summaryFormat: 'Cards',
       summaryPrizes: 'Prizes',
       summaryLanguage: 'Language',
