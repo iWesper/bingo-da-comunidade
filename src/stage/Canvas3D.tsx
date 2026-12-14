@@ -113,6 +113,17 @@ const DPR_STEPS = [Math.min(window.devicePixelRatio || 1, 1.25), 1, 0.75].filter
  */
 function PerfGuard({ onTooSlow }: { onTooSlow: () => void }) {
   const setDpr = useThree((s) => s.setDpr)
+  const invalidate = useThree((s) => s.invalidate)
+  // Resizing the canvas clears it. The frame rate is watched outside the render loop, which
+  // runs first in each frame, so a resize there would show the cleared canvas for a frame:
+  // the new resolution is applied here instead, just before the next frame is drawn.
+  const pending = useRef<number | null>(null)
+  useFrame(() => {
+    if (pending.current === null) return
+    setDpr(pending.current)
+    ;(window as unknown as { __dpr?: number }).__dpr = pending.current
+    pending.current = null
+  })
   useEffect(() => {
     let raf = 0
     let step = 0
@@ -137,8 +148,8 @@ function PerfGuard({ onTooSlow }: { onTooSlow: () => void }) {
             bad = 0
             if (step < DPR_STEPS.length - 1) {
               step++
-              setDpr(DPR_STEPS[step])
-              ;(window as unknown as { __dpr?: number }).__dpr = DPR_STEPS[step]
+              pending.current = DPR_STEPS[step]
+              invalidate() // on demand (stop-motion), make sure there's a next frame
               windowStart = now + 1500 // let it settle at the new resolution
             } else if (fps < giveUp) {
               return onTooSlow()
@@ -150,7 +161,7 @@ function PerfGuard({ onTooSlow }: { onTooSlow: () => void }) {
     }
     raf = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(raf)
-  }, [onTooSlow, setDpr])
+  }, [onTooSlow, invalidate])
   return null
 }
 
