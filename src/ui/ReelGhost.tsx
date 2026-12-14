@@ -4,6 +4,7 @@ import { SLOW } from '../game/useReveal'
 import { between, seeded } from '../game/seeded'
 import { inCubic, inOutCubic, outCubic, stepped } from './motionTiming'
 import { Num } from './Num'
+import { rackRoll } from './rackRoll'
 import { useFormat } from '../game/useFormat'
 import { BallFace } from './BallFace'
 
@@ -106,8 +107,8 @@ function BallGhost({ handoff, to, onDone }: { handoff: ReelHandoff; to: DOMRect;
   const times = [0, 0.16, 0.86, 1]
   const ease = [stepped(outCubic, d * 0.16), stepped(inOutCubic, d * 0.7), stepped(outCubic, d * 0.14)]
   const at = (a: number, b: number) => [a, a, b, b]
-  // it rolls as it goes: a turn and a bit, the way it travels
-  const roll = (dest.x < from.x ? -1 : 1) * between(r, 300, 460)
+  // it rolls as it goes, a turn the way it travels, and rocks back upright as it drops in
+  const roll = rackRoll(handoff.n, dest.x < from.x)
   return (
     <motion.div
       aria-hidden
@@ -118,14 +119,14 @@ function BallGhost({ handoff, to, onDone }: { handoff: ReelHandoff; to: DOMRect;
         y: [from.y, from.y - lift, dest.y, dest.y],
         width: at(from.w, size),
         height: at(from.w, size),
-        rotate: [handoff.rotate, handoff.rotate, roll, roll],
+        rotate: [handoff.rotate, handoff.rotate, roll.travel, roll.settle],
         scaleX: [1, 1.02, 1.08, 1],
         scaleY: [1, 1.02, 0.9, 1],
       }}
       transition={{ duration: d, times, ease }}
       onAnimationComplete={onDone}
     >
-      <BallFace n={handoff.n} colour={handoff.colour!} className="h-full w-full" />
+      <BallFace n={handoff.n} colour={handoff.colour!} className="h-full w-full shadow-[0_0.6vh_1vh_rgb(0_0_0/0.45)]" />
     </motion.div>
   )
 }
