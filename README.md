@@ -312,7 +312,7 @@ Ideas are welcome in [issues](https://github.com/iWesper/bingo-da-comunidade/iss
 
 ## Contributing
 
-Bug reports, ideas, themes and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md): it has a map of the code, how the checks work, and how versions and releases are made. Design notes behind the Castanhas theme are in [docs/DESIGN.md](docs/DESIGN.md). Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+Bug reports, ideas, themes and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md): it has a map of the code, how the checks work, and how versions and releases are made. Design notes behind the game and its themes are in [docs/DESIGN.md](docs/DESIGN.md). Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 This is a volunteer project, so replies may take a few days. For anything that isn't a public issue, write to [hello@luiscosta.dev](mailto:hello@luiscosta.dev).
 

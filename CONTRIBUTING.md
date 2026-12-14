@@ -54,7 +54,7 @@ pnpm dev          # http://localhost:5173
 | `public/local/` | Your own prize photos. Ignored by git. |
 | `e2e/` | Browser tests (Playwright), including the offline and accessibility checks. |
 | `scripts/` | Asset guard and release helpers. |
-| `docs/DESIGN.md` | Design notes: how the game behaves and why the Castanhas theme looks the way it does. |
+| `docs/DESIGN.md` | Design notes: how the game behaves and why each theme looks the way it does. |
 
 ## Making a change
 
