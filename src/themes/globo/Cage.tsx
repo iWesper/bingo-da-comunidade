@@ -1,31 +1,17 @@
 import { useMemo, useRef, type RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { hash } from '../../stage/noise'
 import { secondsIn, type Timeline } from '../../stage/timeline'
 import { BALL_R, CAGE, LAND, makeDishGeometry, makeWireGeometry } from './geometry'
-import { BALL_COLOURS, cageAngle, cageSpeed, spinPlan, type SpinPlan } from './plan'
+import { restHeap, stepHeap } from './heap'
+import { BALL_COLOURS, cageAngle, spinPlan, type SpinPlan } from './plan'
 
 const BALLS = 16
 const BRASS = { color: '#c9a04c', metalness: 1, roughness: 0.3 } as const
 const POST_X = CAGE.radius + 0.17
 
-/**
- * Where each ball sits when the cage is still: a heap in the bottom of the cage, in world
- * space (the balls don't turn with the cage, they slide and tumble inside it).
- * angle: around the axle from straight down (+ is towards the audience); dist: from the axle.
- */
-const REST = Array.from({ length: BALLS }, (_, i) => {
-  const x = (hash(i, 1) - 0.5) * 1.1
-  const room = Math.sqrt(CAGE.radius ** 2 - x * x) - BALL_R - 0.03
-  const inner = i % 3 === 2 // a second layer on top makes it read as a heap
-  return {
-    x,
-    angle: (hash(i, 2) - 0.5) * (inner ? 0.9 : 1.5),
-    dist: inner ? room - BALL_R * 1.7 : room,
-    room,
-  }
-})
+/** Where the balls sit when the cage is still. They don't turn with it: they slide and tumble inside. */
+const REST = restHeap(BALLS)
 
 /** The wire cage on its brass stand, the balls inside, the crank, and the dish the ball lands in. */
 export function Cage({ tl }: { tl: RefObject<Timeline> }) {
@@ -36,7 +22,7 @@ export function Cage({ tl }: { tl: RefObject<Timeline> }) {
   const tmp = useMemo(() => ({ m: new THREE.Matrix4(), q: new THREE.Quaternion(), v: new THREE.Vector3(), s: new THREE.Vector3(BALL_R, BALL_R, BALL_R) }), [])
   const plan = useRef<{ seed: number; p: SpinPlan } | null>(null)
   // last pose, so a spin cut short (skip, pause) settles instead of snapping back
-  const pose = useRef({ angle: 0, rest: 0, ball: REST.map((b) => ({ angle: b.angle, dist: b.dist })) })
+  const pose = useRef({ angle: 0, rest: 0, ball: REST.map((b) => ({ ...b })) })
 
   useFrame((_, dt) => {
     const t = tl.current
@@ -52,19 +38,11 @@ export function Cage({ tl }: { tl: RefObject<Timeline> }) {
     // negative: the front of the cage goes up, so the balls are carried up where everyone sees them
     if (turning.current) turning.current.rotation.x = -P.angle
 
-    const speed = shaking ? cageSpeed(s, p) : 0
-    const settle = shaking ? 1 : Math.min(1, dt * 8)
     const m = balls.current
     if (!m) return
-    REST.forEach((b, i) => {
-      // carried up the front wall as the cage turns, then tumbling back through the middle
-      const churn = Math.sin(p.phase[i] + s * 9)
-      let angle = b.angle * (1 - 0.5 * speed) + speed * (1.05 + 0.55 * churn)
-      let dist = b.dist - speed * p.lift[i] * 0.38 * Math.abs(Math.sin(p.phase[i] * 1.3 + s * 11))
-      angle = P.ball[i].angle += (angle - P.ball[i].angle) * settle
-      dist = P.ball[i].dist += (dist - P.ball[i].dist) * settle
-      dist = Math.min(dist, b.room)
-      tmp.v.set(CAGE.center.x + b.x, CAGE.center.y - dist * Math.cos(angle), CAGE.center.z + dist * Math.sin(angle))
+    stepHeap(P.ball, REST, p, shaking ? s : null, dt)
+    P.ball.forEach((b, i) => {
+      tmp.v.set(CAGE.center.x + b.x, CAGE.center.y + b.y, CAGE.center.z + b.z)
       tmp.m.compose(tmp.v, tmp.q, tmp.s)
       m.setMatrixAt(i, tmp.m)
     })
