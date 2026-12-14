@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - In the **Globo** theme, the balls in the cage no longer pass through each other, at rest or while it turns.
 - In the **Globo** theme, the last ball rolls into the rack and settles upright, instead of turning upright with a jump as it lands.
+- The empty slot in the rack (or the film strip) stays in place while the last number travels to it, instead of disappearing until it lands.
 
 ## [1.1.0] - 2026-12-11
 
