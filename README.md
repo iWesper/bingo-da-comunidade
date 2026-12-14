@@ -11,7 +11,7 @@ Press Space and every number gets its own little show. Then check the cards toge
 
 <br>
 
-[![Play now](https://img.shields.io/badge/%E2%96%B6%20%20Play%20now-bingo--comunitario.vercel.app-e8c27a?style=for-the-badge&labelColor=3b2014)](https://bingo-comunitario.vercel.app/)
+[![Play now](https://img.shields.io/badge/%E2%96%B6%20%20Play%20now-bingo.luiscosta.dev-e8c27a?style=for-the-badge&labelColor=3b2014)](https://bingo.luiscosta.dev/)
 
 [![CI](https://github.com/iWesper/bingo-da-comunidade/actions/workflows/ci.yml/badge.svg)](https://github.com/iWesper/bingo-da-comunidade/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/iWesper/bingo-da-comunidade?label=release&color=8a4b2a)](https://github.com/iWesper/bingo-da-comunidade/releases)
@@ -114,7 +114,7 @@ Pick whichever fits. None of them costs anything.
 
 <br>
 
-Open **[bingo-comunitario.vercel.app](https://bingo-comunitario.vercel.app/)** on the laptop connected to the projector **while you still have internet**, and wait for *"Pronto para funcionar sem internet"* on the start card. From then on it runs offline on that laptop, even after a restart.
+Open **[bingo.luiscosta.dev](https://bingo.luiscosta.dev/)** on the laptop connected to the projector **while you still have internet**, and wait for *"Pronto para funcionar sem internet"* on the start card. From then on it runs offline on that laptop, even after a restart.
 
 It opens ready to play, with an example. To make it yours, press **Personalizar** on the start card: a panel opens beside the stage, and every change shows on the stage as you make it. Set your event's title, the theme, your cards (90 balls, 75 balls or your own range), the language and your prizes, with photos straight from your computer or phone. There's nothing to save: changes are kept as you go, and a deleted prize can be brought back with **Desfazer**. **Testar som e imagem** plays a sound and shows the whole stage, to check the projector and speakers before people arrive.
 
@@ -312,7 +312,7 @@ Ideas are welcome in [issues](https://github.com/iWesper/bingo-da-comunidade/iss
 
 ## Contributing
 
-Bug reports, ideas, themes and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md): it has a map of the code, how the checks work, and how versions and releases are made. Design notes behind the Castanhas theme are in [docs/DESIGN.md](docs/DESIGN.md). Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+Bug reports, ideas, themes and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md): it has a map of the code, how the checks work, and how versions and releases are made. Design notes behind the game and its themes are in [docs/DESIGN.md](docs/DESIGN.md). Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 This is a volunteer project, so replies may take a few days. For anything that isn't a public issue, write to [hello@luiscosta.dev](mailto:hello@luiscosta.dev).
 
@@ -341,7 +341,7 @@ O **Bingo da Comunidade** é um bingo de 90 números para projetar no palco. Foi
 
 ### Três formas de o usar
 
-1. **Abrir e jogar:** abre **[bingo-comunitario.vercel.app](https://bingo-comunitario.vercel.app/)** no computador que vai ligar ao projetor, **com internet**, e espera por *"Pronto para funcionar sem internet"*. A partir daí funciona sem rede nesse computador. Abre pronto a jogar, com um exemplo. Para o tornares teu, carrega em **Personalizar**: o título, o tema, os cartões, a língua e os prémios (com fotos do computador ou do telemóvel).
+1. **Abrir e jogar:** abre **[bingo.luiscosta.dev](https://bingo.luiscosta.dev/)** no computador que vai ligar ao projetor, **com internet**, e espera por *"Pronto para funcionar sem internet"*. A partir daí funciona sem rede nesse computador. Abre pronto a jogar, com um exemplo. Para o tornares teu, carrega em **Personalizar**: o título, o tema, os cartões, a língua e os prémios (com fotos do computador ou do telemóvel).
 2. **A tua cópia online, sem instalar nada:** faz *Fork* deste repositório no GitHub, edita o título e os prémios em [`src/config.ts`](src/config.ts) diretamente no site (o lápis ✏️) e importa o teu *fork* no [Vercel](https://vercel.com). Ficas com o teu próprio link.
 3. **No teu computador:** instala o [Node.js 22](https://nodejs.org) e o [pnpm](https://pnpm.io), e na pasta do projeto corre `pnpm install` e `pnpm build && pnpm preview`. É a opção para usar fotografias dos prémios que não queres pôr online.
 

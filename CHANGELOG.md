@@ -5,8 +5,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- A link to the game shared in a message or on social media shows a preview, with a picture of the game.
+
+### Changed
+
+- The game now lives at **[bingo.luiscosta.dev](https://bingo.luiscosta.dev/)**. A setup saved in the browser stays with the address it was made on: to bring one across, use **Guardar num ficheiro** on the old address and **Abrir um ficheiro** on the new one.
+- The name in the credit line links to the site of the person who made the game, in a new tab, so the game keeps running.
+
 ### Fixed
 
+- In the **Globo** theme, the balls in the cage no longer pass through each other, at rest or while it turns.
+- In the **Globo** theme, the last ball rolls into the rack and settles upright, instead of turning upright with a jump as it lands.
+- The empty slot in the rack (or the film strip) stays in place while the last number travels to it, instead of disappearing until it lands.
 - On a slow laptop, the 3D scene no longer blinks out for a moment when it lowers its resolution to keep up.
 
 ## [1.1.0] - 2026-12-11

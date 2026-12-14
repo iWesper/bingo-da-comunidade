@@ -34,31 +34,41 @@ export function FilmStrip({
     >
       <ol className="grid grid-cols-5 gap-[2.2cqw]">
         <AnimatePresence initial={false} mode="popLayout">
-          {numbers.map((n, i) => (
-            <motion.li
-              key={n}
-              data-reel={n}
-              layout
-              initial={false}
-              animate={{ opacity: n === incoming ? 0 : 1, x: 0 }}
-              transition={{ opacity: { duration: 0 }, layout: { type: 'spring', stiffness: 260, damping: 30 } }}
-              exit={{ opacity: 0, x: '-4cqw', transition: { type: 'spring', stiffness: 260, damping: 30 } }}
-              className={
-                colourOf
-                  ? 'rack-hole grid aspect-[5/4] place-items-center'
-                  : 'grid aspect-[5/4] place-items-center rounded-[0.6vh] bg-[linear-gradient(170deg,#6b4a37,#3b261c)]'
-              }
-              style={{ opacity: 0.55 + ((i + slots) / (HISTORY - 1)) * 0.45 }}
-            >
-              {colourOf ? (
-                <BallFace n={n} colour={colourOf(n)} className="h-[94%] shadow-[0_0.6vh_1vh_rgb(0_0_0/0.45)]" />
-              ) : (
-                <span className={`font-display leading-none text-paper ${format.letter(n) ? 'text-[8.5cqw]' : 'text-[11.5cqw]'}`}>
-                  <Num n={n} letter={format.letter(n)} letterClass="text-gold" />
-                </span>
-              )}
-            </motion.li>
-          ))}
+          {numbers.map((n, i) => {
+            // still on its way from the big number: the slot stays as it was until it lands
+            const landing = n === incoming
+            return (
+              <motion.li
+                key={n}
+                data-reel={n}
+                layout
+                initial={false}
+                animate={{ x: 0 }}
+                transition={{ layout: { type: 'spring', stiffness: 260, damping: 30 } }}
+                exit={{ opacity: 0, x: '-4cqw', transition: { type: 'spring', stiffness: 260, damping: 30 } }}
+                className={
+                  colourOf
+                    ? 'rack-hole grid aspect-[5/4] place-items-center'
+                    : `grid aspect-[5/4] place-items-center rounded-[0.6vh] ${landing ? 'bg-[#2a1b14]' : 'bg-[linear-gradient(170deg,#6b4a37,#3b261c)]'}`
+                }
+                style={{ opacity: 0.55 + ((i + slots) / (HISTORY - 1)) * 0.45 }}
+              >
+                {colourOf ? (
+                  <BallFace
+                    n={n}
+                    colour={colourOf(n)}
+                    className={`h-[94%] shadow-[0_0.6vh_1vh_rgb(0_0_0/0.45)] ${landing ? 'opacity-0' : ''}`}
+                  />
+                ) : (
+                  <span
+                    className={`font-display leading-none text-paper ${format.letter(n) ? 'text-[8.5cqw]' : 'text-[11.5cqw]'} ${landing ? 'opacity-0' : ''}`}
+                  >
+                    <Num n={n} letter={format.letter(n)} letterClass="text-gold" />
+                  </span>
+                )}
+              </motion.li>
+            )
+          })}
         </AnimatePresence>
         {Array.from({ length: slots }, (_, i) => (
           <li
