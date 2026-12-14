@@ -163,7 +163,7 @@ The version is shown on the title screen, so an organiser can always tell which 
 
 - **`CHANGELOG.md`** lists what changed in each version, in plain language ([Keep a Changelog](https://keepachangelog.com) format).
 - **Git tags** (`v1.2.0`) and **[GitHub Releases](https://github.com/iWesper/bingo-da-comunidade/releases)** mark each version. Download a release if you want a fixed version for your event.
-- **`main`** is always the latest, and it's what the [live site](https://bingo-comunitario.vercel.app/) runs. It deploys on every merge, so `main` must always be playable.
+- **`main`** is always the latest, and it's what the [live site](https://bingo.luiscosta.dev/) runs. It deploys on every merge, so `main` must always be playable.
 
 ### Making a release (maintainers)
 

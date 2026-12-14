@@ -5,7 +5,7 @@
   "description": "A 90-ball bingo for the stage, projected for the whole hall, with themes.",
   "license": "MIT",
   "author": "Luís Costa <hello@luiscosta.dev> (https://luiscosta.dev)",
-  "homepage": "https://bingo-comunitario.vercel.app/",
+  "homepage": "https://bingo.luiscosta.dev/",
   "repository": {
     "type": "git",
     "url": "https://github.com/iWesper/bingo-da-comunidade"

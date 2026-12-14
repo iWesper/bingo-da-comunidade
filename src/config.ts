@@ -1,5 +1,7 @@
 /** Who made the game, for the credit line on the start screen (hidden with `showCredit: false`). */
 export const CREDIT = 'Luís Costa · RH+ Rumo ao Horizonte Positivo · Capela de São José'
+/** The name in CREDIT that links to its author's site. */
+export const CREDIT_AUTHOR = { name: 'Luís Costa', url: 'https://luiscosta.dev' }
 
 import type { FormatKind } from './game/format'
 import type { Language } from './i18n/languages'

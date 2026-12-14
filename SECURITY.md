@@ -9,4 +9,4 @@ That keeps the attack surface small, but if you find something (for example, a w
 
 Please don't open a public issue for it. You'll get a reply within a week, and credit in the release notes if you'd like it.
 
-Only the latest release, and the [live site](https://bingo-comunitario.vercel.app/), get fixes.
+Only the latest release, and the [live site](https://bingo.luiscosta.dev/), get fixes.
