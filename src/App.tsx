@@ -10,6 +10,7 @@ import { useGameSounds, useSoundSetting } from './sound/useSound'
 import { BingoCheck } from './ui/BingoCheck'
 import { Board, BoardGrid } from './ui/Board'
 import { Celebration } from './ui/Celebration'
+import { Credit } from './ui/Credit'
 import { ConfirmDialog, type ConfirmSpec } from './ui/ConfirmDialog'
 import { FilmStrip, HISTORY } from './ui/FilmStrip'
 import type { HeroPoint } from './ui/heroPoint'
@@ -17,7 +18,6 @@ import { ReelGhost, type ReelHandoff } from './ui/ReelGhost'
 import { Modal } from './ui/Modal'
 import { Polaroid } from './ui/Polaroid'
 import { Prizes } from './ui/Prizes'
-import { CREDIT } from './config'
 import { useText } from './i18n/context'
 import { useSettings } from './settings/context'
 import { useTheme } from './themes/useTheme'
@@ -402,7 +402,7 @@ export default function App() {
           <motion.div {...CARD} className="paper relative w-[min(92vw,128vh)] -rotate-[1.2deg] px-[6vh] pt-[5vh] pb-[4vh] text-center portrait:px-[6vw] portrait:py-[8vw]">
             {cardHead(preview.focus)}
             {settings.showCredit && (
-              <p className={`mt-[4vh] font-type text-[1.7vh] text-ink-soft/80 portrait:text-[2.8vw] ${editing(preview.focus === 'credit')}`}>{t.start.credit(CREDIT)}</p>
+              <Credit link={false} className={`mt-[4vh] font-type text-[1.7vh] text-ink-soft/80 portrait:text-[2.8vw] ${editing(preview.focus === 'credit')}`} />
             )}
           </motion.div>
         </motion.div>
@@ -443,9 +443,7 @@ export default function App() {
             {!welcomed && <p className="mt-[1.5vh] font-type text-[1.9vh] text-ink portrait:text-[3vw]">{t.setup.hint}</p>}
             <OfflineStatus />
             {settings.showCredit && (
-              <p className="mt-[2vh] font-type text-[1.7vh] text-ink-soft/80 portrait:mt-[5vw] portrait:text-[2.8vw]">
-                {t.start.credit(CREDIT)}
-              </p>
+              <Credit className="mt-[2vh] font-type text-[1.7vh] text-ink-soft/80 portrait:mt-[5vw] portrait:text-[2.8vw]" />
             )}
             <p className="mt-[1vh] font-type text-[1.4vh] tracking-wider text-ink-soft/60 portrait:text-[2.4vw]">{t.start.version(__APP_VERSION__)}</p>
           </motion.div>

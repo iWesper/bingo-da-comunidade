@@ -39,6 +39,15 @@ test('the start card shows the game, the credit and the version', async ({ page 
   expect(errors).toEqual([]);
 });
 
+test('the credit links to who made the game, in a new tab', async ({ page }) => {
+  await page.goto('/?lite');
+  const link = page.getByRole('link', { name: 'Luís Costa' });
+  await expect(link).toHaveAttribute('href', 'https://luiscosta.dev');
+  await expect(link).toHaveAttribute('target', '_blank');
+  // The game's focus still starts on the safe choice, not on the link.
+  await expect(page.getByRole('button', { name: 'Começar jogo' })).toBeFocused();
+});
+
 test('a setup saved in the browser replaces the defaults', async ({ page }) => {
   await page.addInitScript(() => {
     const setup = { app: 'bingo-da-comunidade', version: 1, settings: { title: 'Bingo de Natal', showCredit: false, prizes: [] } };
