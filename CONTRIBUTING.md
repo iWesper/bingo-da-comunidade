@@ -44,7 +44,7 @@ pnpm dev          # http://localhost:5173
 | --- | --- |
 | `src/game/` | The game itself: draws, undo, saved state, offline status, the reveal timeline. `game.ts` is a pure reducer, unit-tested. |
 | `src/themes/` | **Themes:** one folder each (`globo/`, `castanhas/`) with its 2D scene, optional 3D scene, sounds and words. `catalog.ts` lists them. |
-| `src/stage/` | What every theme's scene sits on: the 3D canvas (lights, film grade, falling back to 2D) and the reveal timeline. |
+| `src/stage/` | What every theme's scene sits on: the 3D canvas (when to draw, lowering the resolution, falling back to 2D), the materials, glows and shadows, textures painted in code, and the reveal timeline. |
 | `src/ui/` | Board, card check, prizes, dialogs, buttons, and how the number is shown: on a Polaroid with a film strip (`Polaroid`, `FilmStrip`, `ReelGhost`), or as a bingo ball with a rack (`BallFace`) when the theme asks for it. |
 | `src/sound/` | Synthesised sounds (no audio files). |
 | `src/config.ts`, `src/presets/` | The default event setup: title, place, prizes. |
@@ -98,6 +98,10 @@ has every part. A theme gives the game four things, typed in [`src/themes/types.
    on its own. It plays the same stages as the 3D: `idle`, `shake`, `pop`, `land`, `done`.
 2. **A 3D scene** (optional): a React Three Fiber scene inside the shared `Canvas3D`, loaded
    lazily so three.js never slows the first load. Leave it out and the theme is 2D everywhere.
+   It's drawn only while a number comes out; if something keeps moving between numbers, like a
+   fire, ask for a low rate with `idleFps`. Use the materials in `src/stage/surface.ts` and the
+   glows and shadows in `src/stage/effects.ts` rather than lights and full-screen effects, which
+   cost the most on an old laptop. `?fps` shows how much is being drawn.
 3. **Sounds**: `rattle`, `pop` and `land`, synthesised in code with the helpers in
    [`src/sound/sfx.ts`](src/sound/sfx.ts). No audio files.
 4. **Words**, in every language: the theme's name and one-line description for the setup,

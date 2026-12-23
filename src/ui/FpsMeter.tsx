@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
+import { stats } from '../stage/stats'
 
-/** Debug: `?fps` shows the real frame rate (and the 3D render resolution) in a corner. */
+/** Debug: `?fps` shows the page's frame rate, how many 3D frames were drawn and at what resolution, in a corner. */
 export const SHOW_FPS = new URLSearchParams(window.location.search).has('fps')
 
 export function FpsMeter() {
@@ -11,13 +12,15 @@ export function FpsMeter() {
     let t0 = performance.now()
     let worst = 0
     let last = t0
+    let drawn = stats.frames
     const loop = (now: number) => {
       frames++
       worst = Math.max(worst, now - last)
       last = now
       if (now - t0 >= 1000) {
-        const dpr = (window as unknown as { __dpr?: number }).__dpr
-        setText(`${Math.round((frames * 1000) / (now - t0))} fps · pior ${Math.round(worst)} ms${dpr ? ` · dpr ${dpr}` : ''}`)
+        const scene = stats.dpr === null ? '' : ` · 3D ${stats.frames - drawn}/s · dpr ${stats.dpr}`
+        drawn = stats.frames
+        setText(`${Math.round((frames * 1000) / (now - t0))} fps · pior ${Math.round(worst)} ms${scene}`)
         frames = 0
         worst = 0
         t0 = now

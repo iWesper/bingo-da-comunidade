@@ -12,7 +12,7 @@ One laptop runs the game, mirrored to a projector in a hall. One volunteer opera
 - **Fair.** Numbers are drawn with `crypto.getRandomValues`, uniformly from the ones left. No duplicates.
 - **Nothing lost.** A refresh or a closed tab mid-game loses nothing: the game and the setup are kept in `localStorage`.
 - **Works without wifi.** After the first visit the whole app is cached (PWA), 3D and fonts included.
-- **Never stutters on stage.** On a slow laptop the 3D lowers its resolution, then falls back to the theme's flat 2D scene. Reduced motion gets a still scene.
+- **Never stutters on stage.** The 3D is drawn only when something moves. On a slow laptop the 3D lowers its resolution, then falls back to the theme's flat 2D scene. Reduced motion gets a still scene.
 - **Hard to misclick.** Bingo, new game and undo each go through a confirmation or a panel. Focus starts on the safe choice.
 
 ## The game
@@ -38,7 +38,7 @@ Paper, ink and gold stay the same in every theme. Two ship with the game.
 ### Globo 🎱, the default
 
 - **A parish hall in the evening:** green walls fading into the dark, a lamp over the table. Picked to fit any party, at any time of year.
-- **The cage** is a brass wire ball (rings through the axle and rings around it) on a wooden board, turned by a crank, with a brass dish on the right. The balls inside don't turn with the cage: they're carried up the front wall as it turns and tumble back through the middle. They're kept apart every frame, so they roll over each other instead of through (`src/themes/globo/heap.ts`).
+- **The cage** is a brass wire ball (rings through the axle and rings around it) between two turned brass posts on a wooden board, turned by a crank, with a brass dish on the right. The wood's grain, varnish and the cage's shadow are painted once, when the scene loads. The balls inside don't turn with the cage: they're carried up the front wall as it turns and tumble back through the middle. They're kept apart every frame, so they roll over each other instead of through (`src/themes/globo/heap.ts`), and the blank disc on each one shows it rolling.
 - **The number** shows on a big bingo ball in the drawn ball's colour, and the last five sit in a **wooden rack**.
 
 **The reveal:**
@@ -51,7 +51,8 @@ Paper, ink and gold stay the same in every theme. Two ship with the game.
 
 - **Vintage scrapbook:** cream paper, burgundy-brown ink, kraft, gold stars, tape, a film strip, a Polaroid, ticket-stub buttons and film grain. A table by the fire, with firelight low on the left.
 - **Layout:** the roaster and the film strip (the previous five numbers, filling from the left) on the left; the Polaroid takes the full height on the right. Only the number gets a frame; the roaster sits unframed on the page.
-- **The roaster** is a procedural 3D clay *assador de castanhas*. It follows the traditional shape (holes only in the bottom, over the embers, and a hollow side handle) but with a wide open mouth, so the heap of chestnuts reads from the back of the hall. Claymation look with a film grade: grain, sepia, vignette, flicker. The chestnut's path is scripted, not physics.
+- **The roaster** is a procedural 3D clay *assador de castanhas*. It follows the traditional shape (holes only in the bottom, over the embers, and a hollow side handle) but with a wide open mouth, so the heap of chestnuts reads from the back of the hall. Claymation look: hand-thrown clay with a dripped glaze and soot, on a warm film curve. The chestnut's path is scripted, not physics.
+- **The fire** is the one thing that moves between numbers. It's a ring of flame around the pan, a bed of embers, sparks and steam, drawn about 20 times a second. The pan and chestnuts don't move then, so they're drawn once and kept as a picture until the next toss.
 
 **The reveal:**
 
@@ -79,7 +80,7 @@ Web Audio, synthesised in code, **off by default** with a mute toggle. Each them
 
 ## Stack
 
-Vite, React, TypeScript, Tailwind v4 and Motion. React Three Fiber and postprocessing for 3D. vite-plugin-pwa for offline. Fonts self-hosted with Fontsource.
+Vite, React, TypeScript, Tailwind v4 and Motion. React Three Fiber for 3D, with its own small materials (`src/stage/surface.ts`): the light is baked into a texture, and glows and shadows are sprites, so there are no lights or full-screen passes to pay for on every frame. vite-plugin-pwa for offline. Fonts self-hosted with Fontsource.
 
 ## Not planned
 

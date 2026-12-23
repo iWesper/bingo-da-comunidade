@@ -1,39 +1,36 @@
-import * as THREE from 'three'
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { useMemo, type RefObject } from 'react'
+import { useThree } from '@react-three/fiber'
+import { bakeLight } from '../../stage/bake'
 import { Canvas3D } from '../../stage/Canvas3D'
+import { sceneLook, surface } from '../../stage/surface'
+import type { Timeline } from '../../stage/timeline'
 import type { Stage3DProps } from '../types'
 import { Ball } from './Ball'
 import { Cage } from './Cage'
 import { HERO_CENTER } from './geometry'
+import { ROOM, STAND } from './look'
 
-const LIGHTS = (
-  <>
-    <ambientLight intensity={0.35} color="#fff1dc" />
-    {/* a warm lamp above and to the left, a cooler fill from the right */}
-    <directionalLight position={[-3, 6, 4]} intensity={2.2} color="#ffe6c4" />
-    <directionalLight position={[4, 2.5, -2]} intensity={0.7} color="#cfe2ff" />
-    <pointLight position={[2.3, 1.4, 1.6]} intensity={2.5} distance={4} decay={2} color="#ffd9a0" />
-  </>
-)
-
-/** Brass needs something to reflect: a soft room, generated here (no image to download). */
-function giveReflections(gl: THREE.WebGLRenderer, scene: THREE.Scene) {
-  const pmrem = new THREE.PMREMGenerator(gl)
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
-  scene.environmentIntensity = 0.55
-  pmrem.dispose()
+function Scene({ tl }: { tl: RefObject<Timeline> }) {
+  const gl = useThree((s) => s.gl)
+  const { shared, stand, dish } = useMemo(() => {
+    // colours stay true, so the ball in the dish matches the big one with the number
+    const shared = sceneLook(bakeLight(gl, ROOM))
+    const dish = { value: 0 } // how much of the dish's light the ball takes
+    return { shared, dish, stand: surface(shared, { paint: STAND, metal: true, uniforms: { uBall: dish } }) }
+  }, [gl])
+  return (
+    <>
+      <Cage tl={tl} shared={shared} stand={stand} />
+      <Ball tl={tl} shared={shared} dish={dish} />
+    </>
+  )
 }
 
 /** The wire cage: wound round, a ball drops out, flies over and lands in its dish. */
 export default function GloboStage3D(props: Stage3DProps) {
   return (
-    <Canvas3D {...props} heroCenter={HERO_CENTER} lights={LIGHTS} bloom={0.6} sepia={0.08} onCreated={giveReflections}>
-      {(tl) => (
-        <>
-          <Cage tl={tl} />
-          <Ball tl={tl} />
-        </>
-      )}
+    <Canvas3D {...props} heroCenter={HERO_CENTER}>
+      {(tl) => <Scene tl={tl} />}
     </Canvas3D>
   )
 }

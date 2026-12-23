@@ -1,269 +1,161 @@
 import * as THREE from 'three'
-import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { mulberry32, simplex } from '../../stage/noise'
 
 const v = (x: number, y: number) => new THREE.Vector2(x, y)
 
 /**
  * Clay chestnut roaster (assador de castanhas). Real ones narrow to a small mouth; this one
- * keeps the traditional holes-in-the-bottom and side handle but opens wide, so from the back
- * of the hall you can see the heap of chestnuts inside. Outer wall, base to lip (radius, height).
+ * keeps the traditional holes low down, over the embers, and the side handle, but opens wide,
+ * so from the back of the hall you can see the heap of chestnuts inside. Outer wall, base to
+ * lip (radius, height), then back down the inside.
  */
-export const OUTER = [
-  v(0.001, 0),
-  v(0.6, 0),
-  v(0.88, 0.06),
-  v(1.06, 0.22),
-  v(1.14, 0.42),
-  v(1.12, 0.6),
-  v(1.05, 0.74),
-  v(1.01, 0.82),
-  v(1.06, 0.87),
-  v(1.1, 0.9),
-]
-const INNER = [
-  v(1.03, 0.92),
-  v(0.97, 0.86),
-  v(1.01, 0.74),
-  v(1.07, 0.6),
-  v(1.08, 0.42),
-  v(1.0, 0.24),
-  v(0.84, 0.11),
-  v(0.001, 0.09),
-]
+const OUTER = [v(0.001, 0), v(0.6, 0), v(0.78, 0.02), v(0.9, 0.07), v(1.0, 0.14), v(1.07, 0.23), v(1.12, 0.34), v(1.14, 0.45), v(1.125, 0.57), v(1.09, 0.68), v(1.045, 0.77), v(1.02, 0.82), v(1.04, 0.855), v(1.085, 0.88), v(1.1, 0.905), v(1.085, 0.93)]
+const INNER = [v(1.04, 0.935), v(0.99, 0.9), v(0.97, 0.85), v(0.99, 0.76), v(1.05, 0.62), v(1.07, 0.45), v(1.0, 0.25), v(0.84, 0.12), v(0.001, 0.1)]
+/** Where the lip turns over, as a share of the way along the wall (the pot's uv.y). */
+export const LIP = (OUTER.length - 0.5) / (OUTER.length + INNER.length - 1)
 
-/** Radius of the outer wall at height y (linear between profile points). */
-export function outerRadiusAt(y: number) {
-  for (let i = 1; i < OUTER.length; i++) {
-    const a = OUTER[i - 1]
-    const b = OUTER[i]
-    if (y <= b.y) {
-      const t = (y - a.y) / (b.y - a.y || 1)
-      return { r: a.x + (b.x - a.x) * t, slope: (b.x - a.x) / (b.y - a.y || 1) }
-    }
+/** Handmade wobble: nothing thrown by hand is quite round. */
+const potWobble = (angle: number, y: number) => 1 + simplex.noise3d(Math.cos(angle) * 1.3, y * 2.2, Math.sin(angle) * 1.3) * 0.018
+
+/**
+ * Where a round shape closes, both ends of the seam have vertices of their own: share their
+ * normals so it doesn't show. A lathe stores its points column by column; a ball, row by row,
+ * `across` of them in each.
+ */
+function closeSeam(geo: THREE.BufferGeometry, rows: number, across?: number) {
+  const n = geo.attributes.normal
+  const a = new THREE.Vector3()
+  const b = new THREE.Vector3()
+  for (let i = 0; i < rows; i++) {
+    const first = across ? i * across : i
+    const last = across ? first + across - 1 : n.count - rows + i
+    a.fromBufferAttribute(n, first).add(b.fromBufferAttribute(n, last)).normalize()
+    n.setXYZ(first, a.x, a.y, a.z)
+    n.setXYZ(last, a.x, a.y, a.z)
   }
-  return { r: OUTER.at(-1)!.x, slope: 0 }
 }
 
-/** Handmade wobble: same function for the pot and the holes so they stay on the surface. */
-export function potWobble(angle: number, y: number) {
-  return 1 + simplex.noise3d(Math.cos(angle) * 1.3, y * 2.2, Math.sin(angle) * 1.3) * 0.018
-}
-
+/** The pot and its hollow handle. uv.x goes once round the pot, uv.y up the outside and down the inside; the handle's uv.x is negative. */
 export function makePotGeometry() {
-  const geo = new THREE.LatheGeometry([...OUTER, ...INNER], 72)
-  const pos = geo.attributes.position
-  const colors = new Float32Array(pos.count * 3)
-  const soot = new THREE.Color('#3a1c10')
-  const clay = new THREE.Color('#c0663a')
-  const inside = new THREE.Color('#4a2314')
-  const c = new THREE.Color()
+  const profile = [...OUTER, ...INNER]
+  const pot = new THREE.LatheGeometry(profile, 80)
+  const pos = pot.attributes.position
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i)
     const y = pos.getY(i)
     const z = pos.getZ(i)
-    const angle = Math.atan2(z, x)
-    const w = potWobble(angle, y)
-    pos.setXYZ(i, x * w, y, z * w)
-    // Soot from the fire low down, plain clay higher up, darker inside.
-    const r = Math.hypot(x, z)
-    const isInner = i % (OUTER.length + INNER.length) >= OUTER.length
-    const t = THREE.MathUtils.smoothstep(y, 0.05, 0.55)
-    c.copy(soot).lerp(clay, t)
-    if (isInner && r < 1.06) c.lerp(inside, 0.75)
-    c.offsetHSL(0, 0, simplex.noise3d(x * 6, y * 6, z * 6) * 0.035)
-    colors.set([c.r, c.g, c.b], i * 3)
+    const w = potWobble(Math.atan2(z, x), y)
+    pos.setXYZ(i, x * w, y + simplex.noise(x * 1.4 + 5, z * 1.4) * 0.012, z * w)
   }
-  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3))
-  return weld(geo)
-}
+  pot.computeVertexNormals()
+  closeSeam(pot, profile.length)
 
-/** Lathe/sphere seams have duplicated vertices; merge them so normals are smooth across the seam. */
-function weld(geo: THREE.BufferGeometry) {
-  geo.deleteAttribute('normal')
-  geo.deleteAttribute('uv')
-  const merged = mergeVertices(geo, 1e-4)
-  merged.computeVertexNormals()
+  // flared where it joins the pot, a rolled lip at the open end
+  const tube = [v(0.17, -0.02), v(0.135, 0.05), v(0.112, 0.14), v(0.103, 0.3), v(0.108, 0.46), v(0.118, 0.56), v(0.138, 0.6), v(0.14, 0.625), v(0.12, 0.64), v(0.095, 0.62), v(0.088, 0.5), v(0.085, 0.2)]
+  const handle = new THREE.LatheGeometry(tube, 28)
+  const huv = handle.attributes.uv
+  for (let i = 0; i < huv.count; i++) huv.setXY(i, -1 - huv.getX(i), huv.getY(i))
+  // out to the left and a little towards the back, tipped up
+  handle.rotateZ(Math.PI / 2 - 0.3).translate(-1.07, 0.55, 0).rotateY(-0.42)
+  const merged = mergeGeometries([pot, handle])!
+  pot.dispose()
+  handle.dispose()
   return merged
 }
 
-/** Matrices for the holes punched in the wall, each oriented to the surface normal. */
-export function makeHoleTransforms() {
-  const out: { matrix: THREE.Matrix4; height: number }[] = []
-  // Only round the bottom, where the embers are: the fire glows through them.
-  const rows = [0.06, 0.15]
-  const q = new THREE.Quaternion()
-  const z = new THREE.Vector3(0, 0, 1)
-  rows.forEach((y, row) => {
-    const count = 20
-    for (let k = 0; k < count; k++) {
-      const angle = ((k + (row % 2) * 0.5) / count) * Math.PI * 2
-      const { r, slope } = outerRadiusAt(y)
-      const rr = r * potWobble(angle, y) + 0.009
-      const p = new THREE.Vector3(Math.cos(angle) * rr, y, Math.sin(angle) * rr)
-      const n = new THREE.Vector3(Math.cos(angle), -slope, Math.sin(angle)).normalize()
-      q.setFromUnitVectors(z, n)
-      out.push({ matrix: new THREE.Matrix4().compose(p, q, new THREE.Vector3(1, 1, 1)), height: y })
-    }
-  })
-  return out
-}
-
 /**
- * Chestnut: squashed lumpy sphere with a pointed tip and the pale flat base (hilum).
+ * Chestnut: a rounded body, fuller on one side, drawn up to a small point, sitting on its
+ * broad pale base. The shell's colours are painted by the material from the same coordinates.
  * phiStart/phiLength let us build the two halves of the cracking one.
  */
-export function makeChestnutGeometry(seed: number, phiStart = 0, phiLength = Math.PI * 2) {
-  const geo = new THREE.SphereGeometry(1, 36, 26, phiStart, phiLength)
+export function makeChestnutGeometry(seed: number, [across, up]: [number, number] = [24, 18], phiStart = 0, phiLength = Math.PI * 2) {
+  const geo = new THREE.SphereGeometry(1, across, up, phiStart, phiLength)
   const pos = geo.attributes.position
-  const colors = new Float32Array(pos.count * 3)
-  const shell = new THREE.Color('#7a3417')
-  const shellHi = new THREE.Color('#a35a2a')
-  const base = new THREE.Color('#c8a274')
-  const c = new THREE.Color()
+  const normal = geo.attributes.normal
+  /** Where a point of the unit ball ends up on the chestnut. */
+  const shape = (p: THREE.Vector3, out: THREE.Vector3) => {
+    const h = p.y
+    // shoulders pulled in towards the tip in a soft curve, then a short point
+    const taper = 1 - 0.1 * THREE.MathUtils.smoothstep(h, 0.2, 1)
+    const tip = Math.max(0, h - 0.93) / 0.07
+    let y = h * 0.94 + tip * tip * 0.15
+    if (h < -0.42) y = -0.42 + (h + 0.42) * 0.16 // the broad base
+    const n = 1 + simplex.noise3d(p.x * 1.1 + seed, h * 1.1, p.z * 1.1) * 0.045
+    const belly = p.z > 0 ? 0.78 : 0.62 // one face flatter than the other
+    return out.set(p.x * taper * 1.1 * n, y * 0.92, p.z * taper * belly * n)
+  }
   const p = new THREE.Vector3()
+  const a = new THREE.Vector3()
+  const b = new THREE.Vector3()
+  const c = new THREE.Vector3()
+  const t1 = new THREE.Vector3()
+  const t2 = new THREE.Vector3()
   for (let i = 0; i < pos.count; i++) {
-    p.fromBufferAttribute(pos, i)
-    const n = simplex.noise3d(p.x * 1.8 + seed, p.y * 1.8, p.z * 1.8)
-    const r = 1 + n * 0.06
-    let { x, y, z } = p.clone().multiplyScalar(r)
-    // tip
-    if (y > 0.8) {
-      const k = (y - 0.8) / 0.2
-      y += k * k * 0.22
-      x *= 1 - k * 0.6
-      z *= 1 - k * 0.6
-    }
-    // wide flat base
-    if (y < -0.5) y = -0.5 + (y + 0.5) * 0.2
-    pos.setXYZ(i, x * 1.12, y * 0.82, z * 0.72)
-    // colour: glossy brown with faint vertical streaks, beige base patch
-    const streak = Math.sin(Math.atan2(z, x) * 14 + n * 4) * 0.5 + 0.5
-    c.copy(shell).lerp(shellHi, streak * 0.45)
-    const b = THREE.MathUtils.smoothstep(-y, 0.38, 0.5)
-    c.lerp(base, b)
-    colors.set([c.r, c.g, c.b], i * 3)
+    p.fromBufferAttribute(pos, i).normalize()
+    shape(p, a)
+    pos.setXYZ(i, a.x, a.y, a.z)
+    // the slope from two neighbouring points, so there's no seam and no pinch at the poles
+    t1.set(p.y, -p.x, 0)
+    if (t1.lengthSq() < 1e-3) t1.set(0, p.z, -p.y)
+    t1.normalize()
+    t2.crossVectors(p, t1)
+    shape(b.copy(p).addScaledVector(t1, 0.02).normalize(), b)
+    shape(c.copy(p).addScaledVector(t2, 0.02).normalize(), c)
+    b.sub(a)
+    c.sub(a)
+    b.cross(c).normalize()
+    if (b.dot(p) < 0) b.negate()
+    normal.setXYZ(i, b.x, b.y, b.z)
   }
-  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3))
-  if (phiLength < Math.PI * 2) {
-    geo.computeVertexNormals()
-    return geo
-  }
-  return weld(geo)
-}
-
-
-/**
- * The lower layers of the heap, faked: a shallow dome just under the 3D chestnuts, painted with
- * packed chestnuts. One draw call instead of dozens of meshes, and it stops the empty, fire-lit
- * inside of the pot showing through the gaps, so the pot reads as full.
- */
-export function makeHeapBedGeometry(radius = 1.0, dome = 0.1) {
-  // RingGeometry (unlike CircleGeometry) has inner rings to bend, and planar UVs for the painting.
-  const geo = new THREE.RingGeometry(0.001, radius, 48, 6)
-  const pos = geo.attributes.position
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i)
-    const y = pos.getY(i)
-    const r = Math.hypot(x, y) / radius
-    pos.setZ(i, dome * (1 - r * r) + simplex.noise(x * 3, y * 3) * 0.015)
-  }
-  geo.rotateX(-Math.PI / 2)
-  geo.computeVertexNormals()
   return geo
 }
 
-/** Top-down painting of packed chestnuts for the bed (colour + a matching height map for bump). */
-export function paintHeapBed(size = 512) {
-  const colour = document.createElement('canvas')
-  const height = document.createElement('canvas')
-  colour.width = colour.height = height.width = height.height = size
-  const c = colour.getContext('2d')!
-  const h = height.getContext('2d')!
-  c.fillStyle = '#1c0b05' // deep gaps between the chestnuts
-  c.fillRect(0, 0, size, size)
-  h.fillStyle = '#000'
-  h.fillRect(0, 0, size, size)
-
-  const rand = mulberry32(97)
-  const nuts: { x: number; y: number; r: number; a: number; tone: number; base: boolean }[] = []
-  // jittered grid, a little denser than touching so they overlap like a real heap
-  const cells = 7
-  const step = size / cells
-  for (let gy = 0; gy < cells; gy++) {
-    for (let gx = 0; gx < cells; gx++) {
-      nuts.push({
-        x: (gx + 0.5 + (rand() - 0.5) * 0.7) * step,
-        y: (gy + 0.5 + (rand() - 0.5) * 0.7) * step,
-        r: step * (0.52 + rand() * 0.12),
-        a: rand() * Math.PI,
-        tone: rand(),
-        base: rand() < 0.2,
-      })
-    }
+/** The roasted chestnut inside the shell: creamy, folded like a walnut but softer. */
+export function makeFleshGeometry() {
+  const g = new THREE.SphereGeometry(0.66, 36, 26)
+  const p = g.attributes.position
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i)
+    const y = p.getY(i)
+    const z = p.getZ(i)
+    const fold = Math.abs(simplex.noise3d(x * 2.1, y * 1.2, z * 2.1))
+    const w = 0.95 + Math.min(fold, 0.35) * 0.26 + simplex.noise3d(x * 5, y * 5, z * 5) * 0.012
+    p.setXYZ(i, x * w, y * w * 0.88, z * w * 0.66)
   }
-  // back to front (top of the image is the far side), so nearer ones overlap the farther ones
-  nuts.sort((p, q) => p.y - q.y)
-  const shell = new THREE.Color('#7a3417')
-  const hi = new THREE.Color('#a35a2a')
-  const tmp = new THREE.Color()
-  for (const n of nuts) {
-    c.save()
-    c.translate(n.x, n.y)
-    c.rotate(n.a)
-    // contact shadow
-    c.fillStyle = 'rgba(10,3,1,0.65)'
-    c.beginPath()
-    c.ellipse(0, n.r * 0.12, n.r * 1.08, n.r * 0.86, 0, 0, Math.PI * 2)
-    c.fill()
-    // the nut: a rounded body with a little pointed tip
-    const body = new Path2D()
-    body.ellipse(0, 0, n.r, n.r * 0.78, 0, Math.PI * 0.15, Math.PI * 1.85)
-    body.quadraticCurveTo(n.r * 1.25, 0, n.r * Math.cos(Math.PI * 0.15), n.r * 0.78 * Math.sin(Math.PI * 0.15))
-    const g = c.createRadialGradient(-n.r * 0.3, -n.r * 0.3, n.r * 0.05, 0, 0, n.r * 1.1)
-    tmp.copy(shell).lerp(hi, n.tone * 0.6)
-    g.addColorStop(0, `#${tmp.clone().offsetHSL(0, 0, 0.12).getHexString()}`)
-    g.addColorStop(0.55, `#${tmp.getHexString()}`)
-    g.addColorStop(1, '#3a160a')
-    c.fillStyle = g
-    c.fill(body)
-    // the pale flat base on some of them
-    if (n.base) {
-      c.fillStyle = 'rgba(200,162,116,0.4)'
-      c.beginPath()
-      c.ellipse(-n.r * 0.55, 0, n.r * 0.32, n.r * 0.58, 0, 0, Math.PI * 2)
-      c.fill()
-    }
-    // glossy streak
-    c.strokeStyle = 'rgba(255,214,170,0.22)'
-    c.lineWidth = n.r * 0.12
-    c.lineCap = 'round'
-    c.beginPath()
-    c.arc(0, 0, n.r * 0.55, Math.PI * 1.1, Math.PI * 1.45)
-    c.stroke()
-    c.restore()
-
-    // height: a soft dome per nut, so the bump map gives each one its own rounded shading
-    h.save()
-    h.translate(n.x, n.y)
-    h.rotate(n.a)
-    h.scale(1, 0.78)
-    const hg = h.createRadialGradient(0, 0, 0, 0, 0, n.r)
-    hg.addColorStop(0, '#fff')
-    hg.addColorStop(0.7, '#999')
-    hg.addColorStop(1, 'rgba(0,0,0,0)')
-    h.fillStyle = hg
-    h.beginPath()
-    h.arc(0, 0, n.r, 0, Math.PI * 2)
-    h.fill()
-    h.restore()
-  }
-  // the edge of the heap, against the wall, sits in shadow
-  const v = c.createRadialGradient(size / 2, size / 2, size * 0.36, size / 2, size / 2, size * 0.5)
-  v.addColorStop(0, 'rgba(20,8,3,0)')
-  v.addColorStop(1, 'rgba(20,8,3,0.5)')
-  c.fillStyle = v
-  c.fillRect(0, 0, size, size)
-  return { colour, height }
+  g.computeVertexNormals()
+  closeSeam(g, 27, 37)
+  return g
 }
 
+/** Corners shared between the faces that meet there, so the light runs over them smoothly. */
+function roundOff(geo: THREE.BufferGeometry) {
+  geo.deleteAttribute('normal')
+  geo.deleteAttribute('uv')
+  return mergeVertices(geo, 1e-3)
+}
+
+/** A lump of charcoal. */
+export function makeCoalGeometry() {
+  const g = roundOff(new THREE.IcosahedronGeometry(1, 2))
+  const p = g.attributes.position
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i)
+    const y = p.getY(i)
+    const z = p.getZ(i)
+    const w = 0.9 + simplex.noise3d(x * 1.1, y * 1.1, z * 1.1) * 0.3 + simplex.noise3d(x * 3, y * 3, z * 3) * 0.05
+    p.setXYZ(i, x * w, y * w * 0.72, z * w)
+  }
+  g.computeVertexNormals()
+  return g
+}
+
+/** Where things lie around the fire: angle, distance and size, scattered but the same every time. */
+export function scatter(count: number, seed: number, near: number, far: number) {
+  const r = mulberry32(seed)
+  return Array.from({ length: count }, (_, i) => {
+    const a = ((i + r() * 0.8) / count) * Math.PI * 2 * 2.618
+    const d = near + Math.sqrt(r()) * (far - near)
+    return { x: Math.cos(a) * d, z: Math.sin(a) * d, d, size: r(), turn: r() * Math.PI * 2, seed: r() }
+  })
+}
