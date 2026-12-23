@@ -92,7 +92,7 @@ const DPR_STEPS = [Math.min(window.devicePixelRatio || 1, 1.25), 1, 0.75].filter
 function Pace({ tl, covered, idleFps, onTooSlow, judge }: { tl: RefObject<Timeline>; covered: boolean; idleFps: number; onTooSlow: () => void; judge: ReturnType<typeof frameJudge> }) {
   const { gl, invalidate, setDpr } = useThree()
   const { stage, hasNumber, seed, still } = tl.current
-  const clock = useRef({ last: 0, changed: 0, timer: 0, moving: false })
+  const clock = useRef({ last: 0, settled: 0, timer: 0, moving: false, idling: false })
 
   useFrame(() => {
     const t = tl.current
@@ -100,7 +100,8 @@ function Pace({ tl, covered, idleFps, onTooSlow, judge }: { tl: RefObject<Timeli
     const now = performance.now()
     const ms = now - c.last
     c.last = now
-    t.dt = frameStep(ms)
+    t.dt = frameStep(ms, !c.moving && !c.idling)
+    c.settled += t.dt * 1000
     if (!t.still) t.time += t.dt
     stats.frames++
 
@@ -112,9 +113,9 @@ function Pace({ tl, covered, idleFps, onTooSlow, judge }: { tl: RefObject<Timeli
       else if (verdict === 'give-up') onTooSlow()
     }
 
-    const wait = nextFrameIn({ revealing: t.stage !== 'done', sinceChange: (now - c.changed) / SLOW, still: t.still, covered, idleFps })
+    const wait = nextFrameIn({ revealing: t.stage !== 'done', sinceChange: c.settled / SLOW, still: t.still, covered, idleFps })
     c.moving = wait === 0
-    t.resting = wait !== null && wait > 0
+    t.resting = c.idling = wait !== null && wait > 0
     clearTimeout(c.timer)
     if (wait === null) return
     if (wait === 0 && !STOP_MOTION) invalidate()
@@ -123,8 +124,8 @@ function Pace({ tl, covered, idleFps, onTooSlow, judge }: { tl: RefObject<Timeli
 
   useEffect(() => {
     const c = clock.current
-    c.changed = performance.now()
-    c.moving = false
+    c.settled = 0
+    c.moving = c.idling = false
     invalidate()
     return () => clearTimeout(c.timer)
   }, [invalidate, stage, hasNumber, seed, still, covered, idleFps])

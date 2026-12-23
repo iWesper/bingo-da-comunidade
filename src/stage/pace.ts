@@ -4,13 +4,17 @@
  * so the scene runs at full speed only while something moves, and rests in between.
  */
 
-/** How long things take to come to rest after the last change (a cut-short toss, balls settling), in ms. */
+/**
+ * How long things take to come to rest after the last change (a cut-short toss, balls settling),
+ * in ms of the scene's own time: the sum of its steps (frameStep), not the clock on the wall. On a
+ * slow computer that takes longer, but nothing is ever left frozen halfway.
+ */
 export const SETTLE = 1600
 
 export interface PaceInput {
   /** a number is being revealed */
   revealing: boolean
-  /** ms since anything last changed (stage, number, uncovered…) */
+  /** ms the scene has moved since anything last changed (stage, number, uncovered…) */
   sinceChange: number
   /** reduced motion: a still picture */
   still: boolean
@@ -28,9 +32,13 @@ export function nextFrameIn({ revealing, sinceChange, still, covered, idleFps }:
   return idleFps > 0 ? Math.max(1, 1000 / idleFps - 8) : null
 }
 
-/** Seconds to move the scene forward. Waking from a rest counts as one ordinary frame, not as the whole nap. */
-export function frameStep(ms: number): number {
-  return ms > 250 ? 1 / 60 : ms / 1000
+/**
+ * Seconds to move the scene forward, `ms` after the last frame. Waking from a rest counts as one
+ * ordinary frame, not as the whole nap; and one very slow frame moves things a tenth of a second
+ * at most, so nothing jumps.
+ */
+export function frameStep(ms: number, waking: boolean): number {
+  return waking ? 1 / 60 : Math.min(ms / 1000, 0.1)
 }
 
 export type Verdict = 'lower' | 'give-up' | null

@@ -21,8 +21,21 @@ describe('when the scene draws', () => {
     expect(nextFrameIn({ ...idle, revealing: true, still: true, idleFps: 20 })).toBeNull()
   })
   it('wakes up without jumping ahead', () => {
-    expect(frameStep(16)).toBeCloseTo(0.016)
-    expect(frameStep(60_000)).toBeCloseTo(1 / 60)
+    expect(frameStep(16, false)).toBeCloseTo(0.016)
+    expect(frameStep(60_000, true)).toBeCloseTo(1 / 60)
+  })
+  it.each([16, 100, 400, 1000])('lets things finish moving before it stops, at %i ms a frame', (ms) => {
+    // something growing to full size the way the scenes ease: 14 times a second towards the end
+    let size = 0
+    let moved = 0
+    let waking = true
+    while (nextFrameIn({ ...idle, sinceChange: moved }) === 0) {
+      const dt = frameStep(ms, waking)
+      waking = false
+      moved += dt * 1000
+      size += (1 - size) * Math.min(1, dt * 14)
+    }
+    expect(size).toBeGreaterThan(0.99)
   })
 })
 
