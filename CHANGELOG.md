@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-23
+
 ### Added
 
 - A link to the game shared in a message or on social media shows a preview, with a picture of the game.
@@ -69,6 +71,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - A credit line on the start screen, which `showCredit` turns off.
 - The version number on the start screen.
 
-[Unreleased]: https://github.com/iWesper/bingo-da-comunidade/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/iWesper/bingo-da-comunidade/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/iWesper/bingo-da-comunidade/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/iWesper/bingo-da-comunidade/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/iWesper/bingo-da-comunidade/releases/tag/v1.0.0
