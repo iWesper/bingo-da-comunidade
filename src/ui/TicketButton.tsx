@@ -25,3 +25,14 @@ export function TicketButton({ tone = 'paper', size = 'md', className = '', chil
     </button>
   )
 }
+
+/** The small rounded buttons under the tickets: things the operator reaches for now and then. */
+export function HeaderChip({ gold = false, className = '', ...rest }: ComponentProps<'button'> & { gold?: boolean }) {
+  return (
+    <button
+      type="button"
+      className={`cursor-pointer rounded-full border px-[1.4vh] py-[0.4vh] font-type text-[1.8vh] whitespace-nowrap transition-colors ${gold ? 'border-gold/60 text-gold hover:bg-gold/15' : 'border-paper/40 text-paper/80 hover:bg-paper/10 hover:text-paper'} ${className}`}
+      {...rest}
+    />
+  )
+}

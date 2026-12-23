@@ -27,7 +27,7 @@ import { OfflineStatus } from './ui/OfflineStatus'
 import { ShortcutLegend } from './ui/ShortcutLegend'
 import { Stage } from './ui/Stage'
 import { FpsMeter, SHOW_FPS } from './ui/FpsMeter'
-import { TicketButton } from './ui/TicketButton'
+import { HeaderChip, TicketButton } from './ui/TicketButton'
 import { canFullscreen, enterFullscreen, toggleFullscreen } from './ui/fullscreen'
 import { usePreviewScale } from './ui/usePreviewScale'
 
@@ -36,7 +36,8 @@ type Panel = 'board' | 'legend' | 'bingo' | 'prizes' | null
 /** Full-screen overlays (start, interval): the veil fades, the card is put down / picked up. */
 const VEIL = {
   initial: { opacity: 0 },
-  animate: { opacity: 1 },
+  // 'auto' matters when a card is called back while it's still leaving: without it, it ignores clicks
+  animate: { opacity: 1, pointerEvents: 'auto' as const },
   exit: { opacity: 0, pointerEvents: 'none' as const, transition: { duration: 0.22, ease: 'easeIn' as const } },
   transition: { duration: 0.3, ease: 'easeOut' as const },
 }
@@ -187,6 +188,14 @@ export default function App() {
     skip()
     setPanel('bingo')
   }
+  const openBoard = () => {
+    skip()
+    setPanel('board')
+  }
+  const openPrizes = () => {
+    skip()
+    setPanel('prizes')
+  }
   const askReset = () =>
     setConfirm({
       title: t.confirm.reset.title,
@@ -215,13 +224,9 @@ export default function App() {
     }
     if (mod || e.repeat) return
     if (k === 'b') openBingoCheck()
-    else if (k === 'v') {
-      skip()
-      setPanel('board')
-    } else if (k === 'p' && HAS_PRIZES) {
-      skip()
-      setPanel('prizes')
-    } else if (k === 'm') setSoundOn(!soundOn)
+    else if (k === 'v') openBoard()
+    else if (k === 'p' && HAS_PRIZES) openPrizes()
+    else if (k === 'm') setSoundOn(!soundOn)
     else if (k === 'f') toggleFullscreen()
     else if (k === '?' || k === 'h') setPanel('legend')
   }
@@ -251,7 +256,7 @@ export default function App() {
       </p>
       <h2 className={`font-display text-[13vh] leading-[0.9] portrait:text-[17vw] ${editing(focus === 'title')}`}>{settings.title}</h2>
       {(settings.subtitle || focus === 'subtitle') && (
-        <p className={`-mt-[0.5vh] min-h-[5vh] font-hand text-[4.4vh] text-ink-soft portrait:text-[6.5vw] ${editing(focus === 'subtitle')}`}>{settings.subtitle}</p>
+        <p className={`mt-[1.2vh] min-h-[5vh] font-hand text-[4.4vh] text-ink-soft portrait:text-[6.5vw] ${editing(focus === 'subtitle')}`}>{settings.subtitle}</p>
       )}
     </>
   )
@@ -277,7 +282,7 @@ export default function App() {
             )}
             <h1 className="font-display text-[7vh] leading-[0.95] text-paper portrait:text-[7.5vw]">
               {settings.title}{' '}
-              {settings.subtitle && <span className="font-hand text-[3.4vh] text-gold portrait:text-[3.8vw]">{settings.subtitle}</span>}
+              {settings.subtitle && <span className="inline-block font-hand text-[3.4vh] text-gold portrait:text-[3.8vw]">{settings.subtitle}</span>}
             </h1>
           </div>
           {phase !== 'intro' && (
@@ -289,45 +294,27 @@ export default function App() {
               {phase === 'playing' && (
                 <div className="flex flex-col items-end gap-[1vh] portrait:hidden">
                   <div className="flex gap-[1.2vh]">
-                    {/* wrapper, not a class on the button: TicketButton's own inline-flex would beat `hidden` */}
-                    <span className="hidden touch:contents">
-                      <TicketButton tone="ink" onClick={drawOrSkip} disabled={exhausted && !revealing}>
-                        {revealing ? t.header.skip : t.header.draw}
-                      </TicketButton>
-                    </span>
+                    <TicketButton tone="ink" onClick={drawOrSkip} disabled={exhausted && !revealing} className="disabled:opacity-40">
+                      {revealing ? t.header.skip : t.header.draw}
+                    </TicketButton>
                     <TicketButton tone="gold" onClick={openBingoCheck} disabled={drawn.length === 0} className="disabled:opacity-40">
                       {t.header.bingo}
                     </TicketButton>
                     <TicketButton onClick={() => dispatch({ type: 'pause' })}>{t.header.pause}</TicketButton>
                   </div>
                   <div className="flex gap-[0.8vh]">
+                    <HeaderChip onClick={openBoard}>{t.board.title}</HeaderChip>
                     {HAS_PRIZES && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        skip()
-                        setPanel('prizes')
-                      }}
-                      className="cursor-pointer rounded-full border border-gold/50 px-[1.4vh] py-[0.4vh] font-type text-[1.7vh] text-gold/80 hover:text-gold"
-                    >
-                      {t.header.prizes}
-                    </button>
+                      <HeaderChip gold onClick={openPrizes}>
+                        {t.header.prizes}
+                      </HeaderChip>
                     )}
-                    <button
-                      type="button"
-                      aria-pressed={soundOn}
-                      onClick={() => setSoundOn(!soundOn)}
-                      className="cursor-pointer rounded-full border border-paper/20 px-[1.4vh] py-[0.4vh] font-type text-[1.7vh] text-paper/45 hover:text-paper/80"
-                    >
-                      {soundOn ? t.header.sound : <s className="decoration-paper/40">{t.header.sound}</s>}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setPanel('legend')}
-                      className="cursor-pointer rounded-full border border-paper/20 px-[1.4vh] py-[0.4vh] font-type text-[1.7vh] text-paper/45 hover:text-paper/80 touch:hidden"
-                    >
+                    <HeaderChip aria-pressed={soundOn} onClick={() => setSoundOn(!soundOn)}>
+                      {soundOn ? t.header.sound : <s className="decoration-paper/60">{t.header.sound}</s>}
+                    </HeaderChip>
+                    <HeaderChip onClick={() => setPanel('legend')} className="touch:hidden">
                       {t.header.shortcuts}
-                    </button>
+                    </HeaderChip>
                   </div>
                 </div>
               )}
@@ -388,8 +375,6 @@ export default function App() {
           </nav>
         )}
 
-        <div className="grain" aria-hidden />
-        <div className="vignette" aria-hidden />
       </div>
 
       <p className="sr-only" aria-live="polite">
@@ -465,13 +450,14 @@ export default function App() {
                 </TicketButton>
               )}
             </div>
-            <div className="mt-[3vh] flex flex-wrap justify-center gap-[2vh]">
-              {/* no Ctrl+Z on a phone */}
-              <span className="hidden touch:contents">
-                <TicketButton className="!bg-paper-2" onClick={askUndo} disabled={!current}>
-                  {t.pause.undoLast}
-                </TicketButton>
-              </span>
+            <div className="mt-[3vh] flex flex-wrap justify-center gap-[2vh] portrait:gap-x-[2.5vw] portrait:[&>button]:px-[3vw] portrait:[&>button]:py-[1.4vh] portrait:[&>button]:text-[3.4vw] portrait:[&>button]:tracking-[0.06em]">
+              {/* a phone has no keys, and no room for these during the game */}
+              <TicketButton className="!bg-paper-2" onClick={openBoard}>
+                {t.board.title}
+              </TicketButton>
+              <TicketButton className="!bg-paper-2 disabled:opacity-40" onClick={askUndo} disabled={!current}>
+                {t.pause.undoLast}
+              </TicketButton>
               <TicketButton className="!bg-paper-2" onClick={askNewGame}>
                 {t.pause.newGame}
               </TicketButton>
@@ -567,7 +553,7 @@ export default function App() {
           if (e.key.toLowerCase() === 'v') setPanel(null)
         }}
       >
-        <Board drawn={drawn} />
+        <Board drawn={drawn} onClose={() => setPanel(null)} />
       </Modal>
 
       <Modal open={panel === 'bingo'} onClose={() => setPanel(null)} label={t.check.dialog}>

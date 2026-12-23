@@ -93,8 +93,7 @@ export const ptBR: Messages = {
     dialog: 'Painel de números',
     title: 'Painel',
     count: (drawn, max) => `${drawn} de ${max}`,
-    or: 'ou',
-    toClose: 'para fechar',
+    close: 'Fechar',
     cell: (label, drawn, onCard) =>
       `${label}${drawn ? ', saiu' : ''}${onCard === null ? '' : onCard ? ', na cartela: confirmado' : ', na cartela: ainda não saiu'}`,
   },

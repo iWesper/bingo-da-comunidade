@@ -92,8 +92,7 @@ export const es: Messages = {
     dialog: 'Tablero de números',
     title: 'Tablero',
     count: (drawn, max) => `${drawn} de ${max}`,
-    or: 'o',
-    toClose: 'para cerrar',
+    close: 'Cerrar',
     cell: (label, drawn, onCard) =>
       `${label}${drawn ? ', salió' : ''}${onCard === null ? '' : onCard ? ', en el cartón: confirmado' : ', en el cartón: todavía no salió'}`,
   },

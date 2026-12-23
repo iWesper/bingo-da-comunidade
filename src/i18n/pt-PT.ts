@@ -95,8 +95,7 @@ export const ptPT = {
     dialog: 'Painel de números',
     title: 'Painel',
     count: (drawn: number, max: number) => `${drawn} de ${max}`,
-    or: 'ou',
-    toClose: 'para fechar',
+    close: 'Fechar',
     cell: (label: string, drawn: boolean, onCard: boolean | null) =>
       `${label}${drawn ? ', saiu' : ''}${onCard === null ? '' : onCard ? ', no cartão: confirmado' : ', no cartão: ainda não saiu'}`,
   },
