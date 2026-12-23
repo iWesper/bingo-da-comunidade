@@ -1,27 +1,24 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Bloom, BrightnessContrast, EffectComposer, Sepia, ToneMapping, Vignette } from '@react-three/postprocessing'
-import { ToneMappingMode, type BrightnessContrastEffect } from 'postprocessing'
 import * as THREE from 'three'
-import type { RevealStage } from '../game/useReveal'
 import type { HeroPoint } from '../ui/heroPoint'
 import type { Stage3DProps } from '../themes/types'
-import { wobble } from './noise'
+import { SLOW } from '../game/useReveal'
+import { frameJudge, frameStep, nextFrameIn } from './pace'
+import { stats } from './stats'
 import { FPS, STOP_MOTION, type Timeline } from './timeline'
 
 /** What a theme's 3D scene hands to the shared canvas. */
 export interface SceneSpec {
   /** World position the number tag starts from (the opened chestnut, the ball in its dish…). */
   heroCenter: THREE.Vector3
-  /** The scene's lights. */
-  lights: ReactNode
   /** The scene itself, driven by the shared reveal timeline. */
   children: (tl: RefObject<Timeline>) => ReactNode
-  /** Glow strength (bright things bloom) and the warm old-photo tint. */
-  bloom?: number
-  sepia?: number
-  /** Called once with the renderer and scene, e.g. to give metal something to reflect. */
-  onCreated?: (gl: THREE.WebGLRenderer, scene: THREE.Scene) => void
+  /**
+   * Frames per second while nothing is happening. 0 (the default) for a scene that comes to
+   * rest: it then costs nothing between draws. A fire that never stops needs a slow idle.
+   */
+  idleFps?: number
 }
 
 /** Projects the theme's hero point to page pixels for the number tag. */
@@ -48,58 +45,39 @@ function HeroAnchor({ heroPoint, center }: { heroPoint: RefObject<HeroPoint | nu
 function Precompile() {
   const { gl, scene, camera } = useThree()
   useEffect(() => {
-    if (import.meta.env.PROD) gl.debug.checkShaderErrors = false // the check forces a GPU sync per shader
     const id = requestAnimationFrame(() => gl.compile(scene, camera))
     return () => cancelAnimationFrame(id)
   }, [gl, scene, camera])
   return null
 }
 
-/** Renders only FPS times a second: it's the stop-motion look *and* it keeps weak GPUs cool. */
-function Ticker({ still, stage }: { still: boolean; stage: RevealStage }) {
-  const invalidate = useThree((s) => s.invalidate)
-  useEffect(() => {
-    invalidate()
-    if (still) return
-    const id = window.setInterval(() => invalidate(), 1000 / FPS)
-    return () => clearInterval(id)
-  }, [invalidate, still, stage])
-  return null
-}
-
 /**
- * The canvas is taller than the stage (HEADROOM above it, transparent) so whatever jumps out
- * never gets cut off. The camera frames the scene for the stage box only and a view offset
- * extends the frustum up into the headroom, so the scene sits exactly where the layout puts it.
+ * The canvas is bigger than the stage box, and see-through, so whatever jumps out, glows or
+ * casts a shadow never gets cut off at an edge. The camera frames the scene for the stage box
+ * only and a view offset extends the view into the margins, so the scene sits exactly where
+ * the layout puts it. The side margins are the page's own padding.
  * Every theme is built for this same frame: its main object around the origin, about two
  * units wide, and the hero landing near x = 2.
  */
-export const HEADROOM = 0.45
+const MARGINS = 'absolute -top-[45%] -bottom-[14%] -inset-x-[4vh] portrait:-inset-x-[4vw]'
 
 /** Frames the scene whatever the stage's aspect ratio (16:9 vs 4:3 projectors). */
-function Rig() {
+function Rig({ frame }: { frame: RefObject<HTMLDivElement | null> }) {
   const { camera, size } = useThree()
   useLayoutEffect(() => {
+    const el = frame.current
+    const box = el?.parentElement
+    if (!el || !box) return
     const cam = camera as THREE.PerspectiveCamera & { manual?: boolean }
     cam.manual = true // we own the aspect/projection (R3F would reset it on resize)
-    const innerH = size.height / (1 + HEADROOM)
-    const aspect = size.width / Math.max(innerH, 1)
-    const dist = THREE.MathUtils.clamp(7.4 / Math.min(aspect, 1.8), 4.4, 7.2)
+    const w = Math.max(box.clientWidth, 1)
+    const h = Math.max(box.clientHeight, 1)
+    const dist = THREE.MathUtils.clamp(7.4 / Math.min(w / h, 1.8), 4.4, 7.2)
     cam.position.set(0.55, dist * 0.74, dist)
     cam.lookAt(0.55, 0.62, 0.2)
-    cam.setViewOffset(size.width, innerH, 0, -(size.height - innerH), size.width, size.height)
+    cam.setViewOffset(w, h, el.offsetLeft, el.offsetTop, size.width, size.height)
     cam.updateProjectionMatrix()
-  }, [camera, size])
-  return null
-}
-
-/** Old-film flicker on brightness (stepped with ?stopmotion, a soft breathing otherwise). */
-function Flicker({ still, effect }: { still: boolean; effect: React.RefObject<BrightnessContrastEffect | null> }) {
-  useFrame(({ clock }) => {
-    const e = effect.current
-    if (!e) return
-    e.brightness = still ? 0 : (wobble(7, clock.elapsedTime, 9) - 0.5) * (STOP_MOTION ? 0.05 : 0.035)
-  })
+  }, [camera, size, frame])
   return null
 }
 
@@ -107,73 +85,66 @@ function Flicker({ still, effect }: { still: boolean; effect: React.RefObject<Br
 const DPR_STEPS = [Math.min(window.devicePixelRatio || 1, 1.25), 1, 0.75].filter((v, i, a) => a.indexOf(v) === i && v <= a[0])
 
 /**
- * Watches the real frame rate and degrades gracefully: first lower the render resolution
- * (one step at a time), and only if it's still struggling hand over to the 2D roaster.
- * Thresholds sit well under 60 so a 50Hz projector doesn't trip it.
+ * Runs the clock: draws while something moves, slows down or stops when nothing does, and
+ * watches the frame rate of the moving parts. If the computer can't keep up it first lowers
+ * the resolution, and only then hands over to the theme's 2D scene.
  */
-function PerfGuard({ onTooSlow }: { onTooSlow: () => void }) {
-  const setDpr = useThree((s) => s.setDpr)
-  const invalidate = useThree((s) => s.invalidate)
-  // Resizing the canvas clears it. The frame rate is watched outside the render loop, which
-  // runs first in each frame, so a resize there would show the cleared canvas for a frame:
-  // the new resolution is applied here instead, just before the next frame is drawn.
-  const pending = useRef<number | null>(null)
+function Pace({ tl, covered, idleFps, onTooSlow, judge }: { tl: RefObject<Timeline>; covered: boolean; idleFps: number; onTooSlow: () => void; judge: ReturnType<typeof frameJudge> }) {
+  const { gl, invalidate, setDpr } = useThree()
+  const { stage, hasNumber, seed, still } = tl.current
+  const clock = useRef({ last: 0, settled: 0, timer: 0, moving: false, idling: false })
+
   useFrame(() => {
-    if (pending.current === null) return
-    setDpr(pending.current)
-    ;(window as unknown as { __dpr?: number }).__dpr = pending.current
-    pending.current = null
-  })
-  useEffect(() => {
-    let raf = 0
-    let step = 0
-    let last = performance.now()
-    let frames = 0
-    let bad = 0
-    // warm-up: shader compilation on first load stalls a frame or two, don't count it
-    let windowStart = last + 3000
-    const target = STOP_MOTION ? 20 : 42
-    const giveUp = 20
-    const loop = (now: number) => {
-      const dt = now - last
-      last = now
-      if (now >= windowStart) {
-        if (dt < 1000) frames++ // ignore hidden-tab gaps
-        if (now - windowStart > 2000) {
-          const fps = (frames * 1000) / (now - windowStart)
-          frames = 0
-          windowStart = now
-          bad = fps < target ? bad + 1 : 0
-          if (bad >= 2) {
-            bad = 0
-            if (step < DPR_STEPS.length - 1) {
-              step++
-              pending.current = DPR_STEPS[step]
-              invalidate() // on demand (stop-motion), make sure there's a next frame
-              windowStart = now + 1500 // let it settle at the new resolution
-            } else if (fps < giveUp) {
-              return onTooSlow()
-            }
-          }
-        }
-      }
-      raf = requestAnimationFrame(loop)
+    const t = tl.current
+    const c = clock.current
+    const now = performance.now()
+    const ms = now - c.last
+    c.last = now
+    t.dt = frameStep(ms, !c.moving && !c.idling)
+    c.settled += t.dt * 1000
+    if (!t.still) t.time += t.dt
+    stats.frames++
+
+    // Only frames asked for back to back say how fast this computer is.
+    if (c.moving && !STOP_MOTION) {
+      const verdict = judge.sample(ms)
+      // Resizing the canvas clears it, but this frame is about to be drawn: no blank in between.
+      if (verdict === 'lower') setDpr((stats.dpr = DPR_STEPS[judge.step]))
+      else if (verdict === 'give-up') onTooSlow()
     }
-    raf = requestAnimationFrame(loop)
-    return () => cancelAnimationFrame(raf)
-  }, [onTooSlow, invalidate])
+
+    const wait = nextFrameIn({ revealing: t.stage !== 'done', sinceChange: c.settled / SLOW, still: t.still, covered, idleFps })
+    c.moving = wait === 0
+    t.resting = c.idling = wait !== null && wait > 0
+    clearTimeout(c.timer)
+    if (wait === null) return
+    if (wait === 0 && !STOP_MOTION) invalidate()
+    else c.timer = window.setTimeout(invalidate, Math.max(wait, STOP_MOTION ? 1000 / FPS : 0))
+  }, -1) // before the scene moves
+
+  useEffect(() => {
+    const c = clock.current
+    c.settled = 0
+    c.moving = c.idling = false
+    invalidate()
+    return () => clearTimeout(c.timer)
+  }, [invalidate, stage, hasNumber, seed, still, covered, idleFps])
+
+  useEffect(() => {
+    stats.dpr = gl.getPixelRatio()
+    return () => {
+      stats.dpr = null
+    }
+  }, [gl])
   return null
 }
 
 /**
- * The 3D canvas every theme shares: camera, frame-rate guard, old-film look and the reveal
- * timeline. A theme brings its scene, lights and hero point (see src/themes/).
+ * The 3D canvas every theme shares: camera, pacing, frame-rate guard and the reveal timeline.
+ * A theme brings its scene and hero point (see src/themes/).
  */
-export function Canvas3D({ stage, hasNumber, still, covered, seed, onTooSlow, heroPoint, heroCenter, lights, children, bloom = 1.1, sepia = 0.12, onCreated }: Stage3DProps & SceneSpec) {
-  // Covered: draw the current frame and stop. The overlays blur what's behind them, and
-  // re-blurring a scene that changes every frame is what made weak laptops struggle.
-  const idle = still || covered
-  const tl = useRef<Timeline>({ stage, since: performance.now(), hasNumber, still, seed })
+export function Canvas3D({ stage, hasNumber, still, covered, seed, onTooSlow, heroPoint, heroCenter, children, idleFps = 0 }: Stage3DProps & SceneSpec) {
+  const tl = useRef<Timeline>({ stage, since: performance.now(), hasNumber, still, seed, time: 0, dt: 0, resting: false })
   if (tl.current.stage !== stage) {
     tl.current.stage = stage
     tl.current.since = performance.now()
@@ -182,47 +153,39 @@ export function Canvas3D({ stage, hasNumber, still, covered, seed, onTooSlow, he
   tl.current.still = still
   tl.current.seed = seed
 
-  const bc = useRef<BrightnessContrastEffect>(null)
+  const frame = useRef<HTMLDivElement>(null)
+  // kept here, so pausing the game doesn't forget what was learnt about this computer
+  const judge = useMemo(() => frameJudge(DPR_STEPS.length), [])
   const [ready, setReady] = useState(false) // fade the scene in once it has something to show
+  // Some laptops drop the graphics memory when they sleep, baked textures included: start afresh.
+  const [life, setLife] = useState(0)
 
   return (
     <div
-      className={`pointer-events-none absolute inset-x-0 bottom-0 transition-opacity duration-700 ease-out motion-reduce:duration-200 ${ready ? 'opacity-100' : 'opacity-0'}`}
-      style={{ height: `${(1 + HEADROOM) * 100}%` }}
+      ref={frame}
+      className={`pointer-events-none ${MARGINS} transition-opacity duration-700 ease-out motion-reduce:duration-200 ${ready ? 'opacity-100' : 'opacity-0'}`}
     >
-    <Canvas
-      frameloop={STOP_MOTION || idle ? 'demand' : 'always'}
-      dpr={DPR_STEPS[0]}
-      gl={{ antialias: false, alpha: true, stencil: false, powerPreference: 'high-performance' }}
-      camera={{ fov: 30, near: 0.1, far: 40 }}
-      onCreated={({ gl, scene }) => {
-        gl.setClearColor('#000000', 0) // transparent: the scene sits on the page
-        onCreated?.(gl, scene)
-        // two frames: one to compile the shaders (Precompile), one to draw
-        requestAnimationFrame(() => requestAnimationFrame(() => setReady(true)))
-      }}
-      aria-hidden
-    >
-      {(STOP_MOTION || idle) && <Ticker still={idle} stage={stage} />}
-      {/* only judge the frame rate while the scene is actually playing (remounting restarts its warm-up) */}
-      {!covered && <PerfGuard onTooSlow={onTooSlow} />}
-      <Precompile />
-      <HeroAnchor heroPoint={heroPoint} center={heroCenter} />
-      <Rig />
-      {lights}
-      {children(tl)}
-      <Flicker still={still} effect={bc} />
-      <EffectComposer multisampling={0}>
-        {/* half-resolution, fewer mip levels: the glow is soft anyway, this is most of the post cost */}
-        <Bloom mipmapBlur levels={5} resolutionScale={0.5} intensity={bloom} luminanceThreshold={0.9} luminanceSmoothing={0.25} />
-        {/* Tone-map HDR highlights *before* the film effects, or soft-light grain blows them out. */}
-        <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
-        <Sepia intensity={sepia} />
-        <BrightnessContrast ref={bc} contrast={0.06} />
-        {/* no Noise pass: it writes alpha and would show the canvas as a dark box; the page's grain covers the scene */}
-        <Vignette offset={0.3} darkness={0.65} />
-      </EffectComposer>
-    </Canvas>
+      <Canvas
+        key={life}
+        frameloop="demand"
+        flat // surfaces turn light into colour themselves (see surface.ts)
+        dpr={DPR_STEPS[judge.step]}
+        gl={{ antialias: true, alpha: true, stencil: false, powerPreference: 'high-performance' }}
+        camera={{ fov: 30, near: 0.1, far: 40 }}
+        onCreated={({ gl }) => {
+          gl.setClearColor('#000000', 0) // transparent: the scene sits on the page
+          gl.domElement.addEventListener('webglcontextrestored', () => setLife((n) => n + 1))
+          // two frames: one to compile the shaders (Precompile), one to draw
+          requestAnimationFrame(() => requestAnimationFrame(() => setReady(true)))
+        }}
+        aria-hidden
+      >
+        <Pace tl={tl} covered={covered} idleFps={idleFps} onTooSlow={onTooSlow} judge={judge} />
+        <Precompile />
+        <HeroAnchor heroPoint={heroPoint} center={heroCenter} />
+        <Rig frame={frame} />
+        {children(tl)}
+      </Canvas>
     </div>
   )
 }

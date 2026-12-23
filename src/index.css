@@ -25,8 +25,8 @@
 }
 
 :root {
-  /* Fractal noise, reused for film grain and paper fibre. */
-  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Fractal noise, for the grain of the wall and for paper fibre. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .075 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   /* Same noise, much lighter, so paper stays cream instead of going grey. */
   --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .2 0 0 0 0 .1 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   color-scheme: dark;
@@ -72,28 +72,17 @@ body {
   --color-night-2: #1a2f28;
 }
 
+/*
+ * One painted layer: the dark corners and the grain are part of the wall, under everything, so
+ * the words and buttons stay clear and nothing has to be blended over the moving 3D scene.
+ */
 .backdrop {
   background:
+    radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.5) 100%),
+    var(--grain),
     radial-gradient(120vh 90vh at 18% 105%, var(--glow-1), transparent 60%),
     radial-gradient(90vh 70vh at 95% -10%, var(--glow-2), transparent 60%),
     linear-gradient(170deg, var(--wall-1) 0%, var(--wall-2) 45%, var(--color-night) 100%);
-}
-
-.grain {
-  pointer-events: none;
-  position: fixed;
-  /* Screen-sized and no blend mode: with mix-blend-mode over a 200%-sized layer the browser
-     re-blended 4x the screen every time the 3D canvas changed (~15% of frame time). */
-  inset: 0;
-  background-image: var(--noise);
-  opacity: 0.11;
-}
-
-.vignette {
-  pointer-events: none;
-  position: fixed;
-  inset: 0;
-  background: radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.55) 100%);
 }
 
 .paper {

@@ -152,6 +152,54 @@ for (const theme of ['globo', 'castanhas']) {
   });
 }
 
+test('the whole game can be run with the mouse alone', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/?lite');
+  await page.getByRole('button', { name: 'Começar jogo' }).click();
+  await page.getByRole('button', { name: 'Tirar', exact: true }).click();
+  await expect(page.getByText('1 / 90')).toBeVisible();
+  // the same button skips the reveal while it plays
+  await page.getByRole('button', { name: 'Saltar', exact: true }).click();
+  await expect(page.locator('[aria-live="polite"]')).toHaveText(/^Saiu o número \d+$/);
+
+  await page.getByRole('button', { name: 'Painel', exact: true }).click();
+  const board = page.getByRole('dialog', { name: 'Painel de números' });
+  await board.getByRole('button', { name: /^Fechar/ }).click();
+  await expect(board).toBeHidden();
+
+  await page.getByRole('button', { name: 'Pausa', exact: true }).click();
+  await page.getByRole('button', { name: 'Anular último' }).click();
+  await page.getByRole('dialog', { name: /^Anular o/ }).getByRole('button', { name: /^Anular/ }).click();
+  await page.getByRole('button', { name: /^Retomar/ }).click();
+  await expect(page.getByText('0 / 90')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('the board opens and closes without a keyboard @core', async ({ page }) => {
+  await page.goto('/?lite');
+  await drawOne(page);
+  await page.getByRole('button', { name: 'Pausa', exact: true }).click();
+  // the pause card doesn't scroll: its last control has to fit on the screen
+  await expect(page.getByRole('checkbox', { name: /^Modo leve/ })).toBeInViewport({ ratio: 1 });
+  await page.getByRole('button', { name: 'Painel', exact: true }).last().click();
+  const board = page.getByRole('dialog', { name: 'Painel de números' });
+  await expect(board).toBeVisible();
+  // a phone has no Esc key: the board has to close from the screen
+  await board.getByRole('button', { name: /^Fechar/ }).click();
+  await expect(board).toBeHidden();
+});
+
+test('the globo 3D scene draws nothing while nothing moves', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto('/?force3d&fps');
+  await drawOne(page);
+  // the meter counts the 3D frames of the last second
+  await expect(page.getByText(/3D 0\/s/)).toBeVisible({ timeout: 20_000 });
+  // and it wakes up for the next number
+  await page.keyboard.press('Space');
+  await expect(page.getByText(/3D [1-9]\d*\/s/)).toBeVisible({ timeout: 10_000 });
+});
+
 test.describe('offline', () => {
   test.use({ serviceWorkers: 'allow' });
 

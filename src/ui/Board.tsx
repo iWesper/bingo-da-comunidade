@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import { useFormat } from '../game/useFormat'
 import { useText } from '../i18n/context'
 import { Num } from './Num'
+import { TicketButton } from './TicketButton'
 
 interface GridProps {
   drawn: readonly number[]
@@ -72,16 +73,19 @@ export function BoardGrid({ drawn, checked, cell = 7.4 }: GridProps) {
 }
 
 /** The full board (V), big enough to read from the hall. */
-export function Board({ drawn }: { drawn: readonly number[] }) {
+export function Board({ drawn, onClose }: { drawn: readonly number[]; onClose: () => void }) {
   const t = useText()
   const { max } = useFormat()
   return (
     <div className="paper w-[min(94vw,150vh)] rotate-[0.4deg] px-[4vh] pt-[3vh] pb-[4vh] portrait:px-[3vw]">
-      <div className="mb-[2vh] flex items-baseline justify-between">
+      <div className="mb-[2vh] flex items-center justify-between gap-[2vh]">
         <h2 className="font-display text-[5.5vh] leading-none portrait:text-[8vw]">{t.board.title}</h2>
-        <p className="font-type text-[2.4vh] text-ink-soft">
-          {t.board.count(drawn.length, max)} · <kbd>V</kbd> {t.board.or} <kbd>Esc</kbd> {t.board.toClose}
-        </p>
+        <div className="flex items-center gap-[2vh] font-type text-[2.4vh] text-ink-soft">
+          <p>{t.board.count(drawn.length, max)}</p>
+          <TicketButton className="!bg-paper-2" data-autofocus onClick={onClose}>
+            {t.board.close} <kbd className="opacity-60 touch:hidden">Esc</kbd>
+          </TicketButton>
+        </div>
       </div>
       <BoardGrid drawn={drawn} />
     </div>

@@ -1,29 +1,35 @@
 import { useMemo, useRef, type RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { makeChestnutGeometry, makeHeapBedGeometry, makeHoleTransforms, makePotGeometry, paintHeapBed } from './geometry'
-import { hash, springHit, wobble } from '../../stage/noise'
+import { makeChestnutGeometry, makePotGeometry } from './geometry'
+import { CLAY, NUT, type Paintings } from './look'
+import { hash, springHit } from '../../stage/noise'
+import { surface, type SceneLook } from '../../stage/surface'
 import { bump, tossCurve, tossPlan, type TossPlan } from './toss'
 import { secondsIn, STOP_MOTION, type Timeline } from '../../stage/timeline'
 
+/** The heap: a proud dome above the rim, so it reads as chestnuts from across the hall, on a layer that fills the gaps. */
 const PILE = (() => {
-  const out: { pos: [number, number, number]; rot: [number, number, number]; s: number; g: number }[] = []
-  // inside the pot: the top ones sit just under the narrow mouth and peek out when it's shaken
-  // A proud heap above the rim, so it reads as chestnuts from across the hall.
-  const rings: [number, number, number][] = [
-    [0, 1, 1.04],
-    [0.36, 6, 0.98],
-    [0.7, 9, 0.88],
+  const out: { pos: THREE.Vector3; rot: THREE.Euler; s: number; depth: number }[] = []
+  const rings: [radius: number, count: number, height: number, depth: number][] = [
+    [0.05, 1, 1.1, 1],
+    [0.36, 6, 1.02, 1],
+    [0.7, 11, 0.92, 0.9],
+    [0.53, 7, 0.82, 0.2],
+    [0.73, 9, 0.76, 0.12],
   ]
   let i = 0
-  for (const [r, n, y] of rings) {
+  for (const [r, n, y, depth] of rings) {
     for (let k = 0; k < n; k++) {
-      const a = (k / n) * Math.PI * 2 + r * 2
+      const a = (k / n) * Math.PI * 2 + r * 2 + (hash(i, 6) - 0.5) * 0.25
+      // most lie on their flatter side with the cut showing; a few sit up, a few have rolled over
+      const kind = hash(i, 2)
+      const lie = kind < 0.14 ? -0.35 : kind < 0.26 ? -2.35 : -Math.PI / 2 + (hash(i, 7) - 0.5) * 1.1
       out.push({
-        pos: [Math.cos(a) * r, y + hash(i, 1) * 0.06, Math.sin(a) * r],
-        rot: [Math.PI / 2 + (hash(i, 2) - 0.5) * 1.4, hash(i, 3) * Math.PI * 2, (hash(i, 4) - 0.5) * 1.4],
-        s: 0.21 + hash(i, 5) * 0.03,
-        g: i % 3,
+        pos: new THREE.Vector3(Math.cos(a) * r, y + hash(i, 1) * 0.05, Math.sin(a) * r),
+        rot: new THREE.Euler(lie, hash(i, 3) * Math.PI * 2, (hash(i, 4) - 0.5) * 0.9, 'YXZ'),
+        s: 0.2 + hash(i, 5) * 0.04,
+        depth,
       })
       i++
     }
@@ -31,52 +37,30 @@ const PILE = (() => {
   return out
 })()
 
-/** Height of the painted heap under the loose chestnuts (pot space). */
-const BED_Y = 0.73
-
-/** The clay assador: pot, punched holes glowing with the fire, handle, and the pile of chestnuts. */
-export function Roaster({ tl }: { tl: RefObject<Timeline> }) {
+/** The clay assador and its heap of chestnuts, tossed over the fire. */
+export function Roaster({ tl, shared, art, steam }: { tl: RefObject<Timeline>; shared: SceneLook; art: Paintings; steam: THREE.IUniform<number> }) {
   const group = useRef<THREE.Group>(null)
-  const pile = useRef<THREE.Group>(null)
-  const bed = useRef<THREE.Mesh>(null)
-  const holes = useRef<THREE.InstancedMesh>(null) // fire glow seen through each hole
-
-  const pot = useMemo(makePotGeometry, [])
-  const holeData = useMemo(makeHoleTransforms, [])
-  const holeGeo = useMemo(() => new THREE.CircleGeometry(0.045, 14), [])
-  // The glow sits a hair in front of the dark opening and is smaller, so every hole keeps a dark rim.
-  const glowOffset = useMemo(() => new THREE.Matrix4().compose(new THREE.Vector3(0, 0, 0.003), new THREE.Quaternion(), new THREE.Vector3(0.9, 0.9, 1)), [])
-  // Soft radial falloff so the fire looks like light seen *through* the hole, not a painted disc.
-  const glowMap = useMemo(() => {
-    const c = document.createElement('canvas')
-    c.width = c.height = 64
-    const ctx = c.getContext('2d')!
-    const g = ctx.createRadialGradient(32, 36, 0, 32, 32, 32)
-    g.addColorStop(0, 'rgba(255,255,255,1)')
-    g.addColorStop(0.45, 'rgba(255,255,255,0.55)')
-    g.addColorStop(1, 'rgba(255,255,255,0)')
-    ctx.fillStyle = g
-    ctx.fillRect(0, 0, 64, 64)
-    return new THREE.CanvasTexture(c)
-  }, [])
-  const bedGeo = useMemo(() => makeHeapBedGeometry(0.99, 0.17), [])
-  const bedMaps = useMemo(() => {
-    const { colour, height } = paintHeapBed()
-    const map = new THREE.CanvasTexture(colour)
-    map.colorSpace = THREE.SRGBColorSpace
-    map.anisotropy = 4
-    return { map, bump: new THREE.CanvasTexture(height) }
-  }, [])
-  const nutGeos = useMemo(() => [0, 1, 2].map((s) => makeChestnutGeometry(s * 7.3)), [])
-  const colour = useMemo(() => new THREE.Color(), [])
+  const pile = useRef<THREE.InstancedMesh>(null)
+  const geo = useMemo(() => ({ pot: makePotGeometry(), nut: makeChestnutGeometry(7.3, [22, 15]), bed: new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2) }), [])
+  const mat = useMemo(
+    () => ({
+      clay: surface(shared, { paint: CLAY, fire: true, uniforms: { uClay: { value: art.clay } } }),
+      nut: surface(shared, { paint: NUT, uniforms: { uShell: { value: art.shell } } }),
+      // what shows between the chestnuts: the dark, with a little of the heat below
+      bed: new THREE.MeshBasicMaterial({ color: '#1a0803' }),
+    }),
+    [shared, art],
+  )
+  const tmp = useMemo(() => ({ m: new THREE.Matrix4(), q: new THREE.Quaternion(), e: new THREE.Euler(), v: new THREE.Vector3(), s: new THREE.Vector3() }), [])
 
   const plan = useRef<{ seed: number; p: TossPlan } | null>(null)
   // last pose, so a toss cut short (skip, pause) settles instead of snapping back
   const pose = useRef({ lift: 0, push: 0, tip: 0, squash: 0, hop: new Float32Array(PILE.length) })
 
-  useFrame(({ clock }, dt) => {
+  useFrame(() => {
     const t = tl.current
-    const time = clock.elapsedTime
+    if (t.resting) return
+    const dt = t.dt
     if (!plan.current || plan.current.seed !== t.seed) plan.current = { seed: t.seed, p: tossPlan(t.seed, PILE.length) }
     const p = plan.current.p
     const moving = !t.still && (t.stage === 'shake' || t.stage === 'pop')
@@ -127,84 +111,43 @@ export function Roaster({ tl }: { tl: RefObject<Timeline> }) {
       g.scale.set(1 / Math.sqrt(sy), sy, 1 / Math.sqrt(sy))
     }
 
-    let heave = 0 // the whole heap lifts a little with the toss, under the loose chestnuts on top
-    if (pile.current) {
-      pile.current.children.forEach((c, i) => {
-        const base = PILE[i]
-        // Overlapping action: each chestnut follows the pan a beat late, flies, tumbles, lands back.
-        let hop = 0
-        if (moving && t.stage === 'shake') {
-          for (const k of p.tosses) hop += 0.24 * k.amp * p.height[i] * tossCurve((s - k.t - p.lag[i]) / (k.dur * 0.95))
-        } else if (moving && t.stage === 'pop') {
-          hop += 0.24 * p.kick * p.height[i] * tossCurve((s - p.lag[i]) / 0.42)
-        }
-        hop = P.hop[i] += (hop - P.hop[i]) * settle
-        heave += hop / PILE.length
-        c.position.set(base.pos[0], base.pos[1] + hop, base.pos[2])
-        c.rotation.set(base.rot[0] + p.spin[i] * hop * 3, base.rot[1] + p.spin[i] * hop, base.rot[2] - p.spin[i] * hop * 2)
-      })
-    }
-
-    if (bed.current) bed.current.position.y = BED_Y + heave * 0.3
-
-    if (holes.current) {
-      holeData.forEach((h, i) => {
-        // Lower holes glow brighter — that's where the fire is.
-        const heat = THREE.MathUtils.smoothstep(0.62 - h.height, 0, 0.5)
-        const flicker = t.still ? 0.5 : wobble(i + 200, time, 5)
-        // High holes are near-dark (just a faint ember), low ones blaze with the fire behind them.
-        colour.setRGB(1, 0.36 + flicker * 0.2 * heat, 0.08).multiplyScalar(0.04 + heat * heat * (1.5 + flicker * 1.2))
-        holes.current!.setColorAt(i, colour)
-      })
-      holes.current.instanceColor!.needsUpdate = true
-    }
+    const m = pile.current
+    if (!m) return
+    PILE.forEach((n, i) => {
+      // Overlapping action: each chestnut follows the pan a beat late, flies, tumbles, lands back.
+      let hop = 0
+      if (moving && t.stage === 'shake') {
+        for (const k of p.tosses) hop += 0.24 * k.amp * p.height[i] * tossCurve((s - k.t - p.lag[i]) / (k.dur * 0.95))
+      } else if (moving && t.stage === 'pop') {
+        hop += 0.24 * p.kick * p.height[i] * tossCurve((s - p.lag[i]) / 0.42)
+      }
+      hop *= 0.35 + 0.65 * n.depth // the ones underneath barely leave the pan
+      hop = P.hop[i] += (hop - P.hop[i]) * settle
+      tmp.e.set(n.rot.x + p.spin[i] * hop * 3, n.rot.y + p.spin[i] * hop, n.rot.z - p.spin[i] * hop * 2, 'YXZ')
+      tmp.v.copy(n.pos)
+      tmp.v.y += hop
+      m.setMatrixAt(i, tmp.m.compose(tmp.v, tmp.q.setFromEuler(tmp.e), tmp.s.setScalar(n.s)))
+    })
+    m.instanceMatrix.needsUpdate = true
+    steam.value = 0.16 + Math.min(Math.max(lift, 0) * 0.9, 0.14)
   })
 
   return (
-    <group ref={group} position={[0, 0.3, 0]}>
-      <mesh geometry={pot}>
-        <meshStandardMaterial vertexColors roughness={0.92} side={THREE.DoubleSide} />
-      </mesh>
-      {/* the dark opening punched through the clay */}
-      <instancedMesh
-        ref={(m) => {
-          if (!m) return
-          holeData.forEach((h, i) => m.setMatrixAt(i, h.matrix))
-          m.instanceMatrix.needsUpdate = true
-        }}
-        args={[holeGeo, undefined, holeData.length]}
-      >
-        <meshBasicMaterial color="#120603" />
-      </instancedMesh>
-      {/* fire glow behind it */}
-      <instancedMesh
-        ref={(m) => {
-          holes.current = m
-          if (!m) return
-          const tmp = new THREE.Matrix4()
-          holeData.forEach((h, i) => m.setMatrixAt(i, tmp.multiplyMatrices(h.matrix, glowOffset)))
-          m.instanceMatrix.needsUpdate = true
-        }}
-        args={[holeGeo, undefined, holeData.length]}
-      >
-        <meshBasicMaterial map={glowMap} transparent blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
-      </instancedMesh>
-      {/* hollow clay handle */}
-      <mesh position={[-1.45, 0.62, 0]} rotation={[0, 0, Math.PI / 2 - 0.4]}>
-        <cylinderGeometry args={[0.09, 0.13, 0.75, 18, 1, true]} />
-        <meshStandardMaterial color="#9a4b28" roughness={0.9} side={THREE.DoubleSide} />
-      </mesh>
-      {/* the rest of the heap, painted: fills the pot under the 3D chestnuts */}
-      <mesh ref={bed} geometry={bedGeo} position={[0, BED_Y, 0]}>
-        <meshStandardMaterial map={bedMaps.map} bumpMap={bedMaps.bump} bumpScale={6} roughness={0.45} emissive="#3a1408" emissiveIntensity={0.5} emissiveMap={bedMaps.map} />
-      </mesh>
-      <group ref={pile}>
-        {PILE.map((n, i) => (
-          <mesh key={i} geometry={nutGeos[n.g]} position={n.pos} rotation={n.rot} scale={n.s}>
-            <meshStandardMaterial vertexColors roughness={0.32} />
-          </mesh>
-        ))}
+      <group ref={group} position={[0, 0.3, 0]}>
+        <mesh geometry={geo.pot} material={mat.clay} />
+        <mesh geometry={geo.bed} material={mat.bed} position-y={0.7} scale={1.02} />
+        <instancedMesh
+          ref={(m) => {
+            pile.current = m
+            if (!m) return
+            // each chestnut's own markings, and how deep in the heap it sits
+            PILE.forEach((n, i) => m.setColorAt(i, new THREE.Color(hash(i, 8), n.depth, 0)))
+            m.instanceColor!.needsUpdate = true
+          }}
+          args={[geo.nut, mat.nut, PILE.length]}
+          renderOrder={-1} // before the pot, whose inside they mostly hide
+          frustumCulled={false}
+        />
       </group>
-    </group>
   )
 }

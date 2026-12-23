@@ -96,8 +96,7 @@ export const en: Messages = {
     dialog: 'Number board',
     title: 'Board',
     count: (drawn, max) => `${drawn} of ${max}`,
-    or: 'or',
-    toClose: 'to close',
+    close: 'Close',
     cell: (label, drawn, onCard) =>
       `${label}${drawn ? ', drawn' : ''}${onCard === null ? '' : onCard ? ', on the card: confirmed' : ', on the card: not drawn yet'}`,
   },

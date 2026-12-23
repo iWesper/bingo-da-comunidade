@@ -8,9 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 
 - A link to the game shared in a message or on social media shows a preview, with a picture of the game.
+- The whole game can be run with a mouse or by touch: **Tirar** and **Painel** are now at the top right on every computer, and the *Pausa* screen has the board and **Anular último**. The board has a **Fechar** button.
 
 ### Changed
 
+- Both 3D scenes are redrawn. In **Globo**, turned brass posts, a wooden board with real grain and glossy balls that show themselves rolling. In **Castanhas**, a glazed clay roaster with soot, chestnuts that look like chestnuts, and a fire with embers, sparks and steam all around it.
+- The 3D is much lighter on the laptop: between numbers **Globo** draws nothing at all and **Castanhas** does about a tenth of the work, which leaves an old laptop far more to spare.
 - The game now lives at **[bingo.luiscosta.dev](https://bingo.luiscosta.dev/)**. A setup saved in the browser stays with the address it was made on: to bring one across, use **Guardar num ficheiro** on the old address and **Abrir um ficheiro** on the new one.
 - The name in the credit line links to the site of the person who made the game, in a new tab, so the game keeps running.
 
@@ -19,6 +22,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - In the **Globo** theme, the balls in the cage no longer pass through each other, at rest or while it turns.
 - In the **Globo** theme, the last ball rolls into the rack and settles upright, instead of turning upright with a jump as it lands.
 - The empty slot in the rack (or the film strip) stays in place while the last number travels to it, instead of disappearing until it lands.
+- The roaster's handle and the bottom of the fire are no longer cut off in **Castanhas**.
+- The small buttons at the top right are easier to read, and the dark corners of the picture no longer dim them.
+- On the start card, the subtitle no longer runs into the title above it.
+- The start card no longer ignores clicks once in a while after closing **Personalizar**.
 - On a slow laptop, the 3D scene no longer blinks out for a moment when it lowers its resolution to keep up.
 
 ## [1.1.0] - 2026-12-11

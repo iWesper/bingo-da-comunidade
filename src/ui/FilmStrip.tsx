@@ -30,7 +30,7 @@ export function FilmStrip({
   return (
     <section
       aria-label={t.reel.label}
-      className={`@container relative shrink-0 px-[2.4vh] py-[2.4vh] shadow-[0_2vh_4vh_rgb(0_0_0/0.5)] portrait:px-[3vw] portrait:py-[2.6vw] ${colourOf ? 'rack' : 'film -rotate-[0.5deg]'}`}
+      className={`@container relative shrink-0 px-[2.4vh] py-[2.4vh] shadow-[0_2vh_4vh_rgb(0_0_0/0.5)] portrait:px-[3vw] ${colourOf ? 'rack portrait:py-[2.6vw]' : 'film -rotate-[0.5deg] portrait:py-[2.8vh]'}`}
     >
       <ol className="grid grid-cols-5 gap-[2.2cqw]">
         <AnimatePresence initial={false} mode="popLayout">

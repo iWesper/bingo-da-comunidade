@@ -171,9 +171,11 @@ Start with **Começar jogo**: it goes full screen by itself. During a game:
 | <kbd>?</kbd> / <kbd>H</kbd> | Show the shortcuts |
 | <kbd>Esc</kbd> | Close or cancel |
 
+Everything also has a button: **Tirar**, **Bingo?**, **Pausa**, **Painel**, **Prémios**, **Som** and **Atalhos** at the top right, and undo and full screen on the *Pausa* screen.
+
 **The card check.** Type the card's numbers as they're read out (number, then <kbd>Enter</kbd>; <kbd>⌫</kbd> removes the last). **É Bingo!** starts the celebration. **Não é · continuar** (or <kbd>Esc</kbd>) goes back to the game.
 
-**Pausa** (top right) opens the break screen: resume, new game, back to the start, full screen, sound and Modo leve.
+**Pausa** (top right) opens the break screen: resume, the board, undo, new game, back to the start, full screen, sound and Modo leve.
 
 <details>
 <summary><b>Phones and tablets</b></summary>
@@ -184,7 +186,7 @@ Start with **Começar jogo**: it goes full screen by itself. During a game:
 
 Holding a phone or tablet upright gives it its own layout: the number on top, the theme's scene, the last few numbers, and a bottom bar with **Bingo? · Tirar número · Pausa**. No keyboard needed.
 
-Touch screens in landscape keep the projector layout, with a **Tirar** button in the header. Undo lives on the *Pausa* screen on touch devices.
+Touch screens in landscape keep the projector layout. Undo and the board are on the *Pausa* screen.
 
 <br clear="right">
 
@@ -212,7 +214,7 @@ Add these to the address when rehearsing:
 
 | Flag | What it does |
 | --- | --- |
-| `?fps` | Frame-rate meter, with the worst frame time and the current 3D resolution. Try it on the laptop you'll use. |
+| `?fps` | Frame-rate meter, with the worst frame time, how many 3D frames were drawn in the last second and the current 3D resolution. Between numbers Globo draws none and Castanhas about 20. Try it on the laptop you'll use. |
 | `?lite` | Force the 2D version of the theme |
 | `?force3d` | Never switch to 2D |
 | `?stopmotion` | The hand-made look: the scene at 12 fps, the number and the strip in 24 fps steps |

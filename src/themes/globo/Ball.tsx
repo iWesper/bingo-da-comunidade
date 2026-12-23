@@ -2,19 +2,22 @@ import { useMemo, useRef, type RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { SLOW, TIMELINE } from '../../game/useReveal'
+import { BURST, glowMaterial, shadowMaterial, useBurst } from '../../stage/effects'
+import { Glow, Shadow } from '../../stage/Sprites'
 import { springHit } from '../../stage/noise'
+import { surface, type SceneLook } from '../../stage/surface'
 import { secondsIn, STOP_MOTION, type Timeline } from '../../stage/timeline'
-import { CAGE, HERO_R, LAND, paintBallTexture } from './geometry'
-import { BALL_COLOURS, spinPlan } from './plan'
+import { CAGE, HERO_R, LAND } from './geometry'
+import { BALL } from './look'
+import { spinPlan } from './plan'
 
 /** Out through the bottom of the cage, on the audience's side. */
 const START = new THREE.Vector3(CAGE.center.x + 0.5, CAGE.center.y - 0.55, CAGE.center.z + 0.35)
 const PEAK = new THREE.Vector3(1.35, 2.15, 0.6)
 const FLIGHT = (TIMELINE.develop - TIMELINE.pop) / 1000
-const SPARKS = 18
 /** Seconds the previous ball takes to bow out when a new number is drawn. */
 const EXIT = 0.42
-/** Settled with its blank face turned up towards the audience (see paintBallTexture). */
+/** Settled with its blank face turned up towards the audience (see BALL in look.ts). */
 const REST = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.6, -0.3, 0, 'YXZ'))
 const IDENTITY = new THREE.Quaternion()
 const UP = new THREE.Vector3(0, 1, 0)
@@ -45,21 +48,26 @@ const bezier = (t: number, out: THREE.Vector3) => {
 }
 
 /** The drawn ball: out of the cage, over in an arc, into the dish, and it turns its face up. */
-export function Ball({ tl }: { tl: RefObject<Timeline> }) {
+export function Ball({ tl, shared, dish }: { tl: RefObject<Timeline>; shared: SceneLook; dish: THREE.IUniform<number> }) {
   const root = useRef<THREE.Group>(null)
   const ss = useRef<THREE.Group>(null) // squash & stretch, aligned to the motion
   const spin = useRef<THREE.Group>(null)
-  const mat = useRef<THREE.MeshStandardMaterial>(null)
-  const sparks = useRef<THREE.InstancedMesh>(null)
-  const skins = useMemo(() => Object.fromEntries(BALL_COLOURS.map((c) => [c, paintBallTexture(c)])), [])
+  const shadow = useRef<THREE.Mesh>(null)
+  const geo = useMemo(() => new THREE.SphereGeometry(1, 48, 32), [])
+  const mat = useMemo(
+    () => ({ ball: surface(shared, { paint: BALL, uniforms: { uHeap: { value: 0 } } }), shadow: shadowMaterial(0, 0.9), flash: glowMaterial([1, 0.8, 0.45], 0) }),
+    [shared],
+  )
+  const sparks = useBurst([1, 0.7, 0.25])
   const tmp = useMemo(() => ({ v: new THREE.Vector3(), m: new THREE.Matrix4(), q: new THREE.Quaternion(), s: new THREE.Vector3(), e: new THREE.Euler() }), [])
   // Continuity between states: nothing cuts, it eases from wherever it was.
   const live = useRef({ presence: 0, from: new THREE.Quaternion(), colour: '' })
 
-  useFrame((_, dt) => {
+  useFrame(() => {
     const t = tl.current
+    const dt = t.dt
     const g = root.current
-    if (!g || !ss.current || !spin.current || !sparks.current || !mat.current) return
+    if (!g || !ss.current || !spin.current || !shadow.current) return
     const secs = secondsIn(t)
     arcFor(t.seed)
     const L = live.current
@@ -72,7 +80,7 @@ export function Ball({ tl }: { tl: RefObject<Timeline> }) {
       const colour = spinPlan(t.seed).colour
       if (colour !== L.colour) {
         L.colour = colour
-        mat.current.map = skins[colour]
+        mat.ball.uniforms.uTint.value.set(colour)
       }
     }
 
@@ -126,22 +134,17 @@ export function Ball({ tl }: { tl: RefObject<Timeline> }) {
       sparkT = landing ? secs : -1
     }
 
-    const m = sparks.current
-    const life = 0.6
-    for (let i = 0; i < SPARKS; i++) {
-      const kk = sparkT >= 0 && sparkT < life ? sparkT / life : -1
-      if (kk < 0) {
-        tmp.m.makeScale(0, 0, 0)
-      } else {
-        const ang = (i / SPARKS) * Math.PI * 2
-        const sp = 0.8 + (i % 4) * 0.3
-        tmp.v.set(Math.cos(ang) * sp * kk, 0.3 + Math.abs(Math.sin(ang * 3)) * 1.2 * kk - kk * kk * 0.7, Math.sin(ang) * sp * kk)
-        tmp.s.setScalar((1 - kk) * 0.028 + 0.007)
-        tmp.m.compose(tmp.v.add(LAND), tmp.q.identity(), tmp.s)
-      }
-      m.setMatrixAt(i, tmp.m)
-    }
-    m.instanceMatrix.needsUpdate = true
+    sparks.material.uniforms.uT.value = sparkT / BURST / 1.15
+    mat.flash.uniforms.uStrength.value = sparkT >= 0 ? 0.9 * Math.exp(-sparkT * 7) : 0
+
+    // Its shadow, on the board or in the dish: small and dark up close, wide and faint high up.
+    const size = g.scale.x
+    const inDish = Math.hypot(g.position.x - LAND.x, g.position.z - LAND.z) < 0.3
+    const high = Math.max(g.position.y - size, 0)
+    shadow.current.position.set(g.position.x + high * 0.3, inDish ? 0.15 : 0.006, g.position.z - high * 0.2)
+    shadow.current.scale.setScalar(Math.max(size * (2.6 + high * 1.6), 0.001))
+    mat.shadow.uniforms.uStrength.value = inDish ? 0 : (0.6 * Math.min(size / HERO_R, 1)) / (1 + high * 1.8)
+    dish.value = Math.max(0, 1 - high * 5) * Math.min(size / HERO_R, 1)
   })
 
   return (
@@ -149,17 +152,13 @@ export function Ball({ tl }: { tl: RefObject<Timeline> }) {
       <group ref={root} scale={0}>
         <group ref={ss}>
           <group ref={spin}>
-            <mesh>
-              <sphereGeometry args={[1, 40, 28]} />
-              <meshStandardMaterial ref={mat} map={skins[BALL_COLOURS[0]]} roughness={0.22} />
-            </mesh>
+            <mesh geometry={geo} material={mat.ball} />
           </group>
         </group>
       </group>
-      <instancedMesh ref={sparks} args={[undefined, undefined, SPARKS]}>
-        <icosahedronGeometry args={[1, 0]} />
-        <meshBasicMaterial color={[2.4, 1.6, 0.4]} toneMapped={false} />
-      </instancedMesh>
+      <Shadow ref={shadow} material={mat.shadow} order={2} />
+      <Glow material={mat.flash} position={[LAND.x, LAND.y, LAND.z]} scale={[1.7, 1.7, 1]} order={6} />
+      <mesh geometry={sparks.geometry} material={sparks.material} position={LAND} frustumCulled={false} renderOrder={7} />
     </>
   )
 }
