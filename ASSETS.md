@@ -14,7 +14,7 @@ Fonts come from npm (`@fontsource/*`) under the SIL Open Font License and aren't
 | `public/pwa-192.png` | App icon, 192 px | Rendered from `public/icon.svg` | MIT, same as the code |
 | `public/pwa-512.png` | App icon, 512 px | Rendered from `public/icon.svg` | MIT, same as the code |
 | `public/pwa-maskable-512.png` | App icon for Android, maskable | Rendered from `public/icon.svg` | MIT, same as the code |
-| `public/og.jpg` | Preview image for links shared on social media and messaging apps, 1200 × 630 | Cropped from `docs/hero.jpg` | MIT, same as the code |
+| `public/og.jpg` | Preview image for links shared on social media and messaging apps, 1200 × 630 | Screenshot of the game, captured from the game itself | MIT, same as the code |
 | `docs/hero.jpg` | README title image | Screenshot of the game, captured from the game itself | MIT, same as the code |
 | `docs/gameplay.gif` | README animation of two draws | Screen recording of the game itself | MIT, same as the code |
 | `docs/screens/check.jpg` | README screenshot: the card check | Screenshot of the game, captured from the game itself | MIT, same as the code |
